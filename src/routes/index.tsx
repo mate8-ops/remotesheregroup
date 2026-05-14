@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import heroImg from "@/assets/hero-agent.jpg";
+import logoMark from "@/assets/logo-remotesphere.png";
 import jobChat from "@/assets/job-chat.jpg";
 import jobOrder from "@/assets/job-order.jpg";
 import jobHeadset from "@/assets/job-headset.jpg";
@@ -69,8 +70,9 @@ function Header() {
     <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
         <div className="flex items-center gap-10">
-          <Link to="/" className="font-display text-2xl font-bold italic tracking-tight">
-            REMOTESPHERE
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <img src={logoMark} alt="RemoteSphere logo" width={36} height={36} className="size-9 object-contain" />
+            <span className="font-display text-2xl font-bold italic tracking-tight">REMOTESPHERE</span>
           </Link>
           <div className="hidden lg:flex items-center gap-7 text-sm font-medium text-muted-foreground">
             {NAV.map((n) =>
@@ -100,7 +102,8 @@ function Header() {
               </button>
             </SheetTrigger>
             <SheetContent side="right" className="w-full sm:max-w-sm bg-surface border-l border-border overflow-y-auto p-0">
-              <div className="p-6 border-b border-border">
+              <div className="p-6 border-b border-border flex items-center gap-2.5">
+                <img src={logoMark} alt="RemoteSphere logo" width={32} height={32} className="size-8 object-contain" />
                 <span className="font-display text-xl font-bold italic">REMOTESPHERE</span>
               </div>
               <div className="p-6 space-y-8">
@@ -312,14 +315,17 @@ function Footer() {
       <div className="max-w-7xl mx-auto px-6">
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
           <div>
-            <span className="font-display text-2xl font-bold italic block mb-5">REMOTESPHERE</span>
+            <div className="flex items-center gap-2.5 mb-5">
+              <img src={logoMark} alt="RemoteSphere logo" width={36} height={36} className="size-9 object-contain" />
+              <span className="font-display text-2xl font-bold italic">REMOTESPHERE</span>
+            </div>
             <p className="text-primary-foreground/60 text-sm leading-relaxed">
               Empowering professionals to find freedom through verified remote work opportunities.
             </p>
           </div>
           <div className="space-y-3">
             <h4 className="font-bold text-xs uppercase tracking-wider text-primary-foreground/50">Business Info</h4>
-            <p className="text-sm text-primary-foreground/80">1820 Brewton Dr<br />Charlotte, NC 28206</p>
+            <p className="text-sm text-primary-foreground/80">1820 Brewton Dr<br />Charlotte, NC 28206<br />United States</p>
             <a href="mailto:support@remotepathgroups.com" className="text-sm text-primary-foreground/80 hover:text-accent block">
               support@remotepathgroups.com
             </a>
