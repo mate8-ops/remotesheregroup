@@ -9,8 +9,62 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as ShippingPolicyRouteImport } from './routes/shipping-policy'
+import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
+import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as JobPostingRulesRouteImport } from './routes/job-posting-rules'
+import { Route as Covid19ResourcesRouteImport } from './routes/covid-19-resources'
+import { Route as CorporateResponsibilityRouteImport } from './routes/corporate-responsibility'
+import { Route as CookiePolicyRouteImport } from './routes/cookie-policy'
 import { Route as IndexRouteImport } from './routes/index'
 
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShippingPolicyRoute = ShippingPolicyRouteImport.update({
+  id: '/shipping-policy',
+  path: '/shipping-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefundPolicyRoute = RefundPolicyRouteImport.update({
+  id: '/refund-policy',
+  path: '/refund-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobPostingRulesRoute = JobPostingRulesRouteImport.update({
+  id: '/job-posting-rules',
+  path: '/job-posting-rules',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Covid19ResourcesRoute = Covid19ResourcesRouteImport.update({
+  id: '/covid-19-resources',
+  path: '/covid-19-resources',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CorporateResponsibilityRoute = CorporateResponsibilityRouteImport.update({
+  id: '/corporate-responsibility',
+  path: '/corporate-responsibility',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiePolicyRoute = CookiePolicyRouteImport.update({
+  id: '/cookie-policy',
+  path: '/cookie-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -19,28 +73,158 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/cookie-policy': typeof CookiePolicyRoute
+  '/corporate-responsibility': typeof CorporateResponsibilityRoute
+  '/covid-19-resources': typeof Covid19ResourcesRoute
+  '/job-posting-rules': typeof JobPostingRulesRoute
+  '/notifications': typeof NotificationsRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/refund-policy': typeof RefundPolicyRoute
+  '/shipping-policy': typeof ShippingPolicyRoute
+  '/terms': typeof TermsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/cookie-policy': typeof CookiePolicyRoute
+  '/corporate-responsibility': typeof CorporateResponsibilityRoute
+  '/covid-19-resources': typeof Covid19ResourcesRoute
+  '/job-posting-rules': typeof JobPostingRulesRoute
+  '/notifications': typeof NotificationsRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/refund-policy': typeof RefundPolicyRoute
+  '/shipping-policy': typeof ShippingPolicyRoute
+  '/terms': typeof TermsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/cookie-policy': typeof CookiePolicyRoute
+  '/corporate-responsibility': typeof CorporateResponsibilityRoute
+  '/covid-19-resources': typeof Covid19ResourcesRoute
+  '/job-posting-rules': typeof JobPostingRulesRoute
+  '/notifications': typeof NotificationsRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/refund-policy': typeof RefundPolicyRoute
+  '/shipping-policy': typeof ShippingPolicyRoute
+  '/terms': typeof TermsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/cookie-policy'
+    | '/corporate-responsibility'
+    | '/covid-19-resources'
+    | '/job-posting-rules'
+    | '/notifications'
+    | '/privacy-policy'
+    | '/refund-policy'
+    | '/shipping-policy'
+    | '/terms'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/cookie-policy'
+    | '/corporate-responsibility'
+    | '/covid-19-resources'
+    | '/job-posting-rules'
+    | '/notifications'
+    | '/privacy-policy'
+    | '/refund-policy'
+    | '/shipping-policy'
+    | '/terms'
+  id:
+    | '__root__'
+    | '/'
+    | '/cookie-policy'
+    | '/corporate-responsibility'
+    | '/covid-19-resources'
+    | '/job-posting-rules'
+    | '/notifications'
+    | '/privacy-policy'
+    | '/refund-policy'
+    | '/shipping-policy'
+    | '/terms'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CookiePolicyRoute: typeof CookiePolicyRoute
+  CorporateResponsibilityRoute: typeof CorporateResponsibilityRoute
+  Covid19ResourcesRoute: typeof Covid19ResourcesRoute
+  JobPostingRulesRoute: typeof JobPostingRulesRoute
+  NotificationsRoute: typeof NotificationsRoute
+  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
+  RefundPolicyRoute: typeof RefundPolicyRoute
+  ShippingPolicyRoute: typeof ShippingPolicyRoute
+  TermsRoute: typeof TermsRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shipping-policy': {
+      id: '/shipping-policy'
+      path: '/shipping-policy'
+      fullPath: '/shipping-policy'
+      preLoaderRoute: typeof ShippingPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refund-policy': {
+      id: '/refund-policy'
+      path: '/refund-policy'
+      fullPath: '/refund-policy'
+      preLoaderRoute: typeof RefundPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/job-posting-rules': {
+      id: '/job-posting-rules'
+      path: '/job-posting-rules'
+      fullPath: '/job-posting-rules'
+      preLoaderRoute: typeof JobPostingRulesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/covid-19-resources': {
+      id: '/covid-19-resources'
+      path: '/covid-19-resources'
+      fullPath: '/covid-19-resources'
+      preLoaderRoute: typeof Covid19ResourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/corporate-responsibility': {
+      id: '/corporate-responsibility'
+      path: '/corporate-responsibility'
+      fullPath: '/corporate-responsibility'
+      preLoaderRoute: typeof CorporateResponsibilityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookie-policy': {
+      id: '/cookie-policy'
+      path: '/cookie-policy'
+      fullPath: '/cookie-policy'
+      preLoaderRoute: typeof CookiePolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -53,6 +237,15 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CookiePolicyRoute: CookiePolicyRoute,
+  CorporateResponsibilityRoute: CorporateResponsibilityRoute,
+  Covid19ResourcesRoute: Covid19ResourcesRoute,
+  JobPostingRulesRoute: JobPostingRulesRoute,
+  NotificationsRoute: NotificationsRoute,
+  PrivacyPolicyRoute: PrivacyPolicyRoute,
+  RefundPolicyRoute: RefundPolicyRoute,
+  ShippingPolicyRoute: ShippingPolicyRoute,
+  TermsRoute: TermsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
