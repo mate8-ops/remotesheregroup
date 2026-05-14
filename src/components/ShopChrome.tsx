@@ -58,9 +58,9 @@ export function ShopFooter() {
               Contact
             </h4>
             <p className="text-sm text-primary-foreground/80">
-              10350 Utopia Cir N
+              1820 Brewton Dr
               <br />
-              Boynton Beach, FL 33437
+              Charlotte, NC 28206
             </p>
             <a href="mailto:support@remotepathgroups.com" className="text-sm text-primary-foreground/80 hover:text-accent block">
               support@remotepathgroups.com
