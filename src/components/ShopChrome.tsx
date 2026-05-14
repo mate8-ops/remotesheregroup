@@ -121,6 +121,7 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                     <li><Link to="/cart" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Cart{cartCount > 0 ? ` (${cartCount})` : ""}</Link></li>
                     {user ? (
                       <>
+                        <li><Link to="/orders" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Orders</Link></li>
                         <li><Link to="/wallet" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Wallet</Link></li>
                         <li><button onClick={() => { setOpen(false); signOut(); }} className="block py-2 text-lg font-semibold hover:text-accent text-left w-full">Sign out</button></li>
                       </>
