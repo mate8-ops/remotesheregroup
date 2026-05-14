@@ -117,6 +117,12 @@ export const jobsStore = {
     items.unshift({ ...j, id: crypto.randomUUID() });
     write(JOBS_KEY, items);
   },
+  update: (id: string, patch: Partial<Omit<Job, "id">>) => {
+    write(
+      JOBS_KEY,
+      read<Job>(JOBS_KEY).map((j) => (j.id === id ? { ...j, ...patch } : j)),
+    );
+  },
   remove: (id: string) => {
     write(JOBS_KEY, read<Job>(JOBS_KEY).filter((j) => j.id !== id));
   },
