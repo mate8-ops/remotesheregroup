@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { useState } from "react";
+import { Menu } from "lucide-react";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import heroImg from "@/assets/hero-agent.jpg";
 import jobChat from "@/assets/job-chat.jpg";
 import jobOrder from "@/assets/job-order.jpg";
