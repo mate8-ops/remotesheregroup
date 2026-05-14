@@ -246,6 +246,8 @@ function ApplyPage() {
                         </select>
                       ) : (
                         <input
+                          name="state"
+                          autoComplete="address-level1"
                           className="apply-input"
                           maxLength={100}
                           value={form.cityState}
