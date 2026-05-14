@@ -224,6 +224,8 @@ function ApplyPage() {
                       {states.length > 0 ? (
                         <select
                           required
+                          name="state"
+                          autoComplete="address-level1"
                           className="apply-input"
                           value={form.stateCode}
                           onChange={(e) => {
