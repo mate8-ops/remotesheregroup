@@ -377,7 +377,7 @@ function ApplyPage() {
                     <Row k="Name" v={form.name} />
                     <Row k="Email" v={form.email} />
                     <Row k="Phone" v={form.phone} />
-                    <Row k="Location" v={`${form.cityState}, ${form.country}`} />
+                    <Row k="Location" v={[form.city, form.cityState, form.country].filter(Boolean).join(", ")} />
                     <Row k="Position" v={allRoles.find((r) => r.id === form.roleId)?.title || "—"} />
                     <Row k="Schedule" v={form.workSchedule} />
                     <Row k="Start date" v={form.startDate} />
