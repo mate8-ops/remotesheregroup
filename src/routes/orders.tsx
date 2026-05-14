@@ -75,7 +75,7 @@ function OrdersPage() {
       <main className="flex-1 max-w-4xl w-full mx-auto px-6 py-12">
         <h1 className="text-3xl md:text-4xl font-bold mb-2">Your orders</h1>
         <p className="text-sm text-muted-foreground mb-8">
-          View past purchases and request a refund within {REFUND_WINDOW_DAYS} days. See our{" "}
+          View past purchases and request a refund within {REFUND_WINDOW_LABEL} of delivery. See our{" "}
           <Link to="/refund-policy" className="text-accent hover:underline">refund policy</Link>.
         </p>
 
