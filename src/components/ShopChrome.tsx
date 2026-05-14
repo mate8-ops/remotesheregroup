@@ -107,6 +107,15 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                     <li><Link to="/" hash="jobs" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Remote Jobs</Link></li>
                     <li><Link to="/shop" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Shop</Link></li>
                     <li><Link to="/apply" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Apply</Link></li>
+                    <li><Link to="/cart" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Cart{cartCount > 0 ? ` (${cartCount})` : ""}</Link></li>
+                    {user ? (
+                      <li><button onClick={() => { setOpen(false); signOut(); }} className="block py-2 text-lg font-semibold hover:text-accent text-left w-full">Sign out</button></li>
+                    ) : (
+                      <>
+                        <li><Link to="/login" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Sign in</Link></li>
+                        <li><Link to="/signup" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Sign up</Link></li>
+                      </>
+                    )}
                     <li><Link to="/" hash="about" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">About</Link></li>
                     <li><Link to="/" hash="contact" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Contact</Link></li>
                   </ul>
