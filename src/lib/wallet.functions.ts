@@ -37,6 +37,12 @@ const cardSchema = z.object({
   cvc: z.string().regex(/^\d{3,4}$/),
   cardholder: z.string().min(1).max(120),
   makeDefault: z.boolean().optional(),
+  billingAddressLine1: z.string().trim().min(1).max(200),
+  billingAddressLine2: z.string().trim().max(200).optional().or(z.literal("")),
+  billingCity: z.string().trim().min(1).max(100),
+  billingState: z.string().trim().max(100).optional().or(z.literal("")),
+  billingPostalCode: z.string().trim().min(1).max(20),
+  billingCountry: z.string().trim().min(2).max(100),
 });
 
 function detectBrand(num: string): string {
