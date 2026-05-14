@@ -42,12 +42,23 @@ function SignupPage() {
         data: { full_name: parsed.data.fullName },
       },
     });
-    setLoading(false);
     if (error) {
+      setLoading(false);
       setErr(error.message);
       return;
     }
-    navigate({ to: redirect });
+    // Auto sign-in after signup (auto-confirm is enabled)
+    const { error: signInErr } = await supabase.auth.signInWithPassword({
+      email: parsed.data.email,
+      password: parsed.data.password,
+    });
+    setLoading(false);
+    if (signInErr) {
+      setErr("Account created. Please sign in.");
+      navigate({ to: "/login", search: { redirect } });
+      return;
+    }
+    window.location.href = redirect || "/";
   };
 
   return (
