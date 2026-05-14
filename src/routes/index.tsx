@@ -91,9 +91,9 @@ function Header() {
           <Link to="/shop" className="hidden md:inline-flex bg-accent text-accent-foreground px-4 py-2 rounded-full text-xs font-bold tracking-wider hover:opacity-90">
             SHOP NOW
           </Link>
-          <a href="#jobs" className="hidden sm:inline-flex bg-primary text-primary-foreground px-5 py-2.5 rounded-full text-xs font-bold tracking-wider hover:opacity-90">
+          <Link to="/apply" className="hidden sm:inline-flex bg-primary text-primary-foreground px-5 py-2.5 rounded-full text-xs font-bold tracking-wider hover:opacity-90">
             APPLY NOW
-          </a>
+          </Link>
           <button
             onClick={() => setOpen(true)}
             aria-label="Open menu"
@@ -145,9 +145,9 @@ function Header() {
             <Link to="/shop" onClick={() => setOpen(false)} className="text-center bg-accent text-accent-foreground py-3 rounded-xl text-sm font-bold hover:opacity-90">
               Shop Now
             </Link>
-            <a href="#jobs" onClick={() => setOpen(false)} className="text-center bg-primary text-primary-foreground py-3 rounded-xl text-sm font-bold hover:opacity-90">
+            <Link to="/apply" onClick={() => setOpen(false)} className="text-center bg-primary text-primary-foreground py-3 rounded-xl text-sm font-bold hover:opacity-90">
               Apply Now
-            </a>
+            </Link>
           </div>
 
           <div>
@@ -184,9 +184,9 @@ function Hero() {
             verified remote opportunities in customer support and digital moderation.
           </p>
           <div className="flex flex-wrap gap-4">
-            <a href="#jobs" className="bg-accent text-accent-foreground px-8 py-4 rounded-xl font-bold hover:shadow-xl hover:shadow-accent/20 transition-all">
+            <Link to="/apply" className="bg-accent text-accent-foreground px-8 py-4 rounded-xl font-bold hover:shadow-xl hover:shadow-accent/20 transition-all">
               View Open Roles
-            </a>
+            </Link>
             <Link to="/shop" className="border border-border bg-surface px-8 py-4 rounded-xl font-bold hover:bg-muted transition-all">
               Shop Now
             </Link>
@@ -246,9 +246,9 @@ function Jobs() {
               <p className="text-xs font-semibold text-accent uppercase tracking-wider mb-2">{job.type}</p>
               <h3 className="text-xl font-bold mb-2">{job.title}</h3>
               <p className="text-muted-foreground text-sm mb-6">{job.blurb}</p>
-              <button className="w-full py-3 bg-surface border border-border rounded-lg font-bold hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors">
+              <Link to="/apply" search={{ role: job.id }} className="block text-center w-full py-3 bg-surface border border-border rounded-lg font-bold hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors">
                 Apply Now
-              </button>
+              </Link>
             </article>
           ))}
         </div>

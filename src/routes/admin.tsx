@@ -3,10 +3,16 @@ import { useEffect, useState } from "react";
 import {
   productsStore,
   jobsStore,
+  inquiriesStore,
+  applicationsStore,
+  settingsStore,
   ADMIN_ACCESS_KEY,
   ADMIN_SESSION_KEY,
   type Product,
   type Job,
+  type Inquiry,
+  type Application,
+  type Settings,
 } from "@/lib/store";
 
 export const Route = createFileRoute("/admin")({
@@ -86,10 +92,116 @@ function AdminPage() {
       </nav>
 
       <main className="max-w-6xl mx-auto px-6 py-12 space-y-16">
+        <SettingsAdmin />
+        <ApplicationsAdmin />
+        <InquiriesAdmin />
         <ProductsAdmin />
         <JobsAdmin />
       </main>
     </div>
+  );
+}
+
+function SettingsAdmin() {
+  const [settings, setSettings] = useState<Settings>({ shopEnabled: true });
+
+  useEffect(() => {
+    const sync = () => setSettings(settingsStore.get());
+    sync();
+    window.addEventListener("rpg:store-update", sync);
+    return () => window.removeEventListener("rpg:store-update", sync);
+  }, []);
+
+  return (
+    <section>
+      <h2 className="text-2xl font-bold mb-6">Settings</h2>
+      <div className="bg-surface border border-border rounded-2xl p-6 flex items-center justify-between gap-6">
+        <div>
+          <p className="font-bold">Shop checkout</p>
+          <p className="text-sm text-muted-foreground">When off, the shop stays browsable but the "Request to buy" form is hidden.</p>
+        </div>
+        <button
+          onClick={() => settingsStore.set({ shopEnabled: !settings.shopEnabled })}
+          className={`px-5 py-2.5 rounded-full font-bold text-sm ${settings.shopEnabled ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground border border-border"}`}
+        >
+          {settings.shopEnabled ? "ON" : "OFF"}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function ApplicationsAdmin() {
+  const [items, setItems] = useState<Application[]>([]);
+
+  useEffect(() => {
+    const sync = () => setItems(applicationsStore.list());
+    sync();
+    window.addEventListener("rpg:store-update", sync);
+    return () => window.removeEventListener("rpg:store-update", sync);
+  }, []);
+
+  return (
+    <section>
+      <h2 className="text-2xl font-bold mb-2">Job Applications</h2>
+      <p className="text-sm text-muted-foreground mb-6">Submitted via the Apply page.</p>
+      {items.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No applications yet.</p>
+      ) : (
+        <ul className="space-y-3">
+          {items.map((a) => (
+            <li key={a.id} className="bg-surface border border-border rounded-xl p-5">
+              <div className="flex items-start justify-between gap-4 mb-2">
+                <div>
+                  <p className="font-bold">{a.name} <span className="text-muted-foreground font-normal">— {a.roleTitle}</span></p>
+                  <p className="text-xs text-muted-foreground">{new Date(a.createdAt).toLocaleString()}</p>
+                </div>
+                <button onClick={() => applicationsStore.remove(a.id)} className="text-sm text-destructive hover:underline">Delete</button>
+              </div>
+              <p className="text-sm">📧 <a href={`mailto:${a.email}`} className="hover:text-accent">{a.email}</a> · 📞 <a href={`tel:${a.phone}`} className="hover:text-accent">{a.phone}</a></p>
+              {a.message && <p className="text-sm text-muted-foreground mt-2 whitespace-pre-wrap">{a.message}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function InquiriesAdmin() {
+  const [items, setItems] = useState<Inquiry[]>([]);
+
+  useEffect(() => {
+    const sync = () => setItems(inquiriesStore.list());
+    sync();
+    window.addEventListener("rpg:store-update", sync);
+    return () => window.removeEventListener("rpg:store-update", sync);
+  }, []);
+
+  return (
+    <section>
+      <h2 className="text-2xl font-bold mb-2">Purchase Requests</h2>
+      <p className="text-sm text-muted-foreground mb-6">Inquiries submitted from product pages. No payment data is collected.</p>
+      {items.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No purchase requests yet.</p>
+      ) : (
+        <ul className="space-y-3">
+          {items.map((i) => (
+            <li key={i.id} className="bg-surface border border-border rounded-xl p-5">
+              <div className="flex items-start justify-between gap-4 mb-2">
+                <div>
+                  <p className="font-bold">{i.name} <span className="text-muted-foreground font-normal">— {i.productName}</span></p>
+                  <p className="text-xs text-muted-foreground">{new Date(i.createdAt).toLocaleString()}</p>
+                </div>
+                <button onClick={() => inquiriesStore.remove(i.id)} className="text-sm text-destructive hover:underline">Delete</button>
+              </div>
+              <p className="text-sm">📧 <a href={`mailto:${i.email}`} className="hover:text-accent">{i.email}</a></p>
+              {i.message && <p className="text-sm text-muted-foreground mt-2 whitespace-pre-wrap">{i.message}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

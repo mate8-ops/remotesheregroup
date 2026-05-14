@@ -19,8 +19,10 @@ import { Route as JobPostingRulesRouteImport } from './routes/job-posting-rules'
 import { Route as Covid19ResourcesRouteImport } from './routes/covid-19-resources'
 import { Route as CorporateResponsibilityRouteImport } from './routes/corporate-responsibility'
 import { Route as CookiePolicyRouteImport } from './routes/cookie-policy'
+import { Route as ApplyRouteImport } from './routes/apply'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ShopProductIdRouteImport } from './routes/shop.$productId'
 
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
@@ -72,6 +74,11 @@ const CookiePolicyRoute = CookiePolicyRouteImport.update({
   path: '/cookie-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApplyRoute = ApplyRouteImport.update({
+  id: '/apply',
+  path: '/apply',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -82,10 +89,16 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShopProductIdRoute = ShopProductIdRouteImport.update({
+  id: '/$productId',
+  path: '/$productId',
+  getParentRoute: () => ShopRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/apply': typeof ApplyRoute
   '/cookie-policy': typeof CookiePolicyRoute
   '/corporate-responsibility': typeof CorporateResponsibilityRoute
   '/covid-19-resources': typeof Covid19ResourcesRoute
@@ -94,12 +107,14 @@ export interface FileRoutesByFullPath {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/shipping-policy': typeof ShippingPolicyRoute
-  '/shop': typeof ShopRoute
+  '/shop': typeof ShopRouteWithChildren
   '/terms': typeof TermsRoute
+  '/shop/$productId': typeof ShopProductIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/apply': typeof ApplyRoute
   '/cookie-policy': typeof CookiePolicyRoute
   '/corporate-responsibility': typeof CorporateResponsibilityRoute
   '/covid-19-resources': typeof Covid19ResourcesRoute
@@ -108,13 +123,15 @@ export interface FileRoutesByTo {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/shipping-policy': typeof ShippingPolicyRoute
-  '/shop': typeof ShopRoute
+  '/shop': typeof ShopRouteWithChildren
   '/terms': typeof TermsRoute
+  '/shop/$productId': typeof ShopProductIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/apply': typeof ApplyRoute
   '/cookie-policy': typeof CookiePolicyRoute
   '/corporate-responsibility': typeof CorporateResponsibilityRoute
   '/covid-19-resources': typeof Covid19ResourcesRoute
@@ -123,14 +140,16 @@ export interface FileRoutesById {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/shipping-policy': typeof ShippingPolicyRoute
-  '/shop': typeof ShopRoute
+  '/shop': typeof ShopRouteWithChildren
   '/terms': typeof TermsRoute
+  '/shop/$productId': typeof ShopProductIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/admin'
+    | '/apply'
     | '/cookie-policy'
     | '/corporate-responsibility'
     | '/covid-19-resources'
@@ -141,10 +160,12 @@ export interface FileRouteTypes {
     | '/shipping-policy'
     | '/shop'
     | '/terms'
+    | '/shop/$productId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
+    | '/apply'
     | '/cookie-policy'
     | '/corporate-responsibility'
     | '/covid-19-resources'
@@ -155,10 +176,12 @@ export interface FileRouteTypes {
     | '/shipping-policy'
     | '/shop'
     | '/terms'
+    | '/shop/$productId'
   id:
     | '__root__'
     | '/'
     | '/admin'
+    | '/apply'
     | '/cookie-policy'
     | '/corporate-responsibility'
     | '/covid-19-resources'
@@ -169,11 +192,13 @@ export interface FileRouteTypes {
     | '/shipping-policy'
     | '/shop'
     | '/terms'
+    | '/shop/$productId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  ApplyRoute: typeof ApplyRoute
   CookiePolicyRoute: typeof CookiePolicyRoute
   CorporateResponsibilityRoute: typeof CorporateResponsibilityRoute
   Covid19ResourcesRoute: typeof Covid19ResourcesRoute
@@ -182,7 +207,7 @@ export interface RootRouteChildren {
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   RefundPolicyRoute: typeof RefundPolicyRoute
   ShippingPolicyRoute: typeof ShippingPolicyRoute
-  ShopRoute: typeof ShopRoute
+  ShopRoute: typeof ShopRouteWithChildren
   TermsRoute: typeof TermsRoute
 }
 
@@ -258,6 +283,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CookiePolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/apply': {
+      id: '/apply'
+      path: '/apply'
+      fullPath: '/apply'
+      preLoaderRoute: typeof ApplyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin': {
       id: '/admin'
       path: '/admin'
@@ -272,12 +304,30 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shop/$productId': {
+      id: '/shop/$productId'
+      path: '/$productId'
+      fullPath: '/shop/$productId'
+      preLoaderRoute: typeof ShopProductIdRouteImport
+      parentRoute: typeof ShopRoute
+    }
   }
 }
+
+interface ShopRouteChildren {
+  ShopProductIdRoute: typeof ShopProductIdRoute
+}
+
+const ShopRouteChildren: ShopRouteChildren = {
+  ShopProductIdRoute: ShopProductIdRoute,
+}
+
+const ShopRouteWithChildren = ShopRoute._addFileChildren(ShopRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  ApplyRoute: ApplyRoute,
   CookiePolicyRoute: CookiePolicyRoute,
   CorporateResponsibilityRoute: CorporateResponsibilityRoute,
   Covid19ResourcesRoute: Covid19ResourcesRoute,
@@ -286,19 +336,9 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   RefundPolicyRoute: RefundPolicyRoute,
   ShippingPolicyRoute: ShippingPolicyRoute,
-  ShopRoute: ShopRoute,
+  ShopRoute: ShopRouteWithChildren,
   TermsRoute: TermsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
