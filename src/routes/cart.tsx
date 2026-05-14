@@ -19,6 +19,7 @@ function CartPage() {
   const uid = user?.id ?? "guest";
   const fetchWallet = useServerFn(getMyWallet);
   const pay = useServerFn(payWithBalance);
+  const recordOrder = useServerFn(recordManualOrder);
   const [balance, setBalance] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
