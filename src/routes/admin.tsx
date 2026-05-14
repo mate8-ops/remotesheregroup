@@ -275,6 +275,8 @@ function ProductsAdmin() {
     </section>
   );
 }
+
+function JobsAdmin() {
   const [items, setItems] = useState<Job[]>([]);
   const [form, setForm] = useState({ title: "", blurb: "", type: "Full-time · Remote", image: "" });
 
