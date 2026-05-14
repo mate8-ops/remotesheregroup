@@ -40,7 +40,7 @@ function AdminPage() {
 
   const onLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (key === ADMIN_ACCESS_KEY) {
+    if (key.trim() === ADMIN_ACCESS_KEY) {
       sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
       setAuthed(true);
       setError("");
