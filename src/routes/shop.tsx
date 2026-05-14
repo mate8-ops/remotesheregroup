@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { productsStore, type Product } from "@/lib/store";
+import { productsStore, settingsStore, type Product } from "@/lib/store";
 
 export const Route = createFileRoute("/shop")({
   head: () => ({
@@ -14,9 +14,13 @@ export const Route = createFileRoute("/shop")({
 
 function ShopPage() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [shopEnabled, setShopEnabled] = useState(true);
 
   useEffect(() => {
-    const sync = () => setProducts(productsStore.list());
+    const sync = () => {
+      setProducts(productsStore.list());
+      setShopEnabled(settingsStore.get().shopEnabled);
+    };
     sync();
     window.addEventListener("rpg:store-update", sync);
     return () => window.removeEventListener("rpg:store-update", sync);
@@ -39,6 +43,11 @@ function ShopPage() {
           <p className="text-muted-foreground max-w-2xl">
             Curated remote-work essentials and branded merchandise. New items added regularly.
           </p>
+          {!shopEnabled && (
+            <div className="mt-6 border border-border bg-surface rounded-xl px-4 py-3 text-sm">
+              <strong>Purchases paused.</strong> You can browse, but new orders aren't accepted right now.
+            </div>
+          )}
         </header>
 
         {products.length === 0 ? (
@@ -49,9 +58,14 @@ function ShopPage() {
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {products.map((p) => (
-              <article key={p.id} className="bg-surface border border-border rounded-2xl overflow-hidden hover:border-accent/40 transition-all">
+              <Link
+                key={p.id}
+                to="/shop/$productId"
+                params={{ productId: p.id }}
+                className="group bg-surface border border-border rounded-2xl overflow-hidden hover:border-accent/40 transition-all"
+              >
                 {p.image ? (
-                  <img src={p.image} alt={p.name} className="w-full aspect-square object-cover" />
+                  <img src={p.image} alt={p.name} className="w-full aspect-square object-cover group-hover:scale-[1.02] transition-transform" />
                 ) : (
                   <div className="w-full aspect-square bg-muted flex items-center justify-center text-muted-foreground text-sm">
                     No image
@@ -61,8 +75,9 @@ function ShopPage() {
                   <h3 className="font-bold text-lg mb-1">{p.name}</h3>
                   <p className="text-accent font-bold mb-2">${p.price.toFixed(2)}</p>
                   <p className="text-sm text-muted-foreground line-clamp-3">{p.description}</p>
+                  <p className="mt-4 text-sm font-semibold text-accent">View details →</p>
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
         )}
