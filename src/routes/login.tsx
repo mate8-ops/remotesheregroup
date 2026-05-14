@@ -16,6 +16,7 @@ function LoginPage() {
   const { redirect } = Route.useSearch();
   
   const [form, setForm] = useState({ email: "", password: "" });
+  const [showPw, setShowPw] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
