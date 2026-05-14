@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu } from "lucide-react";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import heroImg from "@/assets/hero-agent.jpg";
 import jobChat from "@/assets/job-chat.jpg";
 import jobOrder from "@/assets/job-order.jpg";
@@ -64,12 +65,6 @@ function Home() {
 function Header() {
   const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    if (open) document.body.style.overflow = "hidden";
-    else document.body.style.overflow = "";
-    return () => { document.body.style.overflow = ""; };
-  }, [open]);
-
   return (
     <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
@@ -94,74 +89,60 @@ function Header() {
           <Link to="/apply" className="hidden sm:inline-flex bg-primary text-primary-foreground px-5 py-2.5 rounded-full text-xs font-bold tracking-wider hover:opacity-90">
             APPLY NOW
           </Link>
-          <button
-            onClick={() => setOpen(true)}
-            aria-label="Open menu"
-            className="size-10 inline-flex items-center justify-center rounded-lg border border-border hover:bg-muted"
-          >
-            <Menu className="size-5" />
-          </button>
+
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <button
+                aria-label="Open menu"
+                className="size-10 inline-flex items-center justify-center rounded-lg border border-border hover:bg-muted"
+              >
+                <Menu className="size-5" />
+              </button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-full sm:max-w-sm bg-surface border-l border-border overflow-y-auto p-0">
+              <div className="p-6 border-b border-border">
+                <span className="font-display text-xl font-bold italic">REMOTEPATH</span>
+              </div>
+              <div className="p-6 space-y-8">
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Menu</h3>
+                  <ul className="space-y-1">
+                    {NAV.map((n) => (
+                      <li key={n.label}>
+                        {n.type === "route" ? (
+                          <Link to={n.href} onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent transition-colors">{n.label}</Link>
+                        ) : (
+                          <a href={n.href} onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent transition-colors">{n.label}</a>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Link to="/shop" onClick={() => setOpen(false)} className="text-center bg-accent text-accent-foreground py-3 rounded-xl text-sm font-bold hover:opacity-90">
+                    Shop Now
+                  </Link>
+                  <Link to="/apply" onClick={() => setOpen(false)} className="text-center bg-primary text-primary-foreground py-3 rounded-xl text-sm font-bold hover:opacity-90">
+                    Apply Now
+                  </Link>
+                </div>
+
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Legal</h3>
+                  <ul className="space-y-1">
+                    {LEGAL_LINKS.map((l) => (
+                      <li key={l.label}>
+                        <Link to={l.to} onClick={() => setOpen(false)} className="block py-1.5 text-sm text-muted-foreground hover:text-accent transition-colors">{l.label}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
-
-      {/* Backdrop */}
-      <div
-        onClick={() => setOpen(false)}
-        className={`fixed inset-0 z-40 bg-foreground/40 backdrop-blur-sm transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0 pointer-events-none"}`}
-        aria-hidden="true"
-      />
-
-      {/* Slide-in side drawer */}
-      <aside
-        role="dialog"
-        aria-modal="true"
-        aria-hidden={!open}
-        className={`fixed top-0 right-0 z-50 h-full w-full max-w-sm bg-surface border-l border-border shadow-2xl overflow-y-auto transition-transform duration-300 ease-out ${open ? "translate-x-0" : "translate-x-full"}`}
-      >
-        <div className="flex items-center justify-between p-6 border-b border-border">
-          <span className="font-display text-xl font-bold italic">REMOTEPATH</span>
-          <button onClick={() => setOpen(false)} aria-label="Close menu" className="size-10 inline-flex items-center justify-center rounded-lg border border-border hover:bg-muted">
-            <X className="size-5" />
-          </button>
-        </div>
-
-        <div className="p-6 space-y-8">
-          <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Menu</h3>
-            <ul className="space-y-1">
-              {NAV.map((n) => (
-                <li key={n.label}>
-                  {n.type === "route" ? (
-                    <Link to={n.href} onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent transition-colors">{n.label}</Link>
-                  ) : (
-                    <a href={n.href} onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent transition-colors">{n.label}</a>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <Link to="/shop" onClick={() => setOpen(false)} className="text-center bg-accent text-accent-foreground py-3 rounded-xl text-sm font-bold hover:opacity-90">
-              Shop Now
-            </Link>
-            <Link to="/apply" onClick={() => setOpen(false)} className="text-center bg-primary text-primary-foreground py-3 rounded-xl text-sm font-bold hover:opacity-90">
-              Apply Now
-            </Link>
-          </div>
-
-          <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Legal</h3>
-            <ul className="space-y-1">
-              {LEGAL_LINKS.map((l) => (
-                <li key={l.label}>
-                  <Link to={l.to} onClick={() => setOpen(false)} className="block py-1.5 text-sm text-muted-foreground hover:text-accent transition-colors">{l.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </aside>
     </nav>
   );
 }
