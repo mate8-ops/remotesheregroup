@@ -1,0 +1,207 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import {
+  productsStore,
+  jobsStore,
+  ADMIN_ACCESS_KEY,
+  ADMIN_SESSION_KEY,
+  type Product,
+  type Job,
+} from "@/lib/store";
+
+export const Route = createFileRoute("/admin")({
+  head: () => ({
+    meta: [
+      { title: "Admin — Remotepathgroup" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
+  component: AdminPage,
+});
+
+function AdminPage() {
+  const [authed, setAuthed] = useState(false);
+  const [key, setKey] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && sessionStorage.getItem(ADMIN_SESSION_KEY) === "1") {
+      setAuthed(true);
+    }
+  }, []);
+
+  const onLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (key === ADMIN_ACCESS_KEY) {
+      sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+      setAuthed(true);
+      setError("");
+    } else {
+      setError("Invalid access key.");
+    }
+  };
+
+  const onLogout = () => {
+    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    setAuthed(false);
+    setKey("");
+  };
+
+  if (!authed) {
+    return (
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center px-6">
+        <form onSubmit={onLogin} className="bg-surface border border-border rounded-2xl p-8 w-full max-w-sm shadow-sm">
+          <h1 className="text-2xl font-bold mb-2">Admin Access</h1>
+          <p className="text-sm text-muted-foreground mb-6">Enter the access key to continue.</p>
+          <input
+            type="password"
+            value={key}
+            onChange={(e) => setKey(e.target.value)}
+            placeholder="Access key"
+            autoFocus
+            className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent mb-3"
+          />
+          {error && <p className="text-sm text-destructive mb-3">{error}</p>}
+          <button type="submit" className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90">
+            Enter
+          </button>
+          <Link to="/" className="block mt-4 text-center text-xs text-muted-foreground hover:text-accent">
+            ← Back home
+          </Link>
+        </form>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
+        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Link to="/" className="font-display text-2xl font-bold italic">REMOTEPATH</Link>
+            <span className="text-xs uppercase tracking-wider px-2 py-1 rounded bg-accent/10 text-accent font-bold">Admin</span>
+          </div>
+          <button onClick={onLogout} className="text-sm font-medium hover:text-accent">Sign out</button>
+        </div>
+      </nav>
+
+      <main className="max-w-6xl mx-auto px-6 py-12 space-y-16">
+        <ProductsAdmin />
+        <JobsAdmin />
+      </main>
+    </div>
+  );
+}
+
+function ProductsAdmin() {
+  const [items, setItems] = useState<Product[]>([]);
+  const [form, setForm] = useState({ name: "", price: "", description: "", image: "" });
+
+  useEffect(() => {
+    const sync = () => setItems(productsStore.list());
+    sync();
+    window.addEventListener("rpg:store-update", sync);
+    return () => window.removeEventListener("rpg:store-update", sync);
+  }, []);
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.name.trim() || !form.price) return;
+    productsStore.add({
+      name: form.name.trim().slice(0, 100),
+      price: parseFloat(form.price) || 0,
+      description: form.description.trim().slice(0, 500),
+      image: form.image.trim() || undefined,
+    });
+    setForm({ name: "", price: "", description: "", image: "" });
+  };
+
+  return (
+    <section>
+      <h2 className="text-2xl font-bold mb-6">Products</h2>
+      <form onSubmit={submit} className="bg-surface border border-border rounded-2xl p-6 mb-8 grid sm:grid-cols-2 gap-4">
+        <input required maxLength={100} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Product name" className="px-4 py-3 rounded-xl bg-background border border-border" />
+        <input required type="number" step="0.01" min="0" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="Price (USD)" className="px-4 py-3 rounded-xl bg-background border border-border" />
+        <input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="Image URL (optional)" className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border" />
+        <textarea maxLength={500} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Description" rows={3} className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border resize-none" />
+        <button type="submit" className="sm:col-span-2 bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90">
+          Add product
+        </button>
+      </form>
+
+      {items.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No products yet.</p>
+      ) : (
+        <ul className="space-y-3">
+          {items.map((p) => (
+            <li key={p.id} className="flex items-center gap-4 bg-surface border border-border rounded-xl p-4">
+              {p.image && <img src={p.image} alt="" className="size-14 object-cover rounded-lg" />}
+              <div className="flex-1 min-w-0">
+                <p className="font-bold truncate">{p.name}</p>
+                <p className="text-sm text-accent">${p.price.toFixed(2)}</p>
+              </div>
+              <button onClick={() => productsStore.remove(p.id)} className="text-sm text-destructive hover:underline">Delete</button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function JobsAdmin() {
+  const [items, setItems] = useState<Job[]>([]);
+  const [form, setForm] = useState({ title: "", blurb: "", type: "Full-time · Remote", image: "" });
+
+  useEffect(() => {
+    const sync = () => setItems(jobsStore.list());
+    sync();
+    window.addEventListener("rpg:store-update", sync);
+    return () => window.removeEventListener("rpg:store-update", sync);
+  }, []);
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.title.trim()) return;
+    jobsStore.add({
+      title: form.title.trim().slice(0, 100),
+      blurb: form.blurb.trim().slice(0, 300),
+      type: form.type.trim().slice(0, 60),
+      image: form.image.trim() || undefined,
+    });
+    setForm({ title: "", blurb: "", type: "Full-time · Remote", image: "" });
+  };
+
+  return (
+    <section>
+      <h2 className="text-2xl font-bold mb-2">Featured Opportunities</h2>
+      <p className="text-sm text-muted-foreground mb-6">Custom job posts appear above the default listings on the homepage.</p>
+      <form onSubmit={submit} className="bg-surface border border-border rounded-2xl p-6 mb-8 grid sm:grid-cols-2 gap-4">
+        <input required maxLength={100} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Job title" className="px-4 py-3 rounded-xl bg-background border border-border" />
+        <input maxLength={60} value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} placeholder="Type (e.g. Full-time · Remote)" className="px-4 py-3 rounded-xl bg-background border border-border" />
+        <input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="Image URL (optional)" className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border" />
+        <textarea maxLength={300} value={form.blurb} onChange={(e) => setForm({ ...form, blurb: e.target.value })} placeholder="Short description" rows={3} className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border resize-none" />
+        <button type="submit" className="sm:col-span-2 bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90">
+          Add job offer
+        </button>
+      </form>
+
+      {items.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No custom job posts yet.</p>
+      ) : (
+        <ul className="space-y-3">
+          {items.map((j) => (
+            <li key={j.id} className="flex items-center gap-4 bg-surface border border-border rounded-xl p-4">
+              {j.image && <img src={j.image} alt="" className="size-14 object-cover rounded-lg" />}
+              <div className="flex-1 min-w-0">
+                <p className="font-bold truncate">{j.title}</p>
+                <p className="text-xs text-accent uppercase tracking-wider">{j.type}</p>
+              </div>
+              <button onClick={() => jobsStore.remove(j.id)} className="text-sm text-destructive hover:underline">Delete</button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
