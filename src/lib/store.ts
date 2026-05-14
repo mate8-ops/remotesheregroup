@@ -78,10 +78,42 @@ export type Settings = {
 };
 
 const PRODUCTS_KEY = "rpg_products_v1";
+const PRODUCTS_SEEDED_KEY = "rpg_products_seeded_v1";
 const JOBS_KEY = "rpg_jobs_v1";
 const INQUIRIES_KEY = "rpg_inquiries_v1";
 const APPLICATIONS_KEY = "rpg_applications_v1";
 const SETTINGS_KEY = "rpg_settings_v1";
+
+const DEFAULT_PRODUCTS: Omit<Product, "id">[] = [
+  // Apparel
+  { name: "RemoteSphere Logo Tee", price: 28, category: "Apparel", description: "Soft cotton crewneck with embroidered logo. Unisex fit.", image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800&q=80" },
+  { name: "Work-From-Anywhere Hoodie", price: 58, category: "Apparel", description: "Heavyweight fleece hoodie with kangaroo pocket.", image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=800&q=80" },
+  // Accessories
+  { name: "Canvas Laptop Sleeve", price: 34, category: "Accessories", description: "Padded 14\" sleeve with magnetic flap closure.", image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&q=80" },
+  { name: "Everyday Tote Bag", price: 22, category: "Accessories", description: "Heavy-duty canvas tote with reinforced straps.", image: "https://images.unsplash.com/photo-1544816155-12df9643f363?w=800&q=80" },
+  // Tech & Gadgets
+  { name: "Wireless Charging Pad", price: 39, category: "Tech & Gadgets", description: "Qi-certified 15W fast charger with anti-slip surface.", image: "https://images.unsplash.com/photo-1591290619762-877e0d6e2c20?w=800&q=80" },
+  { name: "Noise-Cancelling Headphones", price: 149, category: "Tech & Gadgets", description: "Over-ear ANC headphones with 30-hour battery.", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&q=80" },
+  // Home Office
+  { name: "Adjustable Laptop Stand", price: 49, category: "Home Office", description: "Aluminum stand with 6 height settings, foldable.", image: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=800&q=80" },
+  { name: "Ergonomic Desk Chair", price: 289, category: "Home Office", description: "Mesh-back chair with lumbar support and 4D armrests.", image: "https://images.unsplash.com/photo-1580480055273-228ff5388ef8?w=800&q=80" },
+  // Stationery
+  { name: "Hardcover Productivity Journal", price: 24, category: "Stationery", description: "Dotted A5 journal, 240 pages, lay-flat binding.", image: "https://images.unsplash.com/photo-1531346878377-a5be20888e57?w=800&q=80" },
+  { name: "Premium Gel Pen Set (6-pack)", price: 18, category: "Stationery", description: "Smooth-flow black ink pens, 0.5mm tip.", image: "https://images.unsplash.com/photo-1583485088034-697b5bc36b92?w=800&q=80" },
+  // Gift Cards
+  { name: "Digital Gift Card — $25", price: 25, category: "Gift Cards", description: "Delivered by email. Redeemable on any RemoteSphere product.", image: "https://images.unsplash.com/photo-1607344645866-009c320b63e0?w=800&q=80" },
+  { name: "Digital Gift Card — $100", price: 100, category: "Gift Cards", description: "Delivered by email. Redeemable on any RemoteSphere product.", image: "https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=800&q=80" },
+];
+
+function ensureSeededProducts() {
+  if (typeof window === "undefined") return;
+  if (localStorage.getItem(PRODUCTS_SEEDED_KEY)) return;
+  const existing = read<Product>(PRODUCTS_KEY);
+  const seeded: Product[] = DEFAULT_PRODUCTS.map((p) => ({ ...p, id: crypto.randomUUID() }));
+  localStorage.setItem(PRODUCTS_KEY, JSON.stringify([...seeded, ...existing]));
+  localStorage.setItem(PRODUCTS_SEEDED_KEY, "1");
+  window.dispatchEvent(new Event("rpg:store-update"));
+}
 
 function read<T>(key: string): T[] {
   if (typeof window === "undefined") return [];
@@ -100,8 +132,14 @@ function write<T>(key: string, items: T[]) {
 }
 
 export const productsStore = {
-  list: () => read<Product>(PRODUCTS_KEY),
-  get: (id: string) => read<Product>(PRODUCTS_KEY).find((p) => p.id === id),
+  list: () => {
+    ensureSeededProducts();
+    return read<Product>(PRODUCTS_KEY);
+  },
+  get: (id: string) => {
+    ensureSeededProducts();
+    return read<Product>(PRODUCTS_KEY).find((p) => p.id === id);
+  },
   add: (p: Omit<Product, "id">) => {
     const items = read<Product>(PRODUCTS_KEY);
     items.unshift({ ...p, id: crypto.randomUUID() });
