@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { Country, State } from "country-state-city";
 import { applicationsStore, jobsStore, DEFAULT_JOB_OPTIONS, type Job } from "@/lib/store";
 
 export const Route = createFileRoute("/apply")({
@@ -20,6 +21,9 @@ type FormState = {
   name: string;
   email: string;
   phone: string;
+  city: string;
+  countryCode: string;
+  stateCode: string;
   cityState: string;
   country: string;
   // Position
@@ -46,7 +50,7 @@ type FormState = {
 };
 
 const INITIAL: FormState = {
-  name: "", email: "", phone: "", cityState: "", country: "",
+  name: "", email: "", phone: "", city: "", countryCode: "", stateCode: "", cityState: "", country: "",
   roleId: "", workSchedule: "", startDate: "", desiredSalary: "",
   hasRemoteExperience: "", recentEmployer: "", jobTitle: "", yearsExperience: "", relevantSkills: "",
   message: "", hasInternetAndComputer: "", legallyAuthorized: "",
@@ -92,8 +96,14 @@ function ApplyPage() {
 
   const update = <K extends keyof FormState>(k: K, v: FormState[K]) => setForm((f) => ({ ...f, [k]: v }));
 
+  const countries = useMemo(() => Country.getAllCountries(), []);
+  const states = useMemo(
+    () => (form.countryCode ? State.getStatesOfCountry(form.countryCode) : []),
+    [form.countryCode],
+  );
+
   const stepValid: Record<StepNum, boolean> = {
-    1: !!(form.name.trim() && form.email.trim() && form.phone.trim() && form.cityState.trim() && form.country.trim()),
+    1: !!(form.name.trim() && form.email.trim() && form.phone.trim() && form.city.trim() && form.countryCode),
     2: !!(form.roleId && form.workSchedule && form.startDate),
     3: !!(form.hasRemoteExperience && form.yearsExperience),
     4: !!(form.message.trim() && form.hasInternetAndComputer && form.legallyAuthorized),
@@ -113,7 +123,7 @@ function ApplyPage() {
       email: form.email.trim().slice(0, 255),
       phone: form.phone.trim().slice(0, 30),
       message: form.message.trim().slice(0, 2000),
-      cityState: form.cityState.trim().slice(0, 100),
+      cityState: [form.city.trim(), form.cityState.trim()].filter(Boolean).join(", ").slice(0, 100),
       country: form.country.trim().slice(0, 100),
       workSchedule: form.workSchedule,
       startDate: form.startDate,
@@ -181,13 +191,75 @@ function ApplyPage() {
                     </Field>
                   </div>
                   <div className="grid sm:grid-cols-2 gap-5">
-                    <Field label="City & State" required>
-                      <input required className="apply-input" maxLength={100} value={form.cityState} onChange={(e) => update("cityState", e.target.value)} placeholder="Charlotte, NC" />
-                    </Field>
                     <Field label="Country of Residence" required>
-                      <input required className="apply-input" maxLength={100} value={form.country} onChange={(e) => update("country", e.target.value)} placeholder="United States" />
+                      <select
+                        required
+                        className="apply-input"
+                        value={form.countryCode}
+                        onChange={(e) => {
+                          const code = e.target.value;
+                          const c = countries.find((x) => x.isoCode === code);
+                          setForm((f) => ({
+                            ...f,
+                            countryCode: code,
+                            country: c?.name || "",
+                            stateCode: "",
+                            cityState: "",
+                          }));
+                        }}
+                      >
+                        <option value="">Select country…</option>
+                        {countries.map((c) => (
+                          <option key={c.isoCode} value={c.isoCode}>
+                            {c.flag} {c.name}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                    <Field label="State / Region" required={states.length > 0}>
+                      {states.length > 0 ? (
+                        <select
+                          required
+                          className="apply-input"
+                          value={form.stateCode}
+                          onChange={(e) => {
+                            const code = e.target.value;
+                            const s = states.find((x) => x.isoCode === code);
+                            setForm((f) => ({
+                              ...f,
+                              stateCode: code,
+                              cityState: s?.name || "",
+                            }));
+                          }}
+                          disabled={!form.countryCode}
+                        >
+                          <option value="">{form.countryCode ? "Select state…" : "Select country first"}</option>
+                          {states.map((s) => (
+                            <option key={s.isoCode} value={s.isoCode}>{s.name}</option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          className="apply-input"
+                          maxLength={100}
+                          value={form.cityState}
+                          onChange={(e) => update("cityState", e.target.value)}
+                          placeholder={form.countryCode ? "Region (optional)" : "Select country first"}
+                          disabled={!form.countryCode}
+                        />
+                      )}
                     </Field>
                   </div>
+                  <Field label="City" required>
+                    <input
+                      required
+                      className="apply-input"
+                      maxLength={100}
+                      value={form.city}
+                      onChange={(e) => update("city", e.target.value)}
+                      placeholder="e.g. Charlotte"
+                    />
+                  </Field>
                 </Section>
               )}
 
@@ -305,7 +377,7 @@ function ApplyPage() {
                     <Row k="Name" v={form.name} />
                     <Row k="Email" v={form.email} />
                     <Row k="Phone" v={form.phone} />
-                    <Row k="Location" v={`${form.cityState}, ${form.country}`} />
+                    <Row k="Location" v={[form.city, form.cityState, form.country].filter(Boolean).join(", ")} />
                     <Row k="Position" v={allRoles.find((r) => r.id === form.roleId)?.title || "—"} />
                     <Row k="Schedule" v={form.workSchedule} />
                     <Row k="Start date" v={form.startDate} />
