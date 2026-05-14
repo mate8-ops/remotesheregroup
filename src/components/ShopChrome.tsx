@@ -81,15 +81,19 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                 Wallet
               </Link>
               <Link
-                to="/addresses"
-                title={user.email ?? "Profile"}
+                to="/profile"
+                title={profile?.full_name || user.email || "Profile"}
                 className="hidden sm:inline-flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-border hover:bg-muted"
               >
-                <span className="size-7 inline-flex items-center justify-center rounded-full bg-accent text-accent-foreground text-xs font-bold uppercase">
-                  {(user.email ?? "?").charAt(0)}
-                </span>
+                {profile?.avatar_url ? (
+                  <img src={profile.avatar_url} alt="Profile" className="size-7 rounded-full object-cover" />
+                ) : (
+                  <span className="size-7 inline-flex items-center justify-center rounded-full bg-accent text-accent-foreground text-xs font-bold uppercase">
+                    {(profile?.full_name?.charAt(0) || user.email?.charAt(0) || "?")}
+                  </span>
+                )}
                 <span className="text-xs font-bold max-w-[140px] truncate">
-                  {user.email ?? "Account"}
+                  {profile?.full_name || user.email || "Account"}
                 </span>
               </Link>
               <button
