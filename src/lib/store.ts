@@ -78,7 +78,7 @@ export type Settings = {
 };
 
 const PRODUCTS_KEY = "rpg_products_v1";
-const PRODUCTS_SEEDED_KEY = "rpg_products_seeded_v1";
+const PRODUCTS_SEEDED_KEY = "rpg_products_seeded_v2";
 const JOBS_KEY = "rpg_jobs_v1";
 const INQUIRIES_KEY = "rpg_inquiries_v1";
 const APPLICATIONS_KEY = "rpg_applications_v1";
@@ -107,8 +107,11 @@ const DEFAULT_PRODUCTS: Omit<Product, "id">[] = [
 
 function ensureSeededProducts() {
   if (typeof window === "undefined") return;
-  if (localStorage.getItem(PRODUCTS_SEEDED_KEY)) return;
   const existing = read<Product>(PRODUCTS_KEY);
+  // Seed once per version OR whenever the catalog is empty (e.g. previous
+  // empty-seed bug, or first-ever visit). Admin deletions persist as long as
+  // at least one product remains.
+  if (localStorage.getItem(PRODUCTS_SEEDED_KEY) && existing.length > 0) return;
   const seeded: Product[] = DEFAULT_PRODUCTS.map((p) => ({ ...p, id: crypto.randomUUID() }));
   localStorage.setItem(PRODUCTS_KEY, JSON.stringify([...seeded, ...existing]));
   localStorage.setItem(PRODUCTS_SEEDED_KEY, "1");
