@@ -66,12 +66,25 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
               >
                 Wallet
               </Link>
+              <Link
+                to="/addresses"
+                title={user.email ?? "Profile"}
+                className="hidden sm:inline-flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-border hover:bg-muted"
+              >
+                <span className="size-7 inline-flex items-center justify-center rounded-full bg-accent text-accent-foreground text-xs font-bold uppercase">
+                  {(user.email ?? "?").charAt(0)}
+                </span>
+                <span className="text-xs font-bold max-w-[140px] truncate">
+                  {user.email ?? "Account"}
+                </span>
+              </Link>
               <button
                 onClick={() => signOut()}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold border border-border hover:bg-muted"
-                title={user.email ?? "Account"}
+                aria-label="Sign out"
+                className="hidden sm:inline-flex items-center justify-center size-10 rounded-lg border border-border hover:bg-muted"
+                title="Sign out"
               >
-                <UserIcon className="size-3.5" /> Sign out <LogOut className="size-3.5" />
+                <LogOut className="size-4" />
               </button>
             </>
           ) : (
