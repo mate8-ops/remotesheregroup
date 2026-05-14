@@ -127,12 +127,10 @@ function CartPage() {
                   Clear cart
                 </button>
                 <button
-                  onClick={() => {
-                    if (!user) navigate({ to: "/login", search: { redirect: "/cart" } });
-                  }}
+                  onClick={placeOrder}
                   className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90"
                 >
-                  {user ? "Checkout" : "Sign in to checkout"}
+                  {user ? "Place order" : "Sign in to checkout"}
                 </button>
               </div>
             </div>
