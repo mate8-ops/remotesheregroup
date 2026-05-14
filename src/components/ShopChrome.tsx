@@ -1,4 +1,9 @@
 import { Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { Menu } from "lucide-react";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { PRODUCT_CATEGORIES } from "@/lib/store";
+import logoMark from "@/assets/logo-remotesphere.png";
 
 export const SHOP_LEGAL_LINKS = [
   { label: "Privacy Policy", to: "/privacy-policy" as const },
@@ -9,14 +14,18 @@ export const SHOP_LEGAL_LINKS = [
 ];
 
 export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+
   return (
     <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-6">
-        <Link to="/" className="font-display text-2xl font-bold italic tracking-tight">
-          REMOTESPHERE
+        <Link to="/" className="flex items-center gap-2.5">
+          <img src={logoMark} alt="RemoteSphere logo" width={36} height={36} className="size-9 object-contain" />
+          <span className="font-display text-2xl font-bold italic tracking-tight">REMOTESPHERE</span>
         </Link>
         <div className="hidden md:flex items-center gap-6 text-sm font-medium">
           <Link to="/" className="hover:text-accent">Home</Link>
+          <Link to="/" hash="jobs" className="hover:text-accent">Remote Jobs</Link>
           <Link to="/shop" className="hover:text-accent">Shop</Link>
           <Link to="/apply" className="hover:text-accent">Apply</Link>
         </div>
@@ -24,10 +33,71 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
           {rightSlot}
           <Link
             to="/apply"
-            className="bg-accent text-accent-foreground px-4 py-2 rounded-full text-xs font-bold tracking-wider hover:opacity-90"
+            className="hidden sm:inline-flex bg-accent text-accent-foreground px-4 py-2 rounded-full text-xs font-bold tracking-wider hover:opacity-90"
           >
             Apply Now
           </Link>
+
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <button
+                aria-label="Open menu"
+                className="size-10 inline-flex items-center justify-center rounded-lg border border-border hover:bg-muted"
+              >
+                <Menu className="size-5" />
+              </button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-full sm:max-w-sm bg-surface border-l border-border overflow-y-auto p-0">
+              <div className="p-6 border-b border-border flex items-center gap-2.5">
+                <img src={logoMark} alt="RemoteSphere logo" width={32} height={32} className="size-8 object-contain" />
+                <span className="font-display text-xl font-bold italic">REMOTESPHERE</span>
+              </div>
+              <div className="p-6 space-y-8">
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Menu</h3>
+                  <ul className="space-y-1">
+                    <li><Link to="/" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Home</Link></li>
+                    <li><Link to="/" hash="jobs" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Remote Jobs</Link></li>
+                    <li><Link to="/shop" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Shop</Link></li>
+                    <li><Link to="/apply" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Apply</Link></li>
+                    <li><Link to="/" hash="about" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">About</Link></li>
+                    <li><Link to="/" hash="contact" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Contact</Link></li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Catalogs</h3>
+                  <ul className="space-y-1">
+                    <li>
+                      <Link to="/shop" onClick={() => setOpen(false)} className="block py-1.5 text-sm font-medium hover:text-accent">
+                        All products
+                      </Link>
+                    </li>
+                    {PRODUCT_CATEGORIES.map((c) => (
+                      <li key={c}>
+                        <Link to="/shop" onClick={() => setOpen(false)} className="block py-1.5 text-sm text-muted-foreground hover:text-accent">
+                          {c}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Legal</h3>
+                  <ul className="space-y-1">
+                    {SHOP_LEGAL_LINKS.map((l) => (
+                      <li key={l.label}>
+                        <Link to={l.to} onClick={() => setOpen(false)} className="block py-1.5 text-sm text-muted-foreground hover:text-accent">
+                          {l.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
     </nav>
@@ -40,7 +110,10 @@ export function ShopFooter() {
       <div className="max-w-7xl mx-auto px-6">
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
           <div>
-            <span className="font-display text-2xl font-bold italic block mb-4">REMOTESPHERE</span>
+            <div className="flex items-center gap-2.5 mb-4">
+              <img src={logoMark} alt="RemoteSphere logo" width={36} height={36} className="size-9 object-contain" />
+              <span className="font-display text-2xl font-bold italic">REMOTESPHERE</span>
+            </div>
             <p className="text-primary-foreground/60 text-sm leading-relaxed">
               Curated remote-work essentials and branded merchandise from RemoteSpheregroup.
             </p>
@@ -61,9 +134,11 @@ export function ShopFooter() {
               1820 Brewton Dr
               <br />
               Charlotte, NC 28206
+              <br />
+              United States
             </p>
-            <a href="mailto:support@remotepathgroups.com" className="text-sm text-primary-foreground/80 hover:text-accent block">
-              support@remotepathgroups.com
+            <a href="mailto:support@remotespheregroups.com" className="text-sm text-primary-foreground/80 hover:text-accent block">
+              support@remotespheregroups.com
             </a>
           </div>
           <div className="space-y-2">
