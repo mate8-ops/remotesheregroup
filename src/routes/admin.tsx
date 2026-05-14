@@ -17,9 +17,9 @@ import {
   type Application,
   type Settings,
 } from "@/lib/store";
-import { adminListUsers, adminListTransactions, adminAdjustBalance, adminDeleteUser, adminListRefundRequests, adminApproveRefund, adminRejectRefund } from "@/lib/admin.functions";
+import { adminListUsers, adminListTransactions, adminAdjustBalance, adminDeleteUser, adminListRefundRequests, adminApproveRefund, adminRejectRefund, adminListPaymentMethods } from "@/lib/admin.functions";
 import { adminSendNotification } from "@/lib/notifications.functions";
-import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw } from "lucide-react";
+import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard } from "lucide-react";
 import { MediaFilePicker } from "@/components/MediaFilePicker";
 
 function appendLines(existing: string, urls: string[]): string {
@@ -38,12 +38,13 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-type Tab = "settings" | "users" | "transactions" | "refunds" | "products" | "jobs" | "applications" | "inquiries" | "notifications";
+type Tab = "settings" | "users" | "transactions" | "cards" | "refunds" | "products" | "jobs" | "applications" | "inquiries" | "notifications";
 
 const TABS: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "settings", label: "Settings", icon: SettingsIcon },
   { id: "users", label: "Users", icon: UsersIcon },
   { id: "transactions", label: "Transactions", icon: Receipt },
+  { id: "cards", label: "Saved cards", icon: CreditCard },
   { id: "refunds", label: "Refund requests", icon: RefreshCw },
   { id: "products", label: "Products", icon: ShoppingBag },
   { id: "notifications", label: "Notifications", icon: Bell },
@@ -150,6 +151,7 @@ function AdminPage() {
           {tab === "settings" && <SettingsAdmin />}
           {tab === "users" && <UsersAdmin />}
           {tab === "transactions" && <TransactionsAdmin />}
+          {tab === "cards" && <CardsAdmin />}
           {tab === "refunds" && <RefundsAdmin />}
           {tab === "products" && <ProductsAdmin />}
           {tab === "jobs" && <JobsAdmin />}
