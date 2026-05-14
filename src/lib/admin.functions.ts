@@ -101,3 +101,135 @@ export const adminDeleteUser = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+// =================== REFUND REQUESTS (admin review) ===================
+
+export const adminListRefundRequests = createServerFn({ method: "POST" })
+  .inputValidator((d: { adminKey: string; status?: string }) =>
+    z.object({ adminKey: z.string().min(1).max(64), status: z.enum(["pending", "approved", "rejected", "all"]).optional() }).parse(d)
+  )
+  .handler(async ({ data }) => {
+    assertAdmin(data.adminKey);
+    let q = supabaseAdmin.from("refund_requests").select("*").order("created_at", { ascending: false }).limit(500);
+    if (data.status && data.status !== "all") q = q.eq("status", data.status);
+    const { data: reqs, error } = await q;
+    if (error) throw new Error(error.message);
+
+    const txIds = Array.from(new Set((reqs ?? []).map((r) => r.transaction_id)));
+    const userIds = Array.from(new Set((reqs ?? []).map((r) => r.user_id)));
+    const { data: txs } = await supabaseAdmin.from("transactions").select("*").in("id", txIds.length ? txIds : ["00000000-0000-0000-0000-000000000000"]);
+    const { data: profiles } = await supabaseAdmin.from("profiles").select("id, email, full_name").in("id", userIds.length ? userIds : ["00000000-0000-0000-0000-000000000000"]);
+    const { data: cards } = await supabaseAdmin.from("payment_methods").select("id, user_id, brand, last4, is_default").in("user_id", userIds.length ? userIds : ["00000000-0000-0000-0000-000000000000"]);
+
+    const txMap = new Map((txs ?? []).map((t) => [t.id, t]));
+    const profMap = new Map((profiles ?? []).map((p) => [p.id, p]));
+    const cardsByUser = new Map<string, typeof cards>();
+    (cards ?? []).forEach((c) => {
+      const arr = cardsByUser.get(c.user_id) ?? [];
+      arr.push(c as never);
+      cardsByUser.set(c.user_id, arr as never);
+    });
+
+    return {
+      items: (reqs ?? []).map((r) => ({
+        ...r,
+        transaction: txMap.get(r.transaction_id) ?? null,
+        user_email: profMap.get(r.user_id)?.email ?? null,
+        user_name: profMap.get(r.user_id)?.full_name ?? null,
+        user_cards: cardsByUser.get(r.user_id) ?? [],
+      })),
+    };
+  });
+
+const approveSchema = z.object({
+  adminKey: z.string().min(1).max(64),
+  refundRequestId: z.string().uuid(),
+  payoutMethod: z.enum(["wallet", "card"]),
+  paymentMethodId: z.string().uuid().optional(),
+  note: z.string().max(500).optional(),
+});
+
+export const adminApproveRefund = createServerFn({ method: "POST" })
+  .inputValidator((d: z.infer<typeof approveSchema>) => approveSchema.parse(d))
+  .handler(async ({ data }) => {
+    assertAdmin(data.adminKey);
+    const { data: req } = await supabaseAdmin.from("refund_requests").select("*").eq("id", data.refundRequestId).single();
+    if (!req) throw new Error("Refund request not found");
+    if (req.status !== "pending") throw new Error("This request has already been reviewed");
+
+    const { data: tx } = await supabaseAdmin.from("transactions").select("*").eq("id", req.transaction_id).single();
+    if (!tx) throw new Error("Original order not found");
+    if (tx.status === "refunded") throw new Error("Order already refunded");
+
+    const refundCents = Math.abs(Number(tx.amount_cents));
+    let newBalance: number | null = null;
+    let cardLabel = "";
+
+    if (data.payoutMethod === "wallet") {
+      const { data: w } = await supabaseAdmin.from("wallets").select("balance_cents").eq("user_id", req.user_id).single();
+      newBalance = (w?.balance_cents ?? 0) + refundCents;
+      await supabaseAdmin.from("wallets").update({ balance_cents: newBalance, updated_at: new Date().toISOString() }).eq("user_id", req.user_id);
+    } else {
+      if (!data.paymentMethodId) throw new Error("Select a card to refund to");
+      const { data: pm } = await supabaseAdmin.from("payment_methods").select("brand, last4, user_id").eq("id", data.paymentMethodId).single();
+      if (!pm || pm.user_id !== req.user_id) throw new Error("Card not found for this user");
+      cardLabel = `${pm.brand} •••• ${pm.last4}`;
+    }
+
+    await supabaseAdmin.from("transactions").update({ status: "refunded" }).eq("id", tx.id);
+    await supabaseAdmin.from("transactions").insert({
+      user_id: req.user_id,
+      type: "refund",
+      amount_cents: refundCents,
+      status: "completed",
+      description: `Refund for ${tx.description ?? "order"}${data.payoutMethod === "card" ? ` to ${cardLabel}` : ""}`,
+      payment_method_id: data.payoutMethod === "card" ? data.paymentMethodId : null,
+      metadata: { originalTransactionId: tx.id, payoutMethod: data.payoutMethod } as never,
+    });
+
+    await supabaseAdmin.from("refund_requests").update({
+      status: "approved",
+      payout_method: data.payoutMethod,
+      payout_payment_method_id: data.payoutMethod === "card" ? data.paymentMethodId : null,
+      admin_note: data.note ?? null,
+      reviewed_at: new Date().toISOString(),
+    }).eq("id", req.id);
+
+    const body = data.payoutMethod === "wallet"
+      ? `Your refund of $${(refundCents / 100).toFixed(2)} has been credited to your wallet.`
+      : `Your refund of $${(refundCents / 100).toFixed(2)} has been issued to your card ${cardLabel}. It will appear in 3–10 business days.`;
+    await supabaseAdmin.from("notifications").insert({
+      user_id: req.user_id,
+      title: "Refund approved",
+      body,
+      type: "success",
+      link: "/orders",
+    });
+    return { ok: true, balance_cents: newBalance };
+  });
+
+export const adminRejectRefund = createServerFn({ method: "POST" })
+  .inputValidator((d: { adminKey: string; refundRequestId: string; note: string }) =>
+    z.object({ adminKey: z.string().min(1).max(64), refundRequestId: z.string().uuid(), note: z.string().min(1).max(500) }).parse(d)
+  )
+  .handler(async ({ data }) => {
+    assertAdmin(data.adminKey);
+    const { data: req } = await supabaseAdmin.from("refund_requests").select("*").eq("id", data.refundRequestId).single();
+    if (!req) throw new Error("Refund request not found");
+    if (req.status !== "pending") throw new Error("This request has already been reviewed");
+
+    await supabaseAdmin.from("refund_requests").update({
+      status: "rejected",
+      admin_note: data.note,
+      reviewed_at: new Date().toISOString(),
+    }).eq("id", req.id);
+
+    await supabaseAdmin.from("notifications").insert({
+      user_id: req.user_id,
+      title: "Refund declined",
+      body: `Your refund request was declined. Reason: ${data.note}`,
+      type: "warning",
+      link: "/orders",
+    });
+    return { ok: true };
+  });
