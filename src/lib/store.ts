@@ -108,7 +108,8 @@ function ensureSeededProducts() {
   if (typeof window === "undefined") return;
   const existing = read<Product>(PRODUCTS_KEY);
   const seedIds = new Set(DEFAULT_PRODUCTS.map((p) => p.id));
-  const cleaned = existing.filter((p) => !seedIds.has(p.id));
+  const seedKeys = new Set(DEFAULT_PRODUCTS.map((p) => `${p.category}:${p.name}`.toLowerCase()));
+  const cleaned = existing.filter((p) => !seedIds.has(p.id) && !seedKeys.has(`${p.category}:${p.name}`.toLowerCase()));
   const hasEveryCategory = PRODUCT_CATEGORIES.every((category) => existing.some((p) => p.category === category));
   const hasVisibleImages = existing.some((p) => Boolean(p.image));
 
