@@ -96,7 +96,7 @@ function ShopPage() {
             <p className="text-muted-foreground text-sm">Check back soon — new items are added by our team.</p>
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-4 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-6 lg:gap-8">
             {visible.map((p) => (
               <Link
                 key={p.id}
