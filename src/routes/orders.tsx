@@ -35,13 +35,11 @@ type RefundReq = {
 
 function OrdersPage() {
   const fetchPurchases = useServerFn(listMyPurchases);
-  const refund = useServerFn(requestRefund);
   const [items, setItems] = useState<Tx[]>([]);
   const [reqs, setReqs] = useState<RefundReq[]>([]);
   const [loading, setLoading] = useState(true);
-  const [busyId, setBusyId] = useState<string | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [err] = useState<string | null>(null);
+  const [msg] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -57,23 +55,6 @@ function OrdersPage() {
   useEffect(() => {
     load();
   }, []);
-
-  const onRefund = async (id: string) => {
-    const reason = prompt("Briefly describe why you're requesting a refund (optional):") ?? "";
-    if (!confirm("Submit this refund request? Our team will review it and respond within 3–10 business days.")) return;
-    setBusyId(id);
-    setErr(null);
-    setMsg(null);
-    try {
-      await refund({ data: { transactionId: id, reason: reason.slice(0, 500) || undefined } });
-      setMsg("Refund request submitted. We'll notify you when our team reviews it.");
-      await load();
-    } catch (e: any) {
-      setErr(e?.message ?? "Could not submit refund request");
-    } finally {
-      setBusyId(null);
-    }
-  };
 
   const pendingFor = (txId: string) => reqs.find((r) => r.transaction_id === txId && r.status === "pending");
   const latestFor = (txId: string) => reqs.find((r) => r.transaction_id === txId);
