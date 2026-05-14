@@ -5,6 +5,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { PRODUCT_CATEGORIES } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import { cart } from "@/lib/cart";
+import { supabase } from "@/integrations/supabase/client";
 import logoMark from "@/assets/logo-remotesphere.png";
 
 export const SHOP_LEGAL_LINKS = [
@@ -19,6 +20,7 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const { user, signOut } = useAuth();
   const [cartCount, setCartCount] = useState(0);
+  const [profile, setProfile] = useState<{ full_name: string | null; avatar_url: string | null } | null>(null);
 
   useEffect(() => {
     const uid = user?.id ?? "guest";
@@ -26,6 +28,18 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
     sync();
     window.addEventListener(cart.EVT, sync);
     return () => window.removeEventListener(cart.EVT, sync);
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) { setProfile(null); return; }
+    let cancelled = false;
+    supabase
+      .from("profiles")
+      .select("full_name, avatar_url")
+      .eq("id", user.id)
+      .maybeSingle()
+      .then(({ data }) => { if (!cancelled && data) setProfile(data as any); });
+    return () => { cancelled = true; };
   }, [user]);
 
   return (
