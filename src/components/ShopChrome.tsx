@@ -5,6 +5,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { PRODUCT_CATEGORIES } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import { cart } from "@/lib/cart";
+import { supabase } from "@/integrations/supabase/client";
 import logoMark from "@/assets/logo-remotesphere.png";
 
 export const SHOP_LEGAL_LINKS = [
@@ -19,6 +20,7 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const { user, signOut } = useAuth();
   const [cartCount, setCartCount] = useState(0);
+  const [profile, setProfile] = useState<{ full_name: string | null; avatar_url: string | null } | null>(null);
 
   useEffect(() => {
     const uid = user?.id ?? "guest";
@@ -26,6 +28,18 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
     sync();
     window.addEventListener(cart.EVT, sync);
     return () => window.removeEventListener(cart.EVT, sync);
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) { setProfile(null); return; }
+    let cancelled = false;
+    supabase
+      .from("profiles")
+      .select("full_name, avatar_url")
+      .eq("id", user.id)
+      .maybeSingle()
+      .then(({ data }) => { if (!cancelled && data) setProfile(data as any); });
+    return () => { cancelled = true; };
   }, [user]);
 
   return (
@@ -67,15 +81,19 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                 Wallet
               </Link>
               <Link
-                to="/addresses"
-                title={user.email ?? "Profile"}
+                to="/profile"
+                title={profile?.full_name || user.email || "Profile"}
                 className="hidden sm:inline-flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-border hover:bg-muted"
               >
-                <span className="size-7 inline-flex items-center justify-center rounded-full bg-accent text-accent-foreground text-xs font-bold uppercase">
-                  {(user.email ?? "?").charAt(0)}
-                </span>
+                {profile?.avatar_url ? (
+                  <img src={profile.avatar_url} alt="Profile" className="size-7 rounded-full object-cover" />
+                ) : (
+                  <span className="size-7 inline-flex items-center justify-center rounded-full bg-accent text-accent-foreground text-xs font-bold uppercase">
+                    {(profile?.full_name?.charAt(0) || user.email?.charAt(0) || "?")}
+                  </span>
+                )}
                 <span className="text-xs font-bold max-w-[140px] truncate">
-                  {user.email ?? "Account"}
+                  {profile?.full_name || user.email || "Account"}
                 </span>
               </Link>
               <button
@@ -131,7 +149,8 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                       <>
                         <li><Link to="/orders" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Orders</Link></li>
                         <li><Link to="/wallet" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Wallet</Link></li>
-                        <li><Link to="/addresses" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Delivery addresses</Link></li>
+                       <li><Link to="/profile" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Profile</Link></li>
+                       <li><Link to="/addresses" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Delivery addresses</Link></li>
                         <li><button onClick={() => { setOpen(false); signOut(); }} className="block py-2 text-lg font-semibold hover:text-accent text-left w-full">Sign out</button></li>
                       </>
                     ) : (
