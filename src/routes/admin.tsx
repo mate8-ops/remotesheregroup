@@ -209,7 +209,13 @@ function InquiriesAdmin() {
 
 function ProductsAdmin() {
   const [items, setItems] = useState<Product[]>([]);
-  const [form, setForm] = useState({ name: "", price: "", description: "", image: "" });
+  const [form, setForm] = useState<{ name: string; price: string; description: string; image: string; category: ProductCategory }>({
+    name: "",
+    price: "",
+    description: "",
+    image: "",
+    category: PRODUCT_CATEGORIES[0],
+  });
 
   useEffect(() => {
     const sync = () => setItems(productsStore.list());
@@ -225,9 +231,10 @@ function ProductsAdmin() {
       name: form.name.trim().slice(0, 100),
       price: parseFloat(form.price) || 0,
       description: form.description.trim().slice(0, 500),
+      category: form.category,
       image: form.image.trim() || undefined,
     });
-    setForm({ name: "", price: "", description: "", image: "" });
+    setForm({ name: "", price: "", description: "", image: "", category: PRODUCT_CATEGORIES[0] });
   };
 
   return (
@@ -236,8 +243,13 @@ function ProductsAdmin() {
       <form onSubmit={submit} className="bg-surface border border-border rounded-2xl p-6 mb-8 grid sm:grid-cols-2 gap-4">
         <input required maxLength={100} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Product name" className="px-4 py-3 rounded-xl bg-background border border-border" />
         <input required type="number" step="0.01" min="0" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="Price (USD)" className="px-4 py-3 rounded-xl bg-background border border-border" />
-        <input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="Image URL (optional)" className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border" />
-        <textarea maxLength={500} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Description" rows={3} className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border resize-none" />
+        <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as ProductCategory })} className="px-4 py-3 rounded-xl bg-background border border-border">
+          {PRODUCT_CATEGORIES.map((c) => (
+            <option key={c} value={c}>{c}</option>
+          ))}
+        </select>
+        <input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="Image URL (optional)" className="px-4 py-3 rounded-xl bg-background border border-border" />
+        <textarea required maxLength={500} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Description" rows={3} className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border resize-none" />
         <button type="submit" className="sm:col-span-2 bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90">
           Add product
         </button>
@@ -252,6 +264,7 @@ function ProductsAdmin() {
               {p.image && <img src={p.image} alt="" className="size-14 object-cover rounded-lg" />}
               <div className="flex-1 min-w-0">
                 <p className="font-bold truncate">{p.name}</p>
+                <p className="text-xs text-muted-foreground uppercase tracking-wider">{p.category}</p>
                 <p className="text-sm text-accent">${p.price.toFixed(2)}</p>
               </div>
               <button onClick={() => productsStore.remove(p.id)} className="text-sm text-destructive hover:underline">Delete</button>
@@ -262,8 +275,6 @@ function ProductsAdmin() {
     </section>
   );
 }
-
-function JobsAdmin() {
   const [items, setItems] = useState<Job[]>([]);
   const [form, setForm] = useState({ title: "", blurb: "", type: "Full-time · Remote", image: "" });
 
