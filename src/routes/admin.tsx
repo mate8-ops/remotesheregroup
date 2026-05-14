@@ -18,7 +18,8 @@ import {
   type Settings,
 } from "@/lib/store";
 import { adminListUsers, adminListTransactions, adminAdjustBalance, adminDeleteUser } from "@/lib/admin.functions";
-import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon } from "lucide-react";
+import { adminSendNotification } from "@/lib/notifications.functions";
+import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
