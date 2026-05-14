@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const { redirect } = Route.useSearch();
-  const navigate = useNavigate();
+  
   const [form, setForm] = useState({ email: "", password: "" });
   const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -31,7 +31,7 @@ function LoginPage() {
       setErr(error.message);
       return;
     }
-    navigate({ to: redirect });
+    window.location.href = redirect || "/";
   };
 
   return (

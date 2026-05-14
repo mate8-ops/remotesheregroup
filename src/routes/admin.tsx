@@ -73,6 +73,9 @@ function AdminPage() {
           <button type="submit" className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90">
             Enter
           </button>
+          <p className="mt-3 text-xs text-muted-foreground text-center">
+            Default access key: <span className="font-mono font-bold">{ADMIN_ACCESS_KEY}</span>
+          </p>
           <Link to="/" className="block mt-4 text-center text-xs text-muted-foreground hover:text-accent">
             ← Back home
           </Link>

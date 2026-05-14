@@ -24,6 +24,43 @@ function CartPage() {
   }, [uid]);
 
   const total = items.reduce((n, i) => n + i.qty * i.price, 0);
+  const [orderId, setOrderId] = useState<string | null>(null);
+
+  const placeOrder = () => {
+    if (!user) {
+      navigate({ to: "/login", search: { redirect: "/cart" } });
+      return;
+    }
+    if (items.length === 0) return;
+    const id = `RSG-${Date.now().toString(36).toUpperCase()}`;
+    try {
+      const key = `rpg_orders_${uid}`;
+      const prev = JSON.parse(localStorage.getItem(key) || "[]");
+      prev.push({ id, items, total, placedAt: new Date().toISOString() });
+      localStorage.setItem(key, JSON.stringify(prev));
+    } catch {}
+    cart.clear(uid);
+    setOrderId(id);
+  };
+
+  if (orderId) {
+    return (
+      <div className="min-h-screen bg-background text-foreground flex flex-col">
+        <ShopHeader />
+        <main className="flex-1 max-w-2xl w-full mx-auto px-6 py-16 text-center">
+          <div className="bg-surface border border-border rounded-2xl p-10">
+            <h1 className="text-3xl font-bold mb-2">Order placed 🎉</h1>
+            <p className="text-muted-foreground mb-6">Thank you for your purchase. Your order number is:</p>
+            <p className="text-2xl font-mono font-bold text-accent mb-8">{orderId}</p>
+            <Link to="/shop" className="inline-block px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90">
+              Continue shopping
+            </Link>
+          </div>
+        </main>
+        <ShopFooter />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -90,12 +127,10 @@ function CartPage() {
                   Clear cart
                 </button>
                 <button
-                  onClick={() => {
-                    if (!user) navigate({ to: "/login", search: { redirect: "/cart" } });
-                  }}
+                  onClick={placeOrder}
                   className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90"
                 >
-                  {user ? "Checkout" : "Sign in to checkout"}
+                  {user ? "Place order" : "Sign in to checkout"}
                 </button>
               </div>
             </div>
