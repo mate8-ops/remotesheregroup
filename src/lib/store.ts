@@ -107,6 +107,12 @@ export const productsStore = {
     items.unshift({ ...p, id: crypto.randomUUID() });
     write(PRODUCTS_KEY, items);
   },
+  update: (id: string, patch: Partial<Omit<Product, "id">>) => {
+    write(
+      PRODUCTS_KEY,
+      read<Product>(PRODUCTS_KEY).map((p) => (p.id === id ? { ...p, ...patch } : p)),
+    );
+  },
   remove: (id: string) => {
     write(PRODUCTS_KEY, read<Product>(PRODUCTS_KEY).filter((p) => p.id !== id));
   },
