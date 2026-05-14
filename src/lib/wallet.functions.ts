@@ -178,6 +178,33 @@ export const payWithBalance = createServerFn({ method: "POST" })
     return { transactionId: tx.id, balance_cents: newBalance };
   });
 
+const manualOrderSchema = z.object({
+  amountCents: z.number().int().min(1),
+  description: z.string().max(280),
+  metadata: z.record(z.string(), z.unknown()).optional(),
+});
+
+export const recordManualOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: z.infer<typeof manualOrderSchema>) => manualOrderSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const { userId } = context;
+    const { data: tx, error } = await supabaseAdmin
+      .from("transactions")
+      .insert({
+        user_id: userId,
+        type: "purchase",
+        amount_cents: -data.amountCents,
+        status: "pending",
+        description: data.description,
+        metadata: ({ ...(data.metadata ?? {}), paidWith: "invoice" }) as never,
+      })
+      .select()
+      .single();
+    if (error) throw new Error(error.message);
+    return { transactionId: tx.id };
+  });
+
 export const listMyTransactions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
