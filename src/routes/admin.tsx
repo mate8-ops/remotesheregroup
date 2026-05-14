@@ -360,6 +360,97 @@ function TransactionsAdmin() {
   );
 }
 
+// ============= SAVED CARDS =============
+type AdminCard = {
+  id: string;
+  user_id: string;
+  user_email: string | null;
+  user_name: string | null;
+  brand: string;
+  last4: string;
+  exp_month: number;
+  exp_year: number;
+  cardholder: string | null;
+  is_default: boolean;
+  billing_city: string | null;
+  billing_country: string | null;
+  created_at: string;
+};
+
+function CardsAdmin() {
+  const list = useServerFn(adminListPaymentMethods);
+  const [items, setItems] = useState<AdminCard[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState<string | null>(null);
+  const [filter, setFilter] = useState("");
+
+  const load = async () => {
+    setLoading(true); setErr(null);
+    try {
+      const r = await list({ data: { adminKey: ADMIN_ACCESS_KEY } });
+      setItems(r.items as AdminCard[]);
+    } catch (e: any) { setErr(e?.message ?? "Failed to load cards"); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { void load(); }, []);
+
+  const filtered = useMemo(() => {
+    const q = filter.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter((c) =>
+      (c.user_email ?? "").toLowerCase().includes(q) ||
+      (c.user_name ?? "").toLowerCase().includes(q) ||
+      (c.cardholder ?? "").toLowerCase().includes(q) ||
+      c.last4.includes(q) ||
+      c.brand.toLowerCase().includes(q)
+    );
+  }, [items, filter]);
+
+  return (
+    <section>
+      <SectionHeader title="Saved cards" subtitle="All payment cards saved by users on the platform." />
+      <div className="flex flex-wrap gap-3 mb-4">
+        <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search by user, brand or last 4" className="flex-1 min-w-[220px] px-4 py-2.5 rounded-xl bg-surface border border-border" />
+        <button onClick={load} className="px-4 py-2.5 rounded-xl border border-border font-semibold hover:bg-muted">Refresh</button>
+      </div>
+      {err && <p className="text-sm text-destructive mb-3">{err}</p>}
+      {loading ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : filtered.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No saved cards yet.</p>
+      ) : (
+        <ul className="grid gap-3 md:grid-cols-2">
+          {filtered.map((c) => (
+            <li key={c.id} className="bg-surface border border-border rounded-2xl p-5">
+              <div className="flex items-start justify-between gap-3 mb-3">
+                <div className="min-w-0">
+                  <p className="font-bold truncate">{c.user_name || "—"}</p>
+                  <p className="text-xs text-muted-foreground truncate">{c.user_email ?? c.user_id}</p>
+                </div>
+                {c.is_default && <span className="text-[10px] uppercase font-bold px-2 py-1 rounded-full bg-accent/15 text-accent">Default</span>}
+              </div>
+              <div className="rounded-xl bg-gradient-to-br from-foreground/90 to-foreground text-background p-4 mb-3">
+                <div className="flex items-center justify-between mb-6">
+                  <CreditCard className="size-5 opacity-80" />
+                  <span className="text-xs font-bold uppercase tracking-wider">{c.brand}</span>
+                </div>
+                <p className="font-mono text-lg tracking-widest">•••• •••• •••• {c.last4}</p>
+                <div className="flex items-center justify-between mt-3 text-[11px] uppercase tracking-wider opacity-80">
+                  <span>{c.cardholder ?? "—"}</span>
+                  <span>{String(c.exp_month).padStart(2, "0")}/{String(c.exp_year).slice(-2)}</span>
+                </div>
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                {[c.billing_city, c.billing_country].filter(Boolean).join(", ") || "No billing address"} · Added {new Date(c.created_at).toLocaleDateString()}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 // ============= APPLICATIONS =============
 function ApplicationsAdmin() {
   const [items, setItems] = useState<Application[]>([]);
