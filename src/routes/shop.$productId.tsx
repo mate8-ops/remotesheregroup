@@ -5,7 +5,7 @@ import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 
 export const Route = createFileRoute("/shop/$productId")({
   head: ({ params }) => ({
-    meta: [{ title: `Product — Remotepathgroup` }, { name: "robots", content: "noindex" }],
+    meta: [{ title: `Product — RemoteSpheregroup` }, { name: "robots", content: "noindex" }],
   }),
   component: ProductPage,
   notFoundComponent: () => (
@@ -116,7 +116,7 @@ function ProductPage() {
             )}
 
             <p className="text-xs text-muted-foreground mt-6">
-              Remotepathgroup, Inc. does not guarantee product availability or fulfillment outcomes. See{" "}
+              RemoteSpheregroup, Inc. does not guarantee product availability or fulfillment outcomes. See{" "}
               <Link to="/terms" className="underline hover:text-accent">Terms & Conditions</Link>.
             </p>
           </div>

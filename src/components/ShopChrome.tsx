@@ -13,7 +13,7 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
     <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-6">
         <Link to="/" className="font-display text-2xl font-bold italic tracking-tight">
-          REMOTEPATH
+          REMOTESPHERE
         </Link>
         <div className="hidden md:flex items-center gap-6 text-sm font-medium">
           <Link to="/" className="hover:text-accent">Home</Link>
@@ -40,9 +40,9 @@ export function ShopFooter() {
       <div className="max-w-7xl mx-auto px-6">
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
           <div>
-            <span className="font-display text-2xl font-bold italic block mb-4">REMOTEPATH</span>
+            <span className="font-display text-2xl font-bold italic block mb-4">REMOTESPHERE</span>
             <p className="text-primary-foreground/60 text-sm leading-relaxed">
-              Curated remote-work essentials and branded merchandise from Remotepathgroup.
+              Curated remote-work essentials and branded merchandise from RemoteSpheregroup.
             </p>
           </div>
           <div className="space-y-2">
@@ -78,12 +78,12 @@ export function ShopFooter() {
           </div>
         </div>
         <div className="border-t border-primary-foreground/10 pt-6 text-xs text-primary-foreground/60 leading-relaxed">
-          <strong className="text-primary-foreground/80">Disclaimer:</strong> Remotepathgroup, Inc. does not
+          <strong className="text-primary-foreground/80">Disclaimer:</strong> RemoteSpheregroup, Inc. does not
           guarantee product availability, fulfillment outcomes, or any specific results from purchases. See our{" "}
           <Link to="/terms" className="underline hover:text-accent">Terms & Conditions</Link>.
         </div>
         <div className="border-t border-primary-foreground/10 mt-6 pt-6 flex flex-col md:flex-row justify-between gap-3 text-xs text-primary-foreground/50">
-          <p>Remotepathgroup, Inc. © 2026 All Rights Reserved</p>
+          <p>RemoteSpheregroup, Inc. © 2026 All Rights Reserved</p>
           <p className="italic">Your privacy is our priority.</p>
         </div>
       </div>

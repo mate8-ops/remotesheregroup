@@ -2,10 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout, H2, P, UL } from "@/components/LegalLayout";
 
 export const Route = createFileRoute("/corporate-responsibility")({
-  head: () => ({ meta: [{ title: "Corporate Responsibility — Remotepathgroup" }] }),
+  head: () => ({ meta: [{ title: "Corporate Responsibility — RemoteSpheregroup" }] }),
   component: () => (
     <LegalLayout title="Corporate Responsibility">
-      <P>Remotepathgroup is committed to operating with integrity and contributing positively to the communities we serve.</P>
+      <P>RemoteSpheregroup is committed to operating with integrity and contributing positively to the communities we serve.</P>
       <H2>Our commitments</H2>
       <UL items={[
         "Equal opportunity — we promote inclusive hiring across our partner network",

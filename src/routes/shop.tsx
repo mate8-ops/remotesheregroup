@@ -6,8 +6,8 @@ import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 export const Route = createFileRoute("/shop")({
   head: () => ({
     meta: [
-      { title: "Shop — Remotepathgroup" },
-      { name: "description", content: "Browse Remotepathgroup branded merchandise and remote-work essentials by category." },
+      { title: "Shop — RemoteSpheregroup" },
+      { name: "description", content: "Browse RemoteSpheregroup branded merchandise and remote-work essentials by category." },
     ],
   }),
   component: ShopPage,
