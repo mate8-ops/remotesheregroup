@@ -1,0 +1,87 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
+
+export const Route = createFileRoute("/login")({
+  validateSearch: (s: Record<string, unknown>) => ({
+    redirect: typeof s.redirect === "string" ? s.redirect : "/",
+  }),
+  head: () => ({ meta: [{ title: "Sign in — RemoteSpheregroup" }] }),
+  component: LoginPage,
+});
+
+function LoginPage() {
+  const { redirect } = Route.useSearch();
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [err, setErr] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErr(null);
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({
+      email: form.email.trim(),
+      password: form.password,
+    });
+    setLoading(false);
+    if (error) {
+      setErr(error.message);
+      return;
+    }
+    navigate({ to: redirect });
+  };
+
+  return (
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
+      <ShopHeader />
+      <main className="flex-1 flex items-center justify-center px-6 py-16">
+        <form onSubmit={onSubmit} className="w-full max-w-md bg-surface border border-border rounded-2xl p-8 space-y-5">
+          <div>
+            <h1 className="text-3xl font-bold">Welcome back</h1>
+            <p className="text-sm text-muted-foreground mt-1">Sign in to continue.</p>
+          </div>
+          {err && <div className="text-sm text-destructive bg-destructive/10 px-3 py-2 rounded-lg">{err}</div>}
+          <label className="block text-sm">
+            <span className="font-semibold">Email</span>
+            <input
+              type="email"
+              autoComplete="email"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              className="mt-1 w-full px-4 py-3 rounded-xl bg-background border border-border"
+              required
+            />
+          </label>
+          <label className="block text-sm">
+            <span className="font-semibold">Password</span>
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              className="mt-1 w-full px-4 py-3 rounded-xl bg-background border border-border"
+              required
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-60"
+          >
+            {loading ? "Signing in..." : "Sign in"}
+          </button>
+          <p className="text-sm text-center text-muted-foreground">
+            New here?{" "}
+            <Link to="/signup" search={{ redirect }} className="text-accent font-semibold hover:underline">
+              Create an account
+            </Link>
+          </p>
+        </form>
+      </main>
+      <ShopFooter />
+    </div>
+  );
+}
