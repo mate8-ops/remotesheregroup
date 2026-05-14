@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Menu, ShoppingCart, LogOut, User as UserIcon } from "lucide-react";
+import { Menu, ShoppingCart, LogOut, User as UserIcon, Bell } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { PRODUCT_CATEGORIES } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
