@@ -30,6 +30,7 @@ export const Route = createFileRoute("/")({
 
 const NAV = [
   { label: "Home", href: "/" as const, type: "route" as const },
+  { label: "Remote Jobs", href: "#jobs", type: "anchor" as const },
   { label: "Shop", href: "/shop" as const, type: "route" as const },
   { label: "About", href: "#about", type: "anchor" as const },
   { label: "Contact", href: "#contact", type: "anchor" as const },
