@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import heroImg from "@/assets/hero-agent.jpg";
 import jobChat from "@/assets/job-chat.jpg";
@@ -318,10 +318,15 @@ function Footer() {
             <h4 className="font-bold text-xs uppercase tracking-wider text-primary-foreground/50 mb-3">
               Resources
             </h4>
-            {["COVID-19 Resources", "Job Posting Rules", "Corporate Responsibility", "Notifications"].map((l) => (
-              <a key={l} href="#" className="block text-sm text-primary-foreground/70 hover:text-accent">
-                {l}
-              </a>
+            {[
+              { label: "COVID-19 Resources", to: "/covid-19-resources" as const },
+              { label: "Job Posting Rules", to: "/job-posting-rules" as const },
+              { label: "Corporate Responsibility", to: "/corporate-responsibility" as const },
+              { label: "Notifications", to: "/notifications" as const },
+            ].map((l) => (
+              <Link key={l.label} to={l.to} className="block text-sm text-primary-foreground/70 hover:text-accent">
+                {l.label}
+              </Link>
             ))}
           </div>
           <div className="space-y-2">
@@ -329,25 +334,31 @@ function Footer() {
               Legal
             </h4>
             {[
-              "Privacy Policy",
-              "Terms & Conditions",
-              "Cookie Policy",
-              "Refund & Return Policy",
-              "Shipping Policy",
+              { label: "Privacy Policy", to: "/privacy-policy" as const },
+              { label: "Terms & Conditions", to: "/terms" as const },
+              { label: "Cookie Policy", to: "/cookie-policy" as const },
+              { label: "Refund & Return Policy", to: "/refund-policy" as const },
+              { label: "Shipping Policy", to: "/shipping-policy" as const },
             ].map((l) => (
-              <a key={l} href="#" className="block text-sm text-primary-foreground/70 hover:text-accent">
-                {l}
-              </a>
+              <Link key={l.label} to={l.to} className="block text-sm text-primary-foreground/70 hover:text-accent">
+                {l.label}
+              </Link>
             ))}
           </div>
         </div>
 
-        <div className="border-t border-primary-foreground/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-primary-foreground/50">
+        <div className="border-t border-primary-foreground/10 pt-8 mb-6">
+          <p className="text-xs text-primary-foreground/60 leading-relaxed max-w-4xl">
+            <strong className="text-primary-foreground/80">Disclaimer:</strong> Remotepathgroup, Inc. operates as an information and referral platform. We do <strong>not</strong> guarantee employment, income, hiring outcomes, or the quality, availability, or results of any service, role, or third-party offering listed on this website. All listings and services are provided "as is" without warranty of any kind. See our <Link to="/terms" className="underline hover:text-accent">Terms & Conditions</Link> for details.
+          </p>
+        </div>
+
+        <div className="border-t border-primary-foreground/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-primary-foreground/50">
           <p className="italic">Your privacy is our priority.</p>
           <p>Remotepathgroup, Inc. © 2026 All Rights Reserved Worldwide</p>
-          <a href="#" className="hover:text-accent underline decoration-primary-foreground/20">
+          <Link to="/privacy-policy" className="hover:text-accent underline decoration-primary-foreground/20">
             Your Privacy Choices
-          </a>
+          </Link>
         </div>
       </div>
     </footer>
