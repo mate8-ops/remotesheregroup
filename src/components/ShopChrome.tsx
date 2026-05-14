@@ -11,7 +11,7 @@ export const SHOP_LEGAL_LINKS = [
   { label: "Privacy Policy", to: "/privacy-policy" as const },
   { label: "Terms & Conditions", to: "/terms" as const },
   { label: "Cookie Policy", to: "/cookie-policy" as const },
-  { label: "Refund & Return Policy", to: "/refund-policy" as const },
+  { label: "Refund, Return & Cancellation Policy", to: "/refund-policy" as const },
   { label: "Shipping Policy", to: "/shipping-policy" as const },
 ];
 
