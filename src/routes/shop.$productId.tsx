@@ -1,6 +1,7 @@
-import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { productsStore, inquiriesStore, settingsStore, type Product } from "@/lib/store";
+import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 
 export const Route = createFileRoute("/shop/$productId")({
   head: ({ params }) => ({
