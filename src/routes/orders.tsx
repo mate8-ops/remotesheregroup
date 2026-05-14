@@ -4,7 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 import { supabase } from "@/integrations/supabase/client";
 import { listMyPurchases, REFUND_WINDOW_DAYS, REFUND_WINDOW_LABEL } from "@/lib/wallet.functions";
-import { PackageOpen, RefreshCw } from "lucide-react";
+import { productsStore } from "@/lib/store";
+import { PackageOpen, RefreshCw, ImageIcon } from "lucide-react";
 
 export const Route = createFileRoute("/orders")({
   head: () => ({ meta: [{ title: "Your orders — RemoteSpheregroup" }, { name: "robots", content: "noindex" }] }),
@@ -90,7 +91,7 @@ function OrdersPage() {
         ) : (
           <ul className="space-y-3">
             {items.map((tx) => {
-              const orderItems = (tx.metadata?.items ?? []) as { id: string; qty: number; name: string }[];
+              const orderItems = (tx.metadata?.items ?? []) as { id: string; qty: number; name: string; image?: string; price?: number }[];
               const ageDays = (Date.now() - new Date(tx.created_at).getTime()) / 86400000;
               const eligible = isEligible(tx);
               const pending = pendingFor(tx.id);
@@ -110,10 +111,27 @@ function OrdersPage() {
                     </div>
                   </div>
                   {orderItems.length > 0 && (
-                    <ul className="text-sm text-muted-foreground mb-3 space-y-0.5">
-                      {orderItems.map((it, i) => (
-                        <li key={i}>· {it.name} × {it.qty}</li>
-                      ))}
+                    <ul className="grid gap-2 sm:grid-cols-2 mb-3">
+                      {orderItems.map((it, i) => {
+                        const img = it.image || productsStore.get(it.id)?.image;
+                        return (
+                          <li key={i} className="flex items-center gap-3 p-2 rounded-xl border border-border bg-background">
+                            <div className="size-14 shrink-0 rounded-lg bg-muted overflow-hidden flex items-center justify-center">
+                              {img ? (
+                                <img src={img} alt={it.name} className="size-full object-cover" loading="lazy" />
+                              ) : (
+                                <ImageIcon className="size-5 text-muted-foreground" />
+                              )}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm font-semibold truncate">{it.name}</p>
+                              <p className="text-xs text-muted-foreground">
+                                Qty {it.qty}{typeof it.price === "number" ? ` · $${(it.price).toFixed(2)}` : ""}
+                              </p>
+                            </div>
+                          </li>
+                        );
+                      })}
                     </ul>
                   )}
                   <div className="flex items-center justify-between gap-3 flex-wrap pt-2 border-t border-border">
