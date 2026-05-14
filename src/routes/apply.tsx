@@ -174,6 +174,8 @@ function ApplyPage() {
             <Stepper current={step} />
 
             <form
+              name="rs-application"
+              autoComplete="on"
               onSubmit={onSubmit}
               className="bg-surface/90 backdrop-blur border border-border rounded-3xl p-6 md:p-10 shadow-sm"
             >
