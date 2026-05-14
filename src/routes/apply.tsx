@@ -96,6 +96,12 @@ function ApplyPage() {
 
   const update = <K extends keyof FormState>(k: K, v: FormState[K]) => setForm((f) => ({ ...f, [k]: v }));
 
+  const countries = useMemo(() => Country.getAllCountries(), []);
+  const states = useMemo(
+    () => (form.countryCode ? State.getStatesOfCountry(form.countryCode) : []),
+    [form.countryCode],
+  );
+
   const stepValid: Record<StepNum, boolean> = {
     1: !!(form.name.trim() && form.email.trim() && form.phone.trim() && form.city.trim() && form.countryCode),
     2: !!(form.roleId && form.workSchedule && form.startDate),
