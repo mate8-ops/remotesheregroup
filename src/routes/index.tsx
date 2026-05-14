@@ -246,9 +246,9 @@ function Jobs() {
               <p className="text-xs font-semibold text-accent uppercase tracking-wider mb-2">{job.type}</p>
               <h3 className="text-xl font-bold mb-2">{job.title}</h3>
               <p className="text-muted-foreground text-sm mb-6">{job.blurb}</p>
-              <button className="w-full py-3 bg-surface border border-border rounded-lg font-bold hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors">
+              <Link to="/apply" search={{ role: job.id }} className="block text-center w-full py-3 bg-surface border border-border rounded-lg font-bold hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors">
                 Apply Now
-              </button>
+              </Link>
             </article>
           ))}
         </div>
