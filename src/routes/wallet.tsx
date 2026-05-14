@@ -272,7 +272,7 @@ function AddCardModal({ onClose, onSubmit, busy, err }: { onClose: () => void; o
         <label className="flex items-center gap-2 text-sm pt-1">
           <input type="checkbox" checked={makeDefault} onChange={(e) => setMakeDefault(e.target.checked)} /> Set as default
         </label>
-        {err && <p className="text-sm text-destructive">{err}</p>}
+        {friendlyErr && <p className="text-sm text-destructive">{friendlyErr}</p>}
         <p className="text-xs text-muted-foreground">Your full card number is never stored. Only the last 4 digits, brand, expiry, and billing address are saved for future use.</p>
         <div className="flex gap-2 justify-end pt-2">
           <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-lg border border-border font-semibold">Cancel</button>
