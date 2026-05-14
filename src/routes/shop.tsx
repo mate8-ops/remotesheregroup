@@ -74,13 +74,13 @@ function ShopPage() {
         </header>
 
         <div className="flex flex-wrap gap-2 mb-10">
-          <CategoryChip label={`All (${products.length})`} active={active === "All"} onClick={() => setActive("All")} />
+          <CategoryChip label={`All (${products.length})`} active={active === "All"} onClick={() => setCategory("All")} />
           {PRODUCT_CATEGORIES.map((c) => (
             <CategoryChip
               key={c}
               label={`${c} (${counts.get(c) ?? 0})`}
               active={active === c}
-              onClick={() => setActive(c)}
+              onClick={() => setCategory(c)}
             />
           ))}
         </div>
