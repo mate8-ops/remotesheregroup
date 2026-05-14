@@ -207,9 +207,17 @@ function InquiriesAdmin() {
   );
 }
 
+type ProductForm = {
+  name: string;
+  price: string;
+  description: string;
+  image: string;
+  category: ProductCategory;
+};
+
 function ProductsAdmin() {
   const [items, setItems] = useState<Product[]>([]);
-  const [form, setForm] = useState<{ name: string; price: string; description: string; image: string; category: ProductCategory }>({
+  const [form, setForm] = useState<ProductForm>({
     name: "",
     price: "",
     description: "",
