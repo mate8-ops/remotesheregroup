@@ -4,6 +4,9 @@ import { productsStore, settingsStore, PRODUCT_CATEGORIES, type Product, type Pr
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 
 export const Route = createFileRoute("/shop")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    cat: typeof search.cat === "string" ? search.cat : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Shop — RemoteSpheregroup" },
@@ -14,9 +17,22 @@ export const Route = createFileRoute("/shop")({
 });
 
 function ShopPage() {
+  const { cat } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const [products, setProducts] = useState<Product[]>([]);
   const [shopEnabled, setShopEnabled] = useState(true);
-  const [active, setActive] = useState<ProductCategory | "All">("All");
+  const initial: ProductCategory | "All" =
+    cat && (PRODUCT_CATEGORIES as readonly string[]).includes(cat) ? (cat as ProductCategory) : "All";
+  const [active, setActive] = useState<ProductCategory | "All">(initial);
+
+  useEffect(() => {
+    setActive(cat && (PRODUCT_CATEGORIES as readonly string[]).includes(cat) ? (cat as ProductCategory) : "All");
+  }, [cat]);
+
+  const setCategory = (next: ProductCategory | "All") => {
+    setActive(next);
+    navigate({ search: next === "All" ? {} : { cat: next }, replace: true });
+  };
 
   useEffect(() => {
     const sync = () => {
