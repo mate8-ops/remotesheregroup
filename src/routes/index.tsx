@@ -184,9 +184,9 @@ function Hero() {
             verified remote opportunities in customer support and digital moderation.
           </p>
           <div className="flex flex-wrap gap-4">
-            <a href="#jobs" className="bg-accent text-accent-foreground px-8 py-4 rounded-xl font-bold hover:shadow-xl hover:shadow-accent/20 transition-all">
+            <Link to="/apply" className="bg-accent text-accent-foreground px-8 py-4 rounded-xl font-bold hover:shadow-xl hover:shadow-accent/20 transition-all">
               View Open Roles
-            </a>
+            </Link>
             <Link to="/shop" className="border border-border bg-surface px-8 py-4 rounded-xl font-bold hover:bg-muted transition-all">
               Shop Now
             </Link>
