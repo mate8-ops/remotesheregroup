@@ -101,17 +101,13 @@ function ProductPage() {
               <div className="mb-6 flex flex-col sm:flex-row gap-3">
                 <button
                   onClick={() => {
-                    if (!user) {
-                      navigate({ to: "/login", search: { redirect: `/shop/${product.id}` } });
-                      return;
-                    }
-                    cart.add(user.id, product, 1);
+                    cart.add(user?.id ?? "guest", product, 1);
                     setAdded(true);
                     setTimeout(() => setAdded(false), 1800);
                   }}
                   className="flex-1 bg-accent text-accent-foreground py-3 rounded-xl font-bold hover:opacity-90"
                 >
-                  {added ? "Added to cart ✓" : user ? "Add to cart" : "Sign in to add to cart"}
+                  {added ? "Added to cart ✓" : "Add to cart"}
                 </button>
                 <Link to="/cart" className="flex-1 inline-flex items-center justify-center border border-border py-3 rounded-xl font-bold hover:bg-muted">
                   View cart
