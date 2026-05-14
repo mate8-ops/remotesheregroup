@@ -21,6 +21,9 @@ type FormState = {
   name: string;
   email: string;
   phone: string;
+  city: string;
+  countryCode: string;
+  stateCode: string;
   cityState: string;
   country: string;
   // Position
