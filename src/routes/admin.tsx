@@ -20,6 +20,13 @@ import {
 import { adminListUsers, adminListTransactions, adminAdjustBalance, adminDeleteUser, adminListRefundRequests, adminApproveRefund, adminRejectRefund } from "@/lib/admin.functions";
 import { adminSendNotification } from "@/lib/notifications.functions";
 import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw } from "lucide-react";
+import { MediaFilePicker } from "@/components/MediaFilePicker";
+
+function appendLines(existing: string, urls: string[]): string {
+  const cur = existing.trim();
+  const next = urls.join("\n");
+  return cur ? `${cur}\n${next}` : next;
+}
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
