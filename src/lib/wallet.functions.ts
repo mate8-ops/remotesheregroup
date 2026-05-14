@@ -239,7 +239,8 @@ export const listMyTransactions = createServerFn({ method: "GET" })
     return { items: data ?? [] };
   });
 
-export const REFUND_WINDOW_DAYS = 7;
+export const REFUND_WINDOW_DAYS = 10;
+export const REFUND_WINDOW_LABEL = "3-10 days";
 
 export const listMyPurchases = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
