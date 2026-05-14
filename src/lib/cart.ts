@@ -2,22 +2,50 @@ import type { Product } from "./store";
 
 export type CartItem = { productId: string; name: string; price: number; image?: string; qty: number };
 
-const KEY = (uid: string) => `rpg_cart_${uid}`;
+// Single shared key so the cart persists across login/logout until the
+// shopper explicitly removes items. Legacy per-user keys are migrated below.
+const KEY = "rpg_cart";
+const LEGACY_PREFIX = "rpg_cart_";
 const EVT = "rpg:cart-update";
 
-function read(uid: string): CartItem[] {
-  if (typeof window === "undefined") return [];
+function migrateLegacy() {
+  if (typeof window === "undefined") return;
   try {
-    const raw = localStorage.getItem(KEY(uid));
+    if (localStorage.getItem(KEY)) return;
+    const merged: CartItem[] = [];
+    const toRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(LEGACY_PREFIX) || k === KEY) continue;
+      try {
+        const items = JSON.parse(localStorage.getItem(k) || "[]") as CartItem[];
+        for (const it of items) {
+          const ex = merged.find((m) => m.productId === it.productId);
+          if (ex) ex.qty += it.qty;
+          else merged.push(it);
+        }
+      } catch {}
+      toRemove.push(k);
+    }
+    if (merged.length) localStorage.setItem(KEY, JSON.stringify(merged));
+    toRemove.forEach((k) => localStorage.removeItem(k));
+  } catch {}
+}
+
+function read(_uid?: string): CartItem[] {
+  if (typeof window === "undefined") return [];
+  migrateLegacy();
+  try {
+    const raw = localStorage.getItem(KEY);
     return raw ? (JSON.parse(raw) as CartItem[]) : [];
   } catch {
     return [];
   }
 }
 
-function write(uid: string, items: CartItem[]) {
+function write(_uid: string | undefined, items: CartItem[]) {
   if (typeof window === "undefined") return;
-  localStorage.setItem(KEY(uid), JSON.stringify(items));
+  localStorage.setItem(KEY, JSON.stringify(items));
   window.dispatchEvent(new Event(EVT));
 }
 
