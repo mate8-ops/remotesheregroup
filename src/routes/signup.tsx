@@ -1,0 +1,114 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { z } from "zod";
+import { supabase } from "@/integrations/supabase/client";
+import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
+
+export const Route = createFileRoute("/signup")({
+  validateSearch: (s: Record<string, unknown>) => ({
+    redirect: typeof s.redirect === "string" ? s.redirect : "/",
+  }),
+  head: () => ({ meta: [{ title: "Create account — RemoteSpheregroup" }] }),
+  component: SignupPage,
+});
+
+const schema = z.object({
+  fullName: z.string().trim().min(2, "Enter your full name").max(100),
+  email: z.string().trim().email("Enter a valid email").max(255),
+  password: z.string().min(6, "Use at least 6 characters").max(128),
+});
+
+function SignupPage() {
+  const { redirect } = Route.useSearch();
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ fullName: "", email: "", password: "" });
+  const [err, setErr] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErr(null);
+    const parsed = schema.safeParse(form);
+    if (!parsed.success) {
+      setErr(parsed.error.issues[0].message);
+      return;
+    }
+    setLoading(true);
+    const { error } = await supabase.auth.signUp({
+      email: parsed.data.email,
+      password: parsed.data.password,
+      options: {
+        emailRedirectTo: `${window.location.origin}${redirect}`,
+        data: { full_name: parsed.data.fullName },
+      },
+    });
+    setLoading(false);
+    if (error) {
+      setErr(error.message);
+      return;
+    }
+    navigate({ to: redirect });
+  };
+
+  return (
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
+      <ShopHeader />
+      <main className="flex-1 flex items-center justify-center px-6 py-16">
+        <form onSubmit={onSubmit} className="w-full max-w-md bg-surface border border-border rounded-2xl p-8 space-y-5">
+          <div>
+            <h1 className="text-3xl font-bold">Create your account</h1>
+            <p className="text-sm text-muted-foreground mt-1">Sign up to apply for jobs and check out from the shop.</p>
+          </div>
+          {err && <div className="text-sm text-destructive bg-destructive/10 px-3 py-2 rounded-lg">{err}</div>}
+          <label className="block text-sm">
+            <span className="font-semibold">Full name</span>
+            <input
+              type="text"
+              autoComplete="name"
+              value={form.fullName}
+              onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+              className="mt-1 w-full px-4 py-3 rounded-xl bg-background border border-border"
+              required
+            />
+          </label>
+          <label className="block text-sm">
+            <span className="font-semibold">Email</span>
+            <input
+              type="email"
+              autoComplete="email"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              className="mt-1 w-full px-4 py-3 rounded-xl bg-background border border-border"
+              required
+            />
+          </label>
+          <label className="block text-sm">
+            <span className="font-semibold">Password</span>
+            <input
+              type="password"
+              autoComplete="new-password"
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              className="mt-1 w-full px-4 py-3 rounded-xl bg-background border border-border"
+              required
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-60"
+          >
+            {loading ? "Creating account..." : "Create account"}
+          </button>
+          <p className="text-sm text-center text-muted-foreground">
+            Already have an account?{" "}
+            <Link to="/login" search={{ redirect }} className="text-accent font-semibold hover:underline">
+              Sign in
+            </Link>
+          </p>
+        </form>
+      </main>
+      <ShopFooter />
+    </div>
+  );
+}

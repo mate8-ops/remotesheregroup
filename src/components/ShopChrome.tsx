@@ -1,8 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { Menu } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Menu, ShoppingCart, LogOut, User as UserIcon } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { PRODUCT_CATEGORIES } from "@/lib/store";
+import { useAuth } from "@/lib/auth";
+import { cart } from "@/lib/cart";
 import logoMark from "@/assets/logo-remotesphere.png";
 
 export const SHOP_LEGAL_LINKS = [
@@ -15,6 +17,19 @@ export const SHOP_LEGAL_LINKS = [
 
 export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+  const { user, signOut } = useAuth();
+  const [cartCount, setCartCount] = useState(0);
+
+  useEffect(() => {
+    if (!user) {
+      setCartCount(0);
+      return;
+    }
+    const sync = () => setCartCount(cart.count(user.id));
+    sync();
+    window.addEventListener(cart.EVT, sync);
+    return () => window.removeEventListener(cart.EVT, sync);
+  }, [user]);
 
   return (
     <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
@@ -29,14 +44,46 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
           <Link to="/shop" className="hover:text-accent">Shop</Link>
           <Link to="/apply" className="hover:text-accent">Apply</Link>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           {rightSlot}
+
           <Link
-            to="/apply"
-            className="hidden sm:inline-flex bg-accent text-accent-foreground px-4 py-2 rounded-full text-xs font-bold tracking-wider hover:opacity-90"
+            to="/cart"
+            aria-label="Cart"
+            className="relative size-10 inline-flex items-center justify-center rounded-lg border border-border hover:bg-muted"
           >
-            Apply Now
+            <ShoppingCart className="size-5" />
+            {cartCount > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-accent text-accent-foreground text-[10px] font-bold inline-flex items-center justify-center">
+                {cartCount}
+              </span>
+            )}
           </Link>
+
+          {user ? (
+            <button
+              onClick={() => signOut()}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold border border-border hover:bg-muted"
+              title={user.email ?? "Account"}
+            >
+              <UserIcon className="size-3.5" /> Sign out <LogOut className="size-3.5" />
+            </button>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="hidden sm:inline-flex px-3 py-2 rounded-full text-xs font-bold border border-border hover:bg-muted"
+              >
+                Sign in
+              </Link>
+              <Link
+                to="/signup"
+                className="hidden sm:inline-flex bg-accent text-accent-foreground px-4 py-2 rounded-full text-xs font-bold tracking-wider hover:opacity-90"
+              >
+                Sign up
+              </Link>
+            </>
+          )}
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
@@ -60,6 +107,15 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                     <li><Link to="/" hash="jobs" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Remote Jobs</Link></li>
                     <li><Link to="/shop" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Shop</Link></li>
                     <li><Link to="/apply" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Apply</Link></li>
+                    <li><Link to="/cart" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Cart{cartCount > 0 ? ` (${cartCount})` : ""}</Link></li>
+                    {user ? (
+                      <li><button onClick={() => { setOpen(false); signOut(); }} className="block py-2 text-lg font-semibold hover:text-accent text-left w-full">Sign out</button></li>
+                    ) : (
+                      <>
+                        <li><Link to="/login" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Sign in</Link></li>
+                        <li><Link to="/signup" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Sign up</Link></li>
+                      </>
+                    )}
                     <li><Link to="/" hash="about" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">About</Link></li>
                     <li><Link to="/" hash="contact" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Contact</Link></li>
                   </ul>

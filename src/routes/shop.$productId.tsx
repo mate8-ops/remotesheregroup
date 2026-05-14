@@ -1,7 +1,9 @@
-import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { productsStore, inquiriesStore, settingsStore, type Product } from "@/lib/store";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
+import { useAuth } from "@/lib/auth";
+import { cart } from "@/lib/cart";
 
 export const Route = createFileRoute("/shop/$productId")({
   head: ({ params }) => ({
@@ -34,7 +36,10 @@ function ProductPage() {
   const [product, setProduct] = useState<Product | undefined>();
   const [shopEnabled, setShopEnabled] = useState(true);
   const [submitted, setSubmitted] = useState(false);
+  const [added, setAdded] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const sync = () => {
@@ -90,7 +95,29 @@ function ProductPage() {
             <p className="text-xs uppercase tracking-[0.25em] text-accent font-bold mb-2">{product.category}</p>
             <h1 className="text-4xl font-bold mb-3">{product.name}</h1>
             <p className="text-2xl font-bold text-accent mb-6">${product.price.toFixed(2)}</p>
-            <p className="text-muted-foreground mb-8 leading-relaxed whitespace-pre-wrap">{product.description || "No description provided."}</p>
+            <p className="text-muted-foreground mb-6 leading-relaxed whitespace-pre-wrap">{product.description || "No description provided."}</p>
+
+            {shopEnabled && (
+              <div className="mb-6 flex flex-col sm:flex-row gap-3">
+                <button
+                  onClick={() => {
+                    if (!user) {
+                      navigate({ to: "/login", search: { redirect: `/shop/${product.id}` } });
+                      return;
+                    }
+                    cart.add(user.id, product, 1);
+                    setAdded(true);
+                    setTimeout(() => setAdded(false), 1800);
+                  }}
+                  className="flex-1 bg-accent text-accent-foreground py-3 rounded-xl font-bold hover:opacity-90"
+                >
+                  {added ? "Added to cart ✓" : user ? "Add to cart" : "Sign in to add to cart"}
+                </button>
+                <Link to="/cart" className="flex-1 inline-flex items-center justify-center border border-border py-3 rounded-xl font-bold hover:bg-muted">
+                  View cart
+                </Link>
+              </div>
+            )}
 
             {product.url ? (
               <a
