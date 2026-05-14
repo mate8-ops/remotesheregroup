@@ -145,9 +145,9 @@ function Header() {
             <Link to="/shop" onClick={() => setOpen(false)} className="text-center bg-accent text-accent-foreground py-3 rounded-xl text-sm font-bold hover:opacity-90">
               Shop Now
             </Link>
-            <a href="#jobs" onClick={() => setOpen(false)} className="text-center bg-primary text-primary-foreground py-3 rounded-xl text-sm font-bold hover:opacity-90">
+            <Link to="/apply" onClick={() => setOpen(false)} className="text-center bg-primary text-primary-foreground py-3 rounded-xl text-sm font-bold hover:opacity-90">
               Apply Now
-            </a>
+            </Link>
           </div>
 
           <div>
