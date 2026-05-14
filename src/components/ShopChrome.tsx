@@ -21,11 +21,8 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
   const [cartCount, setCartCount] = useState(0);
 
   useEffect(() => {
-    if (!user) {
-      setCartCount(0);
-      return;
-    }
-    const sync = () => setCartCount(cart.count(user.id));
+    const uid = user?.id ?? "guest";
+    const sync = () => setCartCount(cart.count(uid));
     sync();
     window.addEventListener(cart.EVT, sync);
     return () => window.removeEventListener(cart.EVT, sync);
