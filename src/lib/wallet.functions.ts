@@ -178,3 +178,65 @@ export const listMyTransactions = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     return { items: data ?? [] };
   });
+
+export const REFUND_WINDOW_DAYS = 7;
+
+export const listMyPurchases = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase } = context;
+    const { data, error } = await supabase
+      .from("transactions")
+      .select("*")
+      .eq("type", "purchase")
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (error) throw new Error(error.message);
+    return { items: data ?? [], refundWindowDays: REFUND_WINDOW_DAYS };
+  });
+
+export const requestRefund = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { transactionId: string; reason?: string }) =>
+    z.object({ transactionId: z.string().uuid(), reason: z.string().max(500).optional() }).parse(d)
+  )
+  .handler(async ({ data, context }) => {
+    const { userId } = context;
+    const { data: tx } = await supabaseAdmin
+      .from("transactions")
+      .select("*")
+      .eq("id", data.transactionId)
+      .single();
+    if (!tx || tx.user_id !== userId) throw new Error("Order not found");
+    if (tx.type !== "purchase") throw new Error("Only purchases can be refunded");
+    if (tx.status !== "completed") throw new Error("This order is not eligible for a refund");
+    const ageMs = Date.now() - new Date(tx.created_at).getTime();
+    if (ageMs > REFUND_WINDOW_DAYS * 24 * 60 * 60 * 1000) {
+      throw new Error(`Refund window of ${REFUND_WINDOW_DAYS} days has passed`);
+    }
+    const refundCents = Math.abs(Number(tx.amount_cents));
+    const { data: w } = await supabaseAdmin.from("wallets").select("balance_cents").eq("user_id", userId).single();
+    const newBalance = (w?.balance_cents ?? 0) + refundCents;
+    await supabaseAdmin
+      .from("wallets")
+      .update({ balance_cents: newBalance, updated_at: new Date().toISOString() })
+      .eq("user_id", userId);
+    await supabaseAdmin
+      .from("transactions")
+      .update({ status: "refunded" })
+      .eq("id", tx.id);
+    const { data: refundTx, error } = await supabaseAdmin
+      .from("transactions")
+      .insert({
+        user_id: userId,
+        type: "refund",
+        amount_cents: refundCents,
+        status: "completed",
+        description: `Refund for ${tx.description ?? "order"}`,
+        metadata: { originalTransactionId: tx.id, reason: data.reason ?? null } as never,
+      })
+      .select()
+      .single();
+    if (error) throw new Error(error.message);
+    return { refundTransactionId: refundTx.id, balance_cents: newBalance };
+  });
