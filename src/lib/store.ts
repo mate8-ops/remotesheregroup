@@ -15,10 +15,17 @@ export type Product = {
   id: string;
   name: string;
   price: number;
-  description: string;
-  category: ProductCategory;
+  description?: string;
+  category?: ProductCategory;
+  /** Primary image (kept for backward compatibility) */
   image?: string;
-  /** External product page or hosted payment link (e.g. Stripe payment link, Gumroad, etc.) */
+  /** Additional gallery images */
+  images?: string[];
+  /** Gallery videos (mp4 / webm URLs) */
+  videos?: string[];
+  /** Available stock; undefined or null = unlimited */
+  stock?: number | null;
+  /** External product page or hosted payment link */
   url?: string;
 };
 
