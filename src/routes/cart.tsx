@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 import { useAuth } from "@/lib/auth";
 import { cart, type CartItem } from "@/lib/cart";
-import { Trash2, Wallet as WalletIcon } from "lucide-react";
+import { Trash2, Wallet as WalletIcon, CreditCard, Loader2 } from "lucide-react";
 import { getMyWallet, payWithBalance, recordManualOrder } from "@/lib/wallet.functions";
 
 export const Route = createFileRoute("/cart")({
