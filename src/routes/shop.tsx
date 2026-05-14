@@ -118,12 +118,6 @@ function ShopPage() {
                   <p className="hidden sm:block text-sm text-muted-foreground line-clamp-2">{p.description}</p>
                   <p className="hidden sm:block mt-4 text-sm font-semibold text-accent">View details →</p>
                 </div>
-                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-1">{p.category}</p>
-                  <h3 className="font-bold text-lg mb-1">{p.name}</h3>
-                  <p className="text-accent font-bold mb-2">${p.price.toFixed(2)}</p>
-                  <p className="text-sm text-muted-foreground line-clamp-2">{p.description}</p>
-                  <p className="mt-4 text-sm font-semibold text-accent">View details →</p>
-                </div>
               </Link>
             ))}
           </div>
