@@ -138,28 +138,54 @@ function CartPage() {
               ))}
             </ul>
 
-            <div className="mt-8 bg-surface border border-border rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <p className="text-sm text-muted-foreground">Subtotal</p>
-                <p className="text-3xl font-bold">${total.toFixed(2)}</p>
+            <div className="mt-8 bg-surface border border-border rounded-2xl p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm text-muted-foreground">Subtotal</p>
+                  <p className="text-3xl font-bold">${total.toFixed(2)}</p>
+                </div>
+                {user && balance !== null && (
+                  <div className="text-right">
+                    <p className="text-xs text-muted-foreground inline-flex items-center gap-1"><WalletIcon className="size-3.5" /> Wallet balance</p>
+                    <p className="text-lg font-bold">${(balance / 100).toFixed(2)}</p>
+                  </div>
+                )}
               </div>
-              <div className="flex gap-3">
+              {err && <p className="text-sm text-destructive">{err}</p>}
+              <div className="flex gap-3 flex-wrap justify-end">
                 <button
                   onClick={() => cart.clear(uid)}
                   className="px-4 py-3 rounded-xl border border-border font-semibold hover:bg-muted"
                 >
                   Clear cart
                 </button>
+                {user && balance !== null && balance >= totalCents ? (
+                  <button
+                    disabled={busy}
+                    onClick={() => placeOrder(true)}
+                    className="px-6 py-3 rounded-xl bg-accent text-accent-foreground font-bold hover:opacity-90 inline-flex items-center gap-2 disabled:opacity-60"
+                  >
+                    <WalletIcon className="size-4" /> {busy ? "Processing…" : "Pay with balance"}
+                  </button>
+                ) : user ? (
+                  <Link
+                    to="/wallet"
+                    className="px-6 py-3 rounded-xl bg-accent text-accent-foreground font-bold hover:opacity-90 inline-flex items-center gap-2"
+                  >
+                    <WalletIcon className="size-4" /> Top up to pay
+                  </Link>
+                ) : null}
                 <button
-                  onClick={placeOrder}
-                  className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90"
+                  disabled={busy}
+                  onClick={() => placeOrder(false)}
+                  className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 disabled:opacity-60"
                 >
                   {user ? "Place order" : "Sign in to checkout"}
                 </button>
               </div>
             </div>
             <p className="text-xs text-muted-foreground mt-4">
-              Checkout integration coming soon — your cart is saved on this device.
+              Pay instantly using your wallet balance, or place an order to be invoiced. Top up your wallet from the <Link to="/wallet" className="underline">Wallet</Link> page.
             </p>
           </>
         )}
