@@ -143,6 +143,13 @@ export const topupWallet = createServerFn({ method: "POST" })
       .select()
       .single();
     if (error) throw new Error(error.message);
+    await supabaseAdmin.from("notifications").insert({
+      user_id: userId,
+      title: "Wallet funded",
+      body: `Your wallet was topped up with $${(data.amountCents / 100).toFixed(2)}. New balance: $${(newBalance / 100).toFixed(2)}.`,
+      type: "success",
+      link: "/wallet",
+    });
     return { transactionId: tx.id, balance_cents: newBalance };
   });
 
