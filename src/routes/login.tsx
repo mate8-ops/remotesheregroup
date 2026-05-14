@@ -31,7 +31,7 @@ function LoginPage() {
       setErr(error.message);
       return;
     }
-    navigate({ to: redirect });
+    window.location.href = redirect || "/";
   };
 
   return (
