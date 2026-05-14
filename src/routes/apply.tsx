@@ -185,13 +185,75 @@ function ApplyPage() {
                     </Field>
                   </div>
                   <div className="grid sm:grid-cols-2 gap-5">
-                    <Field label="City & State" required>
-                      <input required className="apply-input" maxLength={100} value={form.cityState} onChange={(e) => update("cityState", e.target.value)} placeholder="Charlotte, NC" />
-                    </Field>
                     <Field label="Country of Residence" required>
-                      <input required className="apply-input" maxLength={100} value={form.country} onChange={(e) => update("country", e.target.value)} placeholder="United States" />
+                      <select
+                        required
+                        className="apply-input"
+                        value={form.countryCode}
+                        onChange={(e) => {
+                          const code = e.target.value;
+                          const c = countries.find((x) => x.isoCode === code);
+                          setForm((f) => ({
+                            ...f,
+                            countryCode: code,
+                            country: c?.name || "",
+                            stateCode: "",
+                            cityState: "",
+                          }));
+                        }}
+                      >
+                        <option value="">Select country…</option>
+                        {countries.map((c) => (
+                          <option key={c.isoCode} value={c.isoCode}>
+                            {c.flag} {c.name}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                    <Field label="State / Region" required={states.length > 0}>
+                      {states.length > 0 ? (
+                        <select
+                          required
+                          className="apply-input"
+                          value={form.stateCode}
+                          onChange={(e) => {
+                            const code = e.target.value;
+                            const s = states.find((x) => x.isoCode === code);
+                            setForm((f) => ({
+                              ...f,
+                              stateCode: code,
+                              cityState: s?.name || "",
+                            }));
+                          }}
+                          disabled={!form.countryCode}
+                        >
+                          <option value="">{form.countryCode ? "Select state…" : "Select country first"}</option>
+                          {states.map((s) => (
+                            <option key={s.isoCode} value={s.isoCode}>{s.name}</option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          className="apply-input"
+                          maxLength={100}
+                          value={form.cityState}
+                          onChange={(e) => update("cityState", e.target.value)}
+                          placeholder={form.countryCode ? "Region (optional)" : "Select country first"}
+                          disabled={!form.countryCode}
+                        />
+                      )}
                     </Field>
                   </div>
+                  <Field label="City" required>
+                    <input
+                      required
+                      className="apply-input"
+                      maxLength={100}
+                      value={form.city}
+                      onChange={(e) => update("city", e.target.value)}
+                      placeholder="e.g. Charlotte"
+                    />
+                  </Field>
                 </Section>
               )}
 
