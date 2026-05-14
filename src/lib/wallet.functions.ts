@@ -158,7 +158,7 @@ export const payWithBalance = createServerFn({ method: "POST" })
         amount_cents: -data.amountCents,
         status: "completed",
         description: data.description,
-        metadata: data.metadata ?? null,
+        metadata: (data.metadata ?? null) as never,
       })
       .select()
       .single();
