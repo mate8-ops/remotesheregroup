@@ -60,6 +60,12 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
           {user ? (
             <>
               <Link
+                to="/orders"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold border border-border hover:bg-muted"
+              >
+                Orders
+              </Link>
+              <Link
                 to="/wallet"
                 className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold border border-border hover:bg-muted"
               >
@@ -115,6 +121,7 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                     <li><Link to="/cart" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Cart{cartCount > 0 ? ` (${cartCount})` : ""}</Link></li>
                     {user ? (
                       <>
+                        <li><Link to="/orders" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Orders</Link></li>
                         <li><Link to="/wallet" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Wallet</Link></li>
                         <li><button onClick={() => { setOpen(false); signOut(); }} className="block py-2 text-lg font-semibold hover:text-accent text-left w-full">Sign out</button></li>
                       </>
