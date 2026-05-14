@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { productsStore, settingsStore, type Product } from "@/lib/store";
+import { useEffect, useMemo, useState } from "react";
+import { productsStore, settingsStore, PRODUCT_CATEGORIES, type Product, type ProductCategory } from "@/lib/store";
+import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 
 export const Route = createFileRoute("/shop")({
   head: () => ({
     meta: [
       { title: "Shop — Remotepathgroup" },
-      { name: "description", content: "Browse Remotepathgroup branded merchandise and remote-work essentials." },
+      { name: "description", content: "Browse Remotepathgroup branded merchandise and remote-work essentials by category." },
     ],
   }),
   component: ShopPage,
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/shop")({
 function ShopPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [shopEnabled, setShopEnabled] = useState(true);
+  const [active, setActive] = useState<ProductCategory | "All">("All");
 
   useEffect(() => {
     const sync = () => {
@@ -26,20 +28,25 @@ function ShopPage() {
     return () => window.removeEventListener("rpg:store-update", sync);
   }, []);
 
-  return (
-    <div className="min-h-screen bg-background text-foreground">
-      <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <Link to="/" className="font-display text-2xl font-bold italic tracking-tight">
-            REMOTEPATH
-          </Link>
-          <Link to="/" className="text-sm font-medium hover:text-accent">← Back home</Link>
-        </div>
-      </nav>
+  const visible = useMemo(
+    () => (active === "All" ? products : products.filter((p) => p.category === active)),
+    [products, active],
+  );
 
-      <main className="max-w-7xl mx-auto px-6 py-16">
-        <header className="mb-12">
-          <h1 className="text-4xl md:text-5xl font-bold mb-3">Shop</h1>
+  const counts = useMemo(() => {
+    const map = new Map<ProductCategory, number>();
+    products.forEach((p) => map.set(p.category, (map.get(p.category) ?? 0) + 1));
+    return map;
+  }, [products]);
+
+  return (
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
+      <ShopHeader />
+
+      <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-16">
+        <header className="mb-10">
+          <p className="text-xs uppercase tracking-[0.3em] text-accent font-bold mb-3">The Store</p>
+          <h1 className="text-4xl md:text-5xl font-bold mb-3">Shop by category</h1>
           <p className="text-muted-foreground max-w-2xl">
             Curated remote-work essentials and branded merchandise. New items added regularly.
           </p>
@@ -50,19 +57,33 @@ function ShopPage() {
           )}
         </header>
 
-        {products.length === 0 ? (
+        <div className="flex flex-wrap gap-2 mb-10">
+          <CategoryChip label={`All (${products.length})`} active={active === "All"} onClick={() => setActive("All")} />
+          {PRODUCT_CATEGORIES.map((c) => (
+            <CategoryChip
+              key={c}
+              label={`${c} (${counts.get(c) ?? 0})`}
+              active={active === c}
+              onClick={() => setActive(c)}
+            />
+          ))}
+        </div>
+
+        {visible.length === 0 ? (
           <div className="border border-dashed border-border rounded-2xl p-16 text-center bg-surface">
-            <p className="text-lg font-semibold mb-2">No products yet</p>
+            <p className="text-lg font-semibold mb-2">
+              {products.length === 0 ? "No products yet" : `No items in "${active}"`}
+            </p>
             <p className="text-muted-foreground text-sm">Check back soon — new items are added by our team.</p>
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {products.map((p) => (
+            {visible.map((p) => (
               <Link
                 key={p.id}
                 to="/shop/$productId"
                 params={{ productId: p.id }}
-                className="group bg-surface border border-border rounded-2xl overflow-hidden hover:border-accent/40 transition-all"
+                className="group bg-surface border border-border rounded-2xl overflow-hidden hover:border-accent/40 hover:shadow-lg transition-all"
               >
                 {p.image ? (
                   <img src={p.image} alt={p.name} className="w-full aspect-square object-cover group-hover:scale-[1.02] transition-transform" />
@@ -72,22 +93,34 @@ function ShopPage() {
                   </div>
                 )}
                 <div className="p-5">
+                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-1">{p.category}</p>
                   <h3 className="font-bold text-lg mb-1">{p.name}</h3>
                   <p className="text-accent font-bold mb-2">${p.price.toFixed(2)}</p>
-                  <p className="text-sm text-muted-foreground line-clamp-3">{p.description}</p>
+                  <p className="text-sm text-muted-foreground line-clamp-2">{p.description}</p>
                   <p className="mt-4 text-sm font-semibold text-accent">View details →</p>
                 </div>
               </Link>
             ))}
           </div>
         )}
-
-        <div className="mt-16 p-6 bg-surface border border-border rounded-xl text-xs text-muted-foreground">
-          <strong className="text-foreground">Disclaimer:</strong> Remotepathgroup, Inc. does not guarantee product
-          availability, fulfillment outcomes, or any specific results from purchases. See our{" "}
-          <Link to="/terms" className="underline hover:text-accent">Terms & Conditions</Link>.
-        </div>
       </main>
+
+      <ShopFooter />
     </div>
+  );
+}
+
+function CategoryChip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`px-4 py-2 rounded-full text-sm font-semibold border transition-all ${
+        active
+          ? "bg-primary text-primary-foreground border-primary"
+          : "bg-surface text-foreground border-border hover:border-accent/50"
+      }`}
+    >
+      {label}
+    </button>
   );
 }
