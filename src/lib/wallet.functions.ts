@@ -239,13 +239,14 @@ export const listMyTransactions = createServerFn({ method: "GET" })
     return { items: data ?? [] };
   });
 
-export const REFUND_WINDOW_DAYS = 10;
-export const REFUND_WINDOW_LABEL = "3-10 days";
+export const REFUND_WINDOW_DAYS = 3;
+export const REFUND_WINDOW_LABEL = "3 days";
+export const REFUND_PROCESSING_LABEL = "3–10 business days";
 
 export const listMyPurchases = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { supabase } = context;
+    const { supabase, userId } = context;
     const { data, error } = await supabase
       .from("transactions")
       .select("*")
@@ -253,9 +254,19 @@ export const listMyPurchases = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false })
       .limit(200);
     if (error) throw new Error(error.message);
-    return { items: data ?? [], refundWindowDays: REFUND_WINDOW_DAYS };
+    const { data: reqs } = await supabaseAdmin
+      .from("refund_requests")
+      .select("id, transaction_id, status, created_at, payout_method, admin_note")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
+    return {
+      items: data ?? [],
+      refundRequests: reqs ?? [],
+      refundWindowDays: REFUND_WINDOW_DAYS,
+    };
   });
 
+// Customer-initiated refund REQUEST. Does NOT move funds — admin reviews and approves.
 export const requestRefund = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { transactionId: string; reason?: string }) =>
@@ -275,29 +286,33 @@ export const requestRefund = createServerFn({ method: "POST" })
     if (ageMs > REFUND_WINDOW_DAYS * 24 * 60 * 60 * 1000) {
       throw new Error(`Refund window of ${REFUND_WINDOW_DAYS} days has passed`);
     }
-    const refundCents = Math.abs(Number(tx.amount_cents));
-    const { data: w } = await supabaseAdmin.from("wallets").select("balance_cents").eq("user_id", userId).single();
-    const newBalance = (w?.balance_cents ?? 0) + refundCents;
-    await supabaseAdmin
-      .from("wallets")
-      .update({ balance_cents: newBalance, updated_at: new Date().toISOString() })
-      .eq("user_id", userId);
-    await supabaseAdmin
-      .from("transactions")
-      .update({ status: "refunded" })
-      .eq("id", tx.id);
-    const { data: refundTx, error } = await supabaseAdmin
-      .from("transactions")
+    // Prevent duplicate pending requests for the same order
+    const { data: existing } = await supabaseAdmin
+      .from("refund_requests")
+      .select("id")
+      .eq("transaction_id", tx.id)
+      .eq("status", "pending")
+      .maybeSingle();
+    if (existing) throw new Error("A refund request for this order is already under review");
+
+    const { data: req, error } = await supabaseAdmin
+      .from("refund_requests")
       .insert({
         user_id: userId,
-        type: "refund",
-        amount_cents: refundCents,
-        status: "completed",
-        description: `Refund for ${tx.description ?? "order"}`,
-        metadata: { originalTransactionId: tx.id, reason: data.reason ?? null } as never,
+        transaction_id: tx.id,
+        reason: data.reason ?? null,
+        status: "pending",
       })
       .select()
       .single();
     if (error) throw new Error(error.message);
-    return { refundTransactionId: refundTx.id, balance_cents: newBalance };
+
+    await supabaseAdmin.from("notifications").insert({
+      user_id: userId,
+      title: "Refund requested",
+      body: `We received your refund request for "${tx.description ?? "your order"}". Our team will review it and respond within ${REFUND_PROCESSING_LABEL}.`,
+      type: "info",
+      link: "/orders",
+    });
+    return { refundRequestId: req.id };
   });
