@@ -11,33 +11,17 @@ export const Route = createFileRoute("/cart")({
 });
 
 function CartPage() {
-  const { user, loading } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [items, setItems] = useState<CartItem[]>([]);
+  const uid = user?.id ?? "guest";
 
   useEffect(() => {
-    if (!loading && !user) {
-      navigate({ to: "/login", search: { redirect: "/cart" } });
-    }
-  }, [loading, user, navigate]);
-
-  useEffect(() => {
-    if (!user) return;
-    const sync = () => setItems(cart.list(user.id));
+    const sync = () => setItems(cart.list(uid));
     sync();
     window.addEventListener(cart.EVT, sync);
     return () => window.removeEventListener(cart.EVT, sync);
-  }, [user]);
-
-  if (loading || !user) {
-    return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col">
-        <ShopHeader />
-        <main className="flex-1" />
-        <ShopFooter />
-      </div>
-    );
-  }
+  }, [uid]);
 
   const total = items.reduce((n, i) => n + i.qty * i.price, 0);
 
@@ -54,6 +38,15 @@ function CartPage() {
           </div>
         ) : (
           <>
+            {!user && (
+              <div className="mb-6 border border-border bg-surface rounded-xl px-4 py-3 text-sm">
+                You're shopping as a guest.{" "}
+                <Link to="/login" search={{ redirect: "/cart" }} className="text-accent font-semibold hover:underline">
+                  Sign in
+                </Link>{" "}
+                to save your cart to your account.
+              </div>
+            )}
             <ul className="space-y-3">
               {items.map((i) => (
                 <li key={i.productId} className="flex items-center gap-4 bg-surface border border-border rounded-2xl p-4">
@@ -70,11 +63,11 @@ function CartPage() {
                     type="number"
                     min={1}
                     value={i.qty}
-                    onChange={(e) => cart.setQty(user.id, i.productId, Math.max(1, parseInt(e.target.value || "1", 10)))}
+                    onChange={(e) => cart.setQty(uid, i.productId, Math.max(1, parseInt(e.target.value || "1", 10)))}
                     className="w-16 px-2 py-2 rounded-lg bg-background border border-border text-center"
                   />
                   <button
-                    onClick={() => cart.remove(user.id, i.productId)}
+                    onClick={() => cart.remove(uid, i.productId)}
                     className="size-10 inline-flex items-center justify-center rounded-lg border border-border hover:bg-muted"
                     aria-label="Remove"
                   >
@@ -91,18 +84,23 @@ function CartPage() {
               </div>
               <div className="flex gap-3">
                 <button
-                  onClick={() => cart.clear(user.id)}
+                  onClick={() => cart.clear(uid)}
                   className="px-4 py-3 rounded-xl border border-border font-semibold hover:bg-muted"
                 >
                   Clear cart
                 </button>
-                <button className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90">
-                  Checkout
+                <button
+                  onClick={() => {
+                    if (!user) navigate({ to: "/login", search: { redirect: "/cart" } });
+                  }}
+                  className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90"
+                >
+                  {user ? "Checkout" : "Sign in to checkout"}
                 </button>
               </div>
             </div>
             <p className="text-xs text-muted-foreground mt-4">
-              Checkout integration coming soon — your cart is saved to your account.
+              Checkout integration coming soon — your cart is saved on this device.
             </p>
           </>
         )}
