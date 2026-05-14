@@ -164,7 +164,7 @@ function CartPage() {
               ))}
             </ul>
 
-            <div className="mt-8 bg-surface border border-border rounded-2xl p-6 space-y-4">
+            <div className="mt-8 bg-surface border border-border rounded-2xl p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <p className="text-sm text-muted-foreground">Subtotal</p>
@@ -177,6 +177,34 @@ function CartPage() {
                   </div>
                 )}
               </div>
+
+              {user && (
+                <div className="space-y-2">
+                  <p className="text-sm font-semibold">Payment method</p>
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <label className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition ${payMethod === "stripe" ? "border-primary bg-primary/5" : "border-border hover:bg-muted"}`}>
+                      <input type="radio" name="pay" className="mt-1" checked={payMethod === "stripe"} onChange={() => setPayMethod("stripe")} />
+                      <div>
+                        <p className="font-semibold inline-flex items-center gap-2"><CreditCard className="size-4" /> Credit / Debit card</p>
+                        <p className="text-xs text-muted-foreground">Secure checkout via Stripe.</p>
+                      </div>
+                    </label>
+                    <label className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition ${payMethod === "wallet" ? "border-primary bg-primary/5" : "border-border hover:bg-muted"} ${balance !== null && balance < totalCents ? "opacity-60" : ""}`}>
+                      <input type="radio" name="pay" className="mt-1" checked={payMethod === "wallet"} onChange={() => setPayMethod("wallet")} />
+                      <div>
+                        <p className="font-semibold inline-flex items-center gap-2"><WalletIcon className="size-4" /> Wallet balance</p>
+                        <p className="text-xs text-muted-foreground">
+                          {balance !== null ? `Available: $${(balance / 100).toFixed(2)}` : "Loading…"}
+                          {balance !== null && balance < totalCents && (
+                            <> · <Link to="/wallet" className="underline">Top up</Link></>
+                          )}
+                        </p>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              )}
+
               {err && <p className="text-sm text-destructive">{err}</p>}
               <div className="flex gap-3 flex-wrap justify-end">
                 <button
@@ -185,37 +213,41 @@ function CartPage() {
                 >
                   Clear cart
                 </button>
-                {user && balance !== null && balance >= totalCents ? (
-                  <button
-                    disabled={busy}
-                    onClick={() => placeOrder(true)}
-                    className="px-6 py-3 rounded-xl bg-accent text-accent-foreground font-bold hover:opacity-90 inline-flex items-center gap-2 disabled:opacity-60"
-                  >
-                    <WalletIcon className="size-4" /> {busy ? "Processing…" : "Pay with balance"}
-                  </button>
-                ) : user ? (
-                  <Link
-                    to="/wallet"
-                    className="px-6 py-3 rounded-xl bg-accent text-accent-foreground font-bold hover:opacity-90 inline-flex items-center gap-2"
-                  >
-                    <WalletIcon className="size-4" /> Top up to pay
-                  </Link>
-                ) : null}
                 <button
-                  disabled={busy}
-                  onClick={() => placeOrder(false)}
-                  className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 disabled:opacity-60"
+                  disabled={busy || stripeStatus !== "idle"}
+                  onClick={buyNow}
+                  className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 disabled:opacity-60 inline-flex items-center gap-2"
                 >
-                  {user ? "Place order" : "Sign in to checkout"}
+                  {busy ? "Processing…" : user ? "Buy now" : "Sign in to checkout"}
                 </button>
               </div>
             </div>
             <p className="text-xs text-muted-foreground mt-4">
-              Pay instantly using your wallet balance, or place an order to be invoiced. Top up your wallet from the <Link to="/wallet" className="underline">Wallet</Link> page.
+              Card payments are processed securely by Stripe. Your order is sent to our team for fulfillment as soon as payment is confirmed.
             </p>
           </>
         )}
       </main>
+
+      {stripeStatus !== "idle" && (
+        <div className="fixed inset-0 z-50 bg-background/90 backdrop-blur-sm flex items-center justify-center p-6">
+          <div className="bg-surface border border-border rounded-2xl p-10 max-w-md w-full text-center">
+            {stripeStatus === "loading" ? (
+              <>
+                <Loader2 className="size-10 mx-auto mb-4 animate-spin text-primary" />
+                <h2 className="text-xl font-bold mb-2">Connecting to Stripe…</h2>
+                <p className="text-sm text-muted-foreground">Securely redirecting you to the payment page. Please don't close this window.</p>
+              </>
+            ) : (
+              <>
+                <div className="size-12 mx-auto mb-4 rounded-full bg-destructive/10 text-destructive flex items-center justify-center text-2xl font-bold">!</div>
+                <h2 className="text-xl font-bold mb-2">Payment failed</h2>
+                <p className="text-sm text-muted-foreground">We couldn't reach the Stripe payment service. You haven't been charged. Returning you to your cart…</p>
+              </>
+            )}
+          </div>
+        </div>
+      )}
       <ShopFooter />
     </div>
   );
