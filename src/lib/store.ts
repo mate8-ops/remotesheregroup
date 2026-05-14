@@ -18,6 +18,8 @@ export type Product = {
   description: string;
   category: ProductCategory;
   image?: string;
+  /** External product page or hosted payment link (e.g. Stripe payment link, Gumroad, etc.) */
+  url?: string;
 };
 
 export type Job = {
