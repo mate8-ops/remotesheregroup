@@ -33,7 +33,7 @@ export const listMyPaymentMethods = createServerFn({ method: "GET" })
 const cardSchema = z.object({
   number: z.string().regex(/^\d{12,19}$/, "Card number must be 12–19 digits"),
   expMonth: z.number().int().min(1).max(12),
-  expYear: z.number().int().min(new Date().getFullYear()).max(new Date().getFullYear() + 20),
+  expYear: z.number().int().min(new Date().getFullYear()).max(new Date().getFullYear() + 30),
   cvc: z.string().regex(/^\d{3,4}$/),
   cardholder: z.string().min(1).max(120),
   makeDefault: z.boolean().optional(),
