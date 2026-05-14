@@ -56,6 +56,7 @@ function Home() {
       <main>
         <Hero />
         <Jobs />
+        <About />
         <Contact />
       </main>
       <Footer />
@@ -241,6 +242,38 @@ function Jobs() {
   );
 }
 
+function About() {
+  return (
+    <section id="about" className="py-24 bg-background">
+      <div className="max-w-5xl mx-auto px-6">
+        <p className="text-xs uppercase tracking-[0.3em] text-accent font-bold mb-4">About Us</p>
+        <h2 className="text-4xl md:text-5xl font-bold mb-8 leading-tight">
+          Connecting people to <span className="text-accent">remote opportunities</span>.
+        </h2>
+        <div className="space-y-6 text-lg text-muted-foreground leading-relaxed max-w-3xl">
+          <p>
+            We connect individuals with remote business opportunities and professional online roles
+            across various industries. Our platform is designed to help users discover flexible
+            remote positions, business support opportunities, and career resources in a convenient
+            and accessible way.
+          </p>
+          <p>
+            We work to provide updated listings, helpful guidance, and professional support
+            throughout the application process. While we aim to connect applicants with legitimate
+            remote opportunities, submitting an application does not guarantee employment,
+            interviews, or job placement.
+          </p>
+          <p>
+            Our mission is to make remote opportunities more accessible while maintaining
+            transparency, professionalism, and a positive user experience for everyone using our
+            platform.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Contact() {
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({ first: "", last: "", email: "", message: "" });
@@ -311,7 +344,7 @@ function Field({
 
 function Footer() {
   return (
-    <footer id="about" className="bg-primary text-primary-foreground pt-20 pb-10">
+    <footer className="bg-primary text-primary-foreground pt-20 pb-10">
       <div className="max-w-7xl mx-auto px-6">
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
           <div>
