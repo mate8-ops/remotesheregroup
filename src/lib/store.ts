@@ -1,11 +1,22 @@
 // Lightweight client-side store for products, jobs, applications, inquiries & settings.
 // Persists to localStorage so the admin panel can manage content without a backend.
 
+export const PRODUCT_CATEGORIES = [
+  "Apparel",
+  "Accessories",
+  "Tech & Gadgets",
+  "Home Office",
+  "Stationery",
+  "Gift Cards",
+] as const;
+export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
+
 export type Product = {
   id: string;
   name: string;
   price: number;
   description: string;
+  category: ProductCategory;
   image?: string;
 };
 
