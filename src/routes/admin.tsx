@@ -146,6 +146,7 @@ function AdminPage() {
           {tab === "jobs" && <JobsAdmin />}
           {tab === "applications" && <ApplicationsAdmin />}
           {tab === "inquiries" && <InquiriesAdmin />}
+          {tab === "notifications" && <NotificationsAdmin />}
         </main>
       </div>
     </div>
