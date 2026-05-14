@@ -61,21 +61,22 @@ function ProductPage() {
 
   if (!product) {
     return (
-      <div className="min-h-screen bg-background text-foreground">
-        <Nav />
-        <main className="max-w-3xl mx-auto px-6 py-24 text-center">
+      <div className="min-h-screen bg-background text-foreground flex flex-col">
+        <ShopHeader />
+        <main className="flex-1 max-w-3xl mx-auto px-6 py-24 text-center">
           <h1 className="text-3xl font-bold mb-3">Product not found</h1>
           <p className="text-muted-foreground mb-6">This item may have been removed.</p>
           <Link to="/shop" className="text-accent underline">← Back to shop</Link>
         </main>
+        <ShopFooter />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <Nav />
-      <main className="max-w-6xl mx-auto px-6 py-12">
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
+      <ShopHeader />
+      <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-12">
         <Link to="/shop" className="text-sm text-muted-foreground hover:text-accent">← Back to shop</Link>
         <div className="grid md:grid-cols-2 gap-12 mt-6">
           <div className="bg-surface border border-border rounded-2xl overflow-hidden">
@@ -86,9 +87,10 @@ function ProductPage() {
             )}
           </div>
           <div>
+            <p className="text-xs uppercase tracking-[0.25em] text-accent font-bold mb-2">{product.category}</p>
             <h1 className="text-4xl font-bold mb-3">{product.name}</h1>
             <p className="text-2xl font-bold text-accent mb-6">${product.price.toFixed(2)}</p>
-            <p className="text-muted-foreground mb-8 leading-relaxed">{product.description || "No description provided."}</p>
+            <p className="text-muted-foreground mb-8 leading-relaxed whitespace-pre-wrap">{product.description || "No description provided."}</p>
 
             {!shopEnabled ? (
               <div className="border border-border rounded-xl p-6 bg-surface">
@@ -120,17 +122,7 @@ function ProductPage() {
           </div>
         </div>
       </main>
+      <ShopFooter />
     </div>
-  );
-}
-
-function Nav() {
-  return (
-    <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
-      <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-        <Link to="/" className="font-display text-2xl font-bold italic tracking-tight">REMOTEPATH</Link>
-        <Link to="/shop" className="text-sm font-medium hover:text-accent">← Shop</Link>
-      </div>
-    </nav>
   );
 }
