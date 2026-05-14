@@ -161,7 +161,24 @@ function ApplicationsAdmin() {
                 <button onClick={() => applicationsStore.remove(a.id)} className="text-sm text-destructive hover:underline">Delete</button>
               </div>
               <p className="text-sm">📧 <a href={`mailto:${a.email}`} className="hover:text-accent">{a.email}</a> · 📞 <a href={`tel:${a.phone}`} className="hover:text-accent">{a.phone}</a></p>
-              {a.message && <p className="text-sm text-muted-foreground mt-2 whitespace-pre-wrap">{a.message}</p>}
+              {(a.cityState || a.country) && (
+                <p className="text-sm text-muted-foreground mt-1">📍 {[a.cityState, a.country].filter(Boolean).join(", ")}</p>
+              )}
+              <div className="grid sm:grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted-foreground mt-3">
+                {a.workSchedule && <p><span className="font-semibold text-foreground">Schedule:</span> {a.workSchedule}</p>}
+                {a.startDate && <p><span className="font-semibold text-foreground">Start:</span> {a.startDate}</p>}
+                {a.desiredSalary && <p><span className="font-semibold text-foreground">Salary:</span> {a.desiredSalary}</p>}
+                {a.yearsExperience && <p><span className="font-semibold text-foreground">Experience:</span> {a.yearsExperience}</p>}
+                {a.hasRemoteExperience && <p><span className="font-semibold text-foreground">Remote exp:</span> {a.hasRemoteExperience}</p>}
+                {a.recentEmployer && <p><span className="font-semibold text-foreground">Employer:</span> {a.recentEmployer}</p>}
+                {a.jobTitle && <p><span className="font-semibold text-foreground">Title:</span> {a.jobTitle}</p>}
+                {a.hasInternetAndComputer && <p><span className="font-semibold text-foreground">Equipment:</span> {a.hasInternetAndComputer}</p>}
+                {a.legallyAuthorized && <p><span className="font-semibold text-foreground">Authorized:</span> {a.legallyAuthorized}</p>}
+                {a.resumeName && <p><span className="font-semibold text-foreground">Resume:</span> {a.resumeName}</p>}
+                {a.idName && <p><span className="font-semibold text-foreground">ID:</span> {a.idName}</p>}
+              </div>
+              {a.relevantSkills && <p className="text-sm text-muted-foreground mt-3"><span className="font-semibold text-foreground">Skills: </span>{a.relevantSkills}</p>}
+              {a.message && <p className="text-sm text-muted-foreground mt-2 whitespace-pre-wrap"><span className="font-semibold text-foreground">Message: </span>{a.message}</p>}
             </li>
           ))}
         </ul>

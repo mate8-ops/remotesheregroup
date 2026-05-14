@@ -9,30 +9,68 @@ export const Route = createFileRoute("/apply")({
   head: () => ({
     meta: [
       { title: "Apply — RemoteSpheregroup" },
-      { name: "description", content: "Apply for a verified remote customer service role with RemoteSpheregroup." },
+      { name: "description", content: "Apply for a verified remote role with RemoteSpheregroup." },
     ],
   }),
   component: ApplyPage,
 });
 
-const PERKS = [
-  { title: "Fully remote", desc: "Work from anywhere with a stable internet connection." },
-  { title: "Verified roles", desc: "Every listing is screened by our partnerships team." },
-  { title: "Fast review", desc: "Most applicants hear back within 3–5 business days." },
-];
+type FormState = {
+  // Personal
+  name: string;
+  email: string;
+  phone: string;
+  cityState: string;
+  country: string;
+  // Position
+  roleId: string;
+  workSchedule: string;
+  startDate: string;
+  desiredSalary: string;
+  // Experience
+  hasRemoteExperience: string;
+  recentEmployer: string;
+  jobTitle: string;
+  yearsExperience: string;
+  relevantSkills: string;
+  // Additional
+  message: string;
+  hasInternetAndComputer: string;
+  legallyAuthorized: string;
+  // Documents
+  resumeName: string;
+  idName: string;
+  // Agreements
+  agreedNoGuarantee: boolean;
+  agreedAccurate: boolean;
+};
+
+const INITIAL: FormState = {
+  name: "", email: "", phone: "", cityState: "", country: "",
+  roleId: "", workSchedule: "", startDate: "", desiredSalary: "",
+  hasRemoteExperience: "", recentEmployer: "", jobTitle: "", yearsExperience: "", relevantSkills: "",
+  message: "", hasInternetAndComputer: "", legallyAuthorized: "",
+  resumeName: "", idName: "",
+  agreedNoGuarantee: false, agreedAccurate: false,
+};
+
+const STEPS = [
+  { n: 1, label: "Personal" },
+  { n: 2, label: "Position" },
+  { n: 3, label: "Experience" },
+  { n: 4, label: "Additional" },
+  { n: 5, label: "Documents" },
+  { n: 6, label: "Review" },
+] as const;
+
+type StepNum = 1 | 2 | 3 | 4 | 5 | 6;
 
 function ApplyPage() {
   const { role } = Route.useSearch();
   const [custom, setCustom] = useState<Job[]>([]);
   const [submitted, setSubmitted] = useState(false);
-  const [step, setStep] = useState<1 | 2>(1);
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    roleId: "",
-    message: "",
-  });
+  const [step, setStep] = useState<StepNum>(1);
+  const [form, setForm] = useState<FormState>(INITIAL);
 
   useEffect(() => {
     const sync = () => setCustom(jobsStore.list());
@@ -52,10 +90,20 @@ function ApplyPage() {
     }
   }, [role, allRoles]);
 
-  const step1Valid = form.name.trim() && form.email.trim() && form.phone.trim() && form.roleId;
+  const update = <K extends keyof FormState>(k: K, v: FormState[K]) => setForm((f) => ({ ...f, [k]: v }));
+
+  const stepValid: Record<StepNum, boolean> = {
+    1: !!(form.name.trim() && form.email.trim() && form.phone.trim() && form.cityState.trim() && form.country.trim()),
+    2: !!(form.roleId && form.workSchedule && form.startDate),
+    3: !!(form.hasRemoteExperience && form.yearsExperience),
+    4: !!(form.message.trim() && form.hasInternetAndComputer && form.legallyAuthorized),
+    5: !!form.resumeName,
+    6: form.agreedNoGuarantee && form.agreedAccurate,
+  };
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!stepValid[6]) return;
     const selected = allRoles.find((r) => r.id === form.roleId);
     if (!selected) return;
     applicationsStore.add({
@@ -65,12 +113,31 @@ function ApplyPage() {
       email: form.email.trim().slice(0, 255),
       phone: form.phone.trim().slice(0, 30),
       message: form.message.trim().slice(0, 2000),
+      cityState: form.cityState.trim().slice(0, 100),
+      country: form.country.trim().slice(0, 100),
+      workSchedule: form.workSchedule,
+      startDate: form.startDate,
+      desiredSalary: form.desiredSalary.trim().slice(0, 60),
+      hasRemoteExperience: form.hasRemoteExperience,
+      recentEmployer: form.recentEmployer.trim().slice(0, 120),
+      jobTitle: form.jobTitle.trim().slice(0, 120),
+      yearsExperience: form.yearsExperience,
+      relevantSkills: form.relevantSkills.trim().slice(0, 500),
+      hasInternetAndComputer: form.hasInternetAndComputer,
+      legallyAuthorized: form.legallyAuthorized,
+      resumeName: form.resumeName.slice(0, 200),
+      idName: form.idName.slice(0, 200),
+      agreedNoGuarantee: form.agreedNoGuarantee,
+      agreedAccurate: form.agreedAccurate,
     });
     setSubmitted(true);
   };
 
+  const goNext = () => stepValid[step] && setStep((s) => Math.min(6, (s + 1) as StepNum) as StepNum);
+  const goBack = () => setStep((s) => Math.max(1, (s - 1) as StepNum) as StepNum);
+
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen text-foreground bg-[radial-gradient(ellipse_at_top,hsl(var(--accent)/0.12),transparent_55%),linear-gradient(180deg,hsl(var(--background)),hsl(var(--surface)))]">
       <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <Link to="/" className="font-display text-2xl font-bold italic tracking-tight">REMOTESPHERE</Link>
@@ -81,150 +148,220 @@ function ApplyPage() {
         </div>
       </nav>
 
-      <main className="max-w-6xl mx-auto px-6 py-14 grid lg:grid-cols-[1fr_1.2fr] gap-12">
-        {/* Left — pitch */}
-        <aside className="lg:sticky lg:top-28 self-start space-y-8">
-          <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-accent font-bold mb-4">Careers</p>
-            <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-4">
-              Apply for a verified <span className="text-accent">remote role</span>.
-            </h1>
-            <p className="text-muted-foreground leading-relaxed">
-              Tell us a bit about yourself and the role you're interested in. Our partnerships team
-              reviews every application personally.
-            </p>
-          </div>
+      <main className="max-w-4xl mx-auto px-6 py-14">
+        <div className="text-center mb-10">
+          <p className="text-xs uppercase tracking-[0.3em] text-accent font-bold mb-3">Careers</p>
+          <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-3">
+            Remote Job <span className="text-accent">Application</span>
+          </h1>
+          <p className="text-muted-foreground">A few quick steps — most candidates finish in under 5 minutes.</p>
+        </div>
 
-          <ul className="space-y-4">
-            {PERKS.map((p, i) => (
-              <li key={p.title} className="flex gap-4">
-                <span className="size-9 shrink-0 rounded-full bg-accent/10 text-accent font-bold flex items-center justify-center text-sm">
-                  {i + 1}
-                </span>
-                <div>
-                  <p className="font-bold">{p.title}</p>
-                  <p className="text-sm text-muted-foreground">{p.desc}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+        {submitted ? (
+          <Success name={form.name} email={form.email} />
+        ) : (
+          <>
+            <Stepper current={step} />
 
-          <div className="bg-surface border border-border rounded-2xl p-5 text-sm">
-            <p className="font-semibold mb-1">Need help?</p>
-            <p className="text-muted-foreground">
-              Email{" "}
-              <a className="text-accent underline" href="mailto:support@remotespheregroups.com">
-                support@remotespheregroups.com
-              </a>{" "}
-              and we'll guide you through the process.
-            </p>
-          </div>
-        </aside>
-
-        {/* Right — form */}
-        <section>
-          {submitted ? (
-            <div className="bg-surface border border-accent/30 rounded-3xl p-10 text-center">
-              <div className="size-16 mx-auto rounded-full bg-accent/10 flex items-center justify-center mb-5">
-                <svg viewBox="0 0 24 24" className="size-8 text-accent" fill="none" stroke="currentColor" strokeWidth="3">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-              <h2 className="text-2xl font-bold mb-2">Application received</h2>
-              <p className="text-muted-foreground mb-8">
-                Thanks {form.name.split(" ")[0] || "for applying"} — we'll be in touch at{" "}
-                <span className="text-foreground font-semibold">{form.email}</span> shortly.
-              </p>
-              <div className="flex flex-wrap gap-3 justify-center">
-                <Link to="/" className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-90">
-                  Back to homepage
-                </Link>
-                <Link to="/shop" className="px-5 py-2.5 rounded-xl border border-border bg-surface font-bold text-sm hover:bg-muted">
-                  Visit the shop
-                </Link>
-              </div>
-            </div>
-          ) : (
             <form
               onSubmit={onSubmit}
-              className="bg-surface border border-border rounded-3xl p-6 md:p-10 shadow-sm"
+              className="bg-surface/90 backdrop-blur border border-border rounded-3xl p-6 md:p-10 shadow-sm"
             >
-              {/* Step indicator */}
-              <div className="flex items-center gap-3 mb-8">
-                <StepDot index={1} active={step === 1} done={step > 1} label="Your details" />
-                <span className="flex-1 h-px bg-border" />
-                <StepDot index={2} active={step === 2} done={false} label="Cover letter" />
-              </div>
-
-              {step === 1 ? (
-                <div className="space-y-5">
-                  <Field label="Full name" required>
-                    <input required maxLength={100} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="apply-input" placeholder="Jane Doe" />
+              {step === 1 && (
+                <Section title="Personal Information" desc="Tell us how to reach you.">
+                  <Field label="Full Name" required>
+                    <input required className="apply-input" maxLength={100} value={form.name} onChange={(e) => update("name", e.target.value)} placeholder="Jane Doe" />
                   </Field>
                   <div className="grid sm:grid-cols-2 gap-5">
-                    <Field label="Email" required>
-                      <input required type="email" maxLength={255} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="apply-input" placeholder="you@example.com" />
+                    <Field label="Email Address" required>
+                      <input required type="email" className="apply-input" maxLength={255} value={form.email} onChange={(e) => update("email", e.target.value)} placeholder="you@example.com" />
                     </Field>
-                    <Field label="Phone" required>
-                      <input required type="tel" maxLength={30} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="apply-input" placeholder="+1 (555) 123-4567" />
+                    <Field label="Phone Number" required>
+                      <input required type="tel" className="apply-input" maxLength={30} value={form.phone} onChange={(e) => update("phone", e.target.value)} placeholder="+1 (555) 123-4567" />
                     </Field>
                   </div>
-                  <Field label="Role you're applying for" required>
-                    <select required value={form.roleId} onChange={(e) => setForm({ ...form, roleId: e.target.value })} className="apply-input">
-                      <option value="">Select a role…</option>
-                      {allRoles.map((r) => (
-                        <option key={r.id} value={r.id}>{r.title}</option>
-                      ))}
-                    </select>
-                  </Field>
-                  <div className="flex justify-end pt-2">
-                    <button
-                      type="button"
-                      disabled={!step1Valid}
-                      onClick={() => setStep(2)}
-                      className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
-                    >
-                      Continue →
-                    </button>
+                  <div className="grid sm:grid-cols-2 gap-5">
+                    <Field label="City & State" required>
+                      <input required className="apply-input" maxLength={100} value={form.cityState} onChange={(e) => update("cityState", e.target.value)} placeholder="Charlotte, NC" />
+                    </Field>
+                    <Field label="Country of Residence" required>
+                      <input required className="apply-input" maxLength={100} value={form.country} onChange={(e) => update("country", e.target.value)} placeholder="United States" />
+                    </Field>
                   </div>
-                </div>
-              ) : (
-                <div className="space-y-5">
-                  <Field label="Cover letter / message">
-                    <textarea
-                      maxLength={2000}
-                      rows={8}
-                      value={form.message}
-                      onChange={(e) => setForm({ ...form, message: e.target.value })}
-                      className="apply-input resize-none"
-                      placeholder="Tell us about your experience, availability, and why this role excites you…"
-                    />
-                  </Field>
-                  <p className="text-xs text-muted-foreground text-right">{form.message.length} / 2000</p>
-                  <div className="flex flex-wrap justify-between gap-3 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => setStep(1)}
-                      className="px-6 py-3 rounded-xl border border-border bg-background font-bold text-sm hover:bg-muted"
-                    >
-                      ← Back
-                    </button>
-                    <button type="submit" className="px-8 py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-90">
-                      Submit application
-                    </button>
-                  </div>
-                </div>
+                </Section>
               )}
 
-              <p className="text-xs text-muted-foreground mt-8 pt-6 border-t border-border">
+              {step === 2 && (
+                <Section title="Position Information" desc="Help us match you to the right opportunity.">
+                  <Field label="Position Applying For" required>
+                    <select required className="apply-input" value={form.roleId} onChange={(e) => update("roleId", e.target.value)}>
+                      <option value="">Select a role…</option>
+                      {allRoles.map((r) => <option key={r.id} value={r.id}>{r.title}</option>)}
+                    </select>
+                  </Field>
+                  <div className="grid sm:grid-cols-2 gap-5">
+                    <Field label="Preferred Work Schedule" required>
+                      <select required className="apply-input" value={form.workSchedule} onChange={(e) => update("workSchedule", e.target.value)}>
+                        <option value="">Select…</option>
+                        <option>Full-time</option>
+                        <option>Part-time</option>
+                        <option>Flexible</option>
+                        <option>Weekends only</option>
+                      </select>
+                    </Field>
+                    <Field label="Available Start Date" required>
+                      <input required type="date" className="apply-input" value={form.startDate} onChange={(e) => update("startDate", e.target.value)} />
+                    </Field>
+                  </div>
+                  <Field label="Desired Salary (Optional)">
+                    <input className="apply-input" maxLength={60} value={form.desiredSalary} onChange={(e) => update("desiredSalary", e.target.value)} placeholder="e.g. $45,000 / year or $20/hr" />
+                  </Field>
+                </Section>
+              )}
+
+              {step === 3 && (
+                <Section title="Work Experience" desc="A snapshot of your background.">
+                  <Field label="Previous Remote Work Experience" required>
+                    <div className="flex gap-3">
+                      {["Yes", "No"].map((v) => (
+                        <Pill key={v} active={form.hasRemoteExperience === v} onClick={() => update("hasRemoteExperience", v)}>{v}</Pill>
+                      ))}
+                    </div>
+                  </Field>
+                  <div className="grid sm:grid-cols-2 gap-5">
+                    <Field label="Most Recent Employer">
+                      <input className="apply-input" maxLength={120} value={form.recentEmployer} onChange={(e) => update("recentEmployer", e.target.value)} />
+                    </Field>
+                    <Field label="Job Title">
+                      <input className="apply-input" maxLength={120} value={form.jobTitle} onChange={(e) => update("jobTitle", e.target.value)} />
+                    </Field>
+                  </div>
+                  <Field label="Years of Experience" required>
+                    <select required className="apply-input" value={form.yearsExperience} onChange={(e) => update("yearsExperience", e.target.value)}>
+                      <option value="">Select…</option>
+                      <option>Less than 1 year</option>
+                      <option>1–2 years</option>
+                      <option>3–5 years</option>
+                      <option>5–10 years</option>
+                      <option>10+ years</option>
+                    </select>
+                  </Field>
+                  <Field label="Relevant Skills">
+                    <textarea className="apply-input resize-none" rows={3} maxLength={500} value={form.relevantSkills} onChange={(e) => update("relevantSkills", e.target.value)} placeholder="e.g. customer support, live chat, CRM tools, typing 60+ wpm…" />
+                  </Field>
+                </Section>
+              )}
+
+              {step === 4 && (
+                <Section title="Additional Information" desc="A few quick questions.">
+                  <Field label="Why are you interested in this opportunity?" required>
+                    <textarea required className="apply-input resize-none" rows={5} maxLength={2000} value={form.message} onChange={(e) => update("message", e.target.value)} placeholder="Tell us what excites you about this role…" />
+                    <p className="text-xs text-muted-foreground text-right mt-1">{form.message.length} / 2000</p>
+                  </Field>
+                  <Field label="Do you have reliable internet access and a personal computer?" required>
+                    <div className="flex gap-3">
+                      {["Yes", "No"].map((v) => (
+                        <Pill key={v} active={form.hasInternetAndComputer === v} onClick={() => update("hasInternetAndComputer", v)}>{v}</Pill>
+                      ))}
+                    </div>
+                  </Field>
+                  <Field label="Are you legally authorized to work in your country?" required>
+                    <div className="flex gap-3">
+                      {["Yes", "No"].map((v) => (
+                        <Pill key={v} active={form.legallyAuthorized === v} onClick={() => update("legallyAuthorized", v)}>{v}</Pill>
+                      ))}
+                    </div>
+                  </Field>
+                </Section>
+              )}
+
+              {step === 5 && (
+                <Section title="Document Uploads" desc="Attach your resume and (optionally) ID.">
+                  <Field label="Resume / CV" required>
+                    <FileInput
+                      accept=".pdf,.doc,.docx"
+                      value={form.resumeName}
+                      onChange={(name) => update("resumeName", name)}
+                      hint="PDF, DOC or DOCX"
+                    />
+                  </Field>
+                  <Field label="Identification Verification (Optional)">
+                    <FileInput
+                      accept="image/*,.pdf"
+                      value={form.idName}
+                      onChange={(name) => update("idName", name)}
+                      hint="Image or PDF"
+                    />
+                  </Field>
+                  <p className="text-xs text-muted-foreground bg-background border border-border rounded-xl p-3">
+                    Note: file metadata is recorded with your application. Our team will follow up by email to collect the full document securely.
+                  </p>
+                </Section>
+              )}
+
+              {step === 6 && (
+                <Section title="Review & Agreement" desc="Confirm and submit.">
+                  <ul className="text-sm bg-background border border-border rounded-xl divide-y divide-border">
+                    <Row k="Name" v={form.name} />
+                    <Row k="Email" v={form.email} />
+                    <Row k="Phone" v={form.phone} />
+                    <Row k="Location" v={`${form.cityState}, ${form.country}`} />
+                    <Row k="Position" v={allRoles.find((r) => r.id === form.roleId)?.title || "—"} />
+                    <Row k="Schedule" v={form.workSchedule} />
+                    <Row k="Start date" v={form.startDate} />
+                    <Row k="Years experience" v={form.yearsExperience} />
+                    <Row k="Resume" v={form.resumeName || "—"} />
+                  </ul>
+
+                  <label className="flex items-start gap-3 cursor-pointer">
+                    <input type="checkbox" className="mt-1 size-4 accent-[hsl(var(--accent))]" checked={form.agreedNoGuarantee} onChange={(e) => update("agreedNoGuarantee", e.target.checked)} />
+                    <span className="text-sm">I understand that submitting this application does not guarantee employment, interviews, job placement, or future earnings.</span>
+                  </label>
+                  <label className="flex items-start gap-3 cursor-pointer">
+                    <input type="checkbox" className="mt-1 size-4 accent-[hsl(var(--accent))]" checked={form.agreedAccurate} onChange={(e) => update("agreedAccurate", e.target.checked)} />
+                    <span className="text-sm">I confirm that the information provided is accurate and complete to the best of my knowledge.</span>
+                  </label>
+                </Section>
+              )}
+
+              {/* Nav */}
+              <div className="flex flex-wrap justify-between gap-3 pt-8 mt-6 border-t border-border">
+                <button
+                  type="button"
+                  onClick={goBack}
+                  disabled={step === 1}
+                  className="px-6 py-3 rounded-xl border border-border bg-background font-bold text-sm hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  ← Back
+                </button>
+                {step < 6 ? (
+                  <button
+                    type="button"
+                    onClick={goNext}
+                    disabled={!stepValid[step]}
+                    className="px-8 py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    Continue →
+                  </button>
+                ) : (
+                  <button
+                    type="submit"
+                    disabled={!stepValid[6]}
+                    className="px-8 py-3 rounded-xl bg-accent text-accent-foreground font-bold text-sm hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    Submit Application
+                  </button>
+                )}
+              </div>
+
+              <p className="text-xs text-muted-foreground mt-6">
                 By submitting, you agree to our{" "}
                 <Link to="/terms" className="underline hover:text-accent">Terms & Conditions</Link> and{" "}
                 <Link to="/privacy-policy" className="underline hover:text-accent">Privacy Policy</Link>.
-                RemoteSpheregroup, Inc. does not guarantee employment, hiring outcomes, or income.
               </p>
             </form>
-          )}
-        </section>
+          </>
+        )}
       </main>
 
       <style>{`
@@ -246,6 +383,48 @@ function ApplyPage() {
   );
 }
 
+function Stepper({ current }: { current: StepNum }) {
+  return (
+    <ol className="flex items-center justify-between gap-2 mb-6 overflow-x-auto pb-2">
+      {STEPS.map((s, i) => {
+        const done = current > s.n;
+        const active = current === s.n;
+        return (
+          <li key={s.n} className="flex items-center gap-2 flex-shrink-0">
+            <span
+              className={`size-8 rounded-full flex items-center justify-center text-xs font-bold border ${
+                done
+                  ? "bg-accent text-accent-foreground border-accent"
+                  : active
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-background text-muted-foreground border-border"
+              }`}
+            >
+              {done ? "✓" : s.n}
+            </span>
+            <span className={`text-xs font-semibold hidden md:inline ${active ? "text-foreground" : "text-muted-foreground"}`}>
+              {s.label}
+            </span>
+            {i < STEPS.length - 1 && <span className="w-6 md:w-10 h-px bg-border" />}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function Section({ title, desc, children }: { title: string; desc?: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-5">
+      <div>
+        <h2 className="text-xl font-bold">{title}</h2>
+        {desc && <p className="text-sm text-muted-foreground mt-1">{desc}</p>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
 function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
     <label className="block space-y-2">
@@ -258,23 +437,81 @@ function Field({ label, required, children }: { label: string; required?: boolea
   );
 }
 
-function StepDot({ index, active, done, label }: { index: number; active: boolean; done: boolean; label: string }) {
+function Pill({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-2">
-      <span
-        className={`size-8 rounded-full flex items-center justify-center text-xs font-bold border ${
-          done
-            ? "bg-accent text-accent-foreground border-accent"
-            : active
-            ? "bg-primary text-primary-foreground border-primary"
-            : "bg-background text-muted-foreground border-border"
-        }`}
-      >
-        {done ? "✓" : index}
+    <button
+      type="button"
+      onClick={onClick}
+      className={`px-5 py-2.5 rounded-full text-sm font-bold border transition ${
+        active
+          ? "bg-primary text-primary-foreground border-primary"
+          : "bg-background text-foreground border-border hover:border-accent"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function FileInput({
+  accept,
+  value,
+  onChange,
+  hint,
+}: {
+  accept: string;
+  value: string;
+  onChange: (name: string) => void;
+  hint?: string;
+}) {
+  return (
+    <div className="flex items-center gap-3">
+      <label className="cursor-pointer px-4 py-2.5 rounded-xl border border-border bg-background hover:bg-muted text-sm font-semibold">
+        Choose file
+        <input
+          type="file"
+          accept={accept}
+          className="hidden"
+          onChange={(e) => onChange(e.target.files?.[0]?.name || "")}
+        />
+      </label>
+      <span className="text-sm text-muted-foreground truncate flex-1">
+        {value || (hint ? `No file chosen · ${hint}` : "No file chosen")}
       </span>
-      <span className={`text-xs font-semibold hidden sm:inline ${active ? "text-foreground" : "text-muted-foreground"}`}>
-        {label}
-      </span>
+    </div>
+  );
+}
+
+function Row({ k, v }: { k: string; v: string }) {
+  return (
+    <li className="flex justify-between gap-4 px-4 py-2.5">
+      <span className="text-muted-foreground">{k}</span>
+      <span className="font-semibold text-right truncate">{v || "—"}</span>
+    </li>
+  );
+}
+
+function Success({ name, email }: { name: string; email: string }) {
+  return (
+    <div className="bg-surface/90 backdrop-blur border border-accent/30 rounded-3xl p-10 text-center">
+      <div className="size-16 mx-auto rounded-full bg-accent/10 flex items-center justify-center mb-5">
+        <svg viewBox="0 0 24 24" className="size-8 text-accent" fill="none" stroke="currentColor" strokeWidth="3">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      <h2 className="text-2xl font-bold mb-2">Application received</h2>
+      <p className="text-muted-foreground mb-8">
+        Thanks {name.split(" ")[0] || "for applying"} — we'll be in touch at{" "}
+        <span className="text-foreground font-semibold">{email}</span> shortly.
+      </p>
+      <div className="flex flex-wrap gap-3 justify-center">
+        <Link to="/" className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-90">
+          Back to homepage
+        </Link>
+        <Link to="/shop" className="px-5 py-2.5 rounded-xl border border-border bg-surface font-bold text-sm hover:bg-muted">
+          Visit the shop
+        </Link>
+      </div>
     </div>
   );
 }
