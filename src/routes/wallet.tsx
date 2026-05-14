@@ -200,7 +200,8 @@ type CardInput = {
 
 function AddCardModal({ onClose, onSubmit, busy, err }: { onClose: () => void; onSubmit: (v: CardInput) => void; busy: boolean; err: string | null }) {
   const [number, setNumber] = useState("");
-  const [exp, setExp] = useState("");
+  const [mm, setMm] = useState("");
+  const [yy, setYy] = useState("");
   const [cvc, setCvc] = useState("");
   const [cardholder, setCardholder] = useState("");
   const [makeDefault, setMakeDefault] = useState(true);
@@ -210,30 +211,45 @@ function AddCardModal({ onClose, onSubmit, busy, err }: { onClose: () => void; o
   const [state, setState] = useState("");
   const [postal, setPostal] = useState("");
   const [country, setCountry] = useState("");
+  const [localErr, setLocalErr] = useState<string | null>(null);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    setLocalErr(null);
     const digits = number.replace(/\s+/g, "");
-    const m = exp.match(/^(\d{1,2})\s*\/\s*(\d{2,4})$/);
-    if (!m) return;
-    const mm = parseInt(m[1], 10);
-    let yy = parseInt(m[2], 10);
-    if (yy < 100) yy += 2000;
+    const month = parseInt(mm, 10);
+    let year = parseInt(yy, 10);
+    if (!Number.isFinite(month) || month < 1 || month > 12) { setLocalErr("Expiry month must be 01–12."); return; }
+    if (!Number.isFinite(year)) { setLocalErr("Enter a valid expiry year."); return; }
+    if (year < 100) year += 2000;
+    const thisYear = new Date().getFullYear();
+    if (year < thisYear || year > thisYear + 30) { setLocalErr(`Expiry year must be between ${thisYear} and ${thisYear + 30}.`); return; }
     onSubmit({
-      number: digits, expMonth: mm, expYear: yy, cvc, cardholder, makeDefault,
+      number: digits, expMonth: month, expYear: year, cvc, cardholder, makeDefault,
       billingAddressLine1: line1, billingAddressLine2: line2,
       billingCity: city, billingState: state,
       billingPostalCode: postal, billingCountry: country,
     });
   };
 
+  const friendlyErr = (() => {
+    const raw = localErr ?? err;
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed[0]?.message) return parsed.map((e: any) => e.message).join(" · ");
+    } catch {}
+    return raw;
+  })();
+
   return (
     <Modal title="Add a card" onClose={onClose}>
       <form onSubmit={submit} className="space-y-3 max-h-[75vh] overflow-y-auto">
         <input required value={cardholder} onChange={(e) => setCardholder(e.target.value)} placeholder="Cardholder name" className="w-full px-4 py-3 rounded-xl bg-surface border border-border" />
         <input required value={number} onChange={(e) => setNumber(e.target.value.replace(/[^\d ]/g, ""))} placeholder="Card number" inputMode="numeric" maxLength={23} className="w-full px-4 py-3 rounded-xl bg-surface border border-border font-mono" />
-        <div className="grid grid-cols-2 gap-3">
-          <input required value={exp} onChange={(e) => setExp(e.target.value)} placeholder="MM/YY" className="px-4 py-3 rounded-xl bg-surface border border-border font-mono" />
+        <div className="grid grid-cols-3 gap-3">
+          <input required value={mm} onChange={(e) => setMm(e.target.value.replace(/\D/g, "").slice(0, 2))} placeholder="MM" inputMode="numeric" maxLength={2} className="px-4 py-3 rounded-xl bg-surface border border-border font-mono" />
+          <input required value={yy} onChange={(e) => setYy(e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="YY" inputMode="numeric" maxLength={4} className="px-4 py-3 rounded-xl bg-surface border border-border font-mono" />
           <input required value={cvc} onChange={(e) => setCvc(e.target.value.replace(/\D/g, ""))} placeholder="CVC" inputMode="numeric" maxLength={4} className="px-4 py-3 rounded-xl bg-surface border border-border font-mono" />
         </div>
 
@@ -256,7 +272,7 @@ function AddCardModal({ onClose, onSubmit, busy, err }: { onClose: () => void; o
         <label className="flex items-center gap-2 text-sm pt-1">
           <input type="checkbox" checked={makeDefault} onChange={(e) => setMakeDefault(e.target.checked)} /> Set as default
         </label>
-        {err && <p className="text-sm text-destructive">{err}</p>}
+        {friendlyErr && <p className="text-sm text-destructive">{friendlyErr}</p>}
         <p className="text-xs text-muted-foreground">Your full card number is never stored. Only the last 4 digits, brand, expiry, and billing address are saved for future use.</p>
         <div className="flex gap-2 justify-end pt-2">
           <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-lg border border-border font-semibold">Cancel</button>

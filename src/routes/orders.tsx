@@ -24,10 +24,20 @@ type Tx = {
   metadata: any;
 };
 
+type RefundReq = {
+  id: string;
+  transaction_id: string;
+  status: "pending" | "approved" | "rejected";
+  created_at: string;
+  payout_method: string | null;
+  admin_note: string | null;
+};
+
 function OrdersPage() {
   const fetchPurchases = useServerFn(listMyPurchases);
   const refund = useServerFn(requestRefund);
   const [items, setItems] = useState<Tx[]>([]);
+  const [reqs, setReqs] = useState<RefundReq[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -38,6 +48,7 @@ function OrdersPage() {
     try {
       const r = await fetchPurchases();
       setItems(r.items as Tx[]);
+      setReqs((r.refundRequests ?? []) as RefundReq[]);
     } finally {
       setLoading(false);
     }
@@ -48,23 +59,28 @@ function OrdersPage() {
   }, []);
 
   const onRefund = async (id: string) => {
-    if (!confirm(`Request a refund for this order? Funds return to your wallet balance.`)) return;
+    const reason = prompt("Briefly describe why you're requesting a refund (optional):") ?? "";
+    if (!confirm("Submit this refund request? Our team will review it and respond within 3–10 business days.")) return;
     setBusyId(id);
     setErr(null);
     setMsg(null);
     try {
-      const r = await refund({ data: { transactionId: id } });
-      setMsg(`Refund processed. New wallet balance: $${(r.balance_cents / 100).toFixed(2)}`);
+      await refund({ data: { transactionId: id, reason: reason.slice(0, 500) || undefined } });
+      setMsg("Refund request submitted. We'll notify you when our team reviews it.");
       await load();
     } catch (e: any) {
-      setErr(e?.message ?? "Could not process refund");
+      setErr(e?.message ?? "Could not submit refund request");
     } finally {
       setBusyId(null);
     }
   };
 
+  const pendingFor = (txId: string) => reqs.find((r) => r.transaction_id === txId && r.status === "pending");
+  const latestFor = (txId: string) => reqs.find((r) => r.transaction_id === txId);
+
   const isEligible = (tx: Tx) => {
     if (tx.status !== "completed") return false;
+    if (pendingFor(tx.id)) return false;
     const ageDays = (Date.now() - new Date(tx.created_at).getTime()) / 86400000;
     return ageDays <= REFUND_WINDOW_DAYS;
   };
@@ -75,8 +91,8 @@ function OrdersPage() {
       <main className="flex-1 max-w-4xl w-full mx-auto px-6 py-12">
         <h1 className="text-3xl md:text-4xl font-bold mb-2">Your orders</h1>
         <p className="text-sm text-muted-foreground mb-8">
-          View past purchases and request a refund within {REFUND_WINDOW_LABEL} of delivery. See our{" "}
-          <Link to="/refund-policy" className="text-accent hover:underline">refund policy</Link>.
+          Request a refund within {REFUND_WINDOW_LABEL} of delivery. All refunds are reviewed by our team and processed in 3–10 business days. See our{" "}
+          <Link to="/refund-policy" className="text-accent hover:underline">refund &amp; return policy</Link>.
         </p>
 
         {msg && <div className="mb-4 p-3 rounded-xl border border-accent/30 bg-accent/5 text-sm">{msg}</div>}
@@ -93,9 +109,11 @@ function OrdersPage() {
         ) : (
           <ul className="space-y-3">
             {items.map((tx) => {
-              const items = (tx.metadata?.items ?? []) as { id: string; qty: number; name: string }[];
+              const orderItems = (tx.metadata?.items ?? []) as { id: string; qty: number; name: string }[];
               const ageDays = (Date.now() - new Date(tx.created_at).getTime()) / 86400000;
               const eligible = isEligible(tx);
+              const pending = pendingFor(tx.id);
+              const latest = latestFor(tx.id);
               return (
                 <li key={tx.id} className="bg-surface border border-border rounded-2xl p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
@@ -110,23 +128,29 @@ function OrdersPage() {
                       <p className="text-xl font-bold">${(Math.abs(tx.amount_cents) / 100).toFixed(2)}</p>
                     </div>
                   </div>
-                  {items.length > 0 && (
+                  {orderItems.length > 0 && (
                     <ul className="text-sm text-muted-foreground mb-3 space-y-0.5">
-                      {items.map((it, i) => (
+                      {orderItems.map((it, i) => (
                         <li key={i}>· {it.name} × {it.qty}</li>
                       ))}
                     </ul>
                   )}
                   <div className="flex items-center justify-between gap-3 flex-wrap pt-2 border-t border-border">
                     {tx.status === "refunded" ? (
-                      <p className="text-xs text-muted-foreground">This order has been refunded to your wallet.</p>
+                      <p className="text-xs text-muted-foreground">
+                        Refunded{latest?.payout_method ? ` to your ${latest.payout_method}` : ""}.
+                      </p>
+                    ) : pending ? (
+                      <p className="text-xs"><span className="inline-block px-2 py-0.5 rounded-full bg-accent/10 text-accent font-semibold">Refund requested</span> — under review by our team.</p>
+                    ) : latest?.status === "rejected" ? (
+                      <p className="text-xs text-destructive">Refund declined: {latest.admin_note}</p>
                     ) : eligible ? (
                       <p className="text-xs text-muted-foreground">
                         Refund available for {Math.max(0, Math.ceil(REFUND_WINDOW_DAYS - ageDays))} more day(s).
                       </p>
-                    ) : (
+                    ) : tx.status === "completed" ? (
                       <p className="text-xs text-muted-foreground">Refund window has expired.</p>
-                    )}
+                    ) : <span />}
                     {eligible && (
                       <button
                         disabled={busyId === tx.id}
@@ -134,7 +158,7 @@ function OrdersPage() {
                         className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-border font-semibold text-sm hover:bg-muted disabled:opacity-60"
                       >
                         <RefreshCw className="size-4" />
-                        {busyId === tx.id ? "Processing…" : "Request refund"}
+                        {busyId === tx.id ? "Submitting…" : "Request refund"}
                       </button>
                     )}
                   </div>

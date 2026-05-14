@@ -2,27 +2,35 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout, H2, P, UL } from "@/components/LegalLayout";
 
 export const Route = createFileRoute("/refund-policy")({
-  head: () => ({ meta: [{ title: "Refund & Return Policy — RemoteSpheregroup" }] }),
+  head: () => ({ meta: [{ title: "Refund, Return & Cancellation Policy — RemoteSpheregroup" }] }),
   component: () => (
-    <LegalLayout title="Refund & Return Policy">
-      <P>This policy applies to any paid service, product, or digital good purchased directly through RemoteSpheregroup, Inc.</P>
-      <H2>Eligibility</H2>
+    <LegalLayout title="Refund, Return & Cancellation Policy">
+      <P>Thank you for shopping with us. Please read this policy carefully before making a purchase.</P>
+
+      <H2>Nature of Products</H2>
+      <P>All items sold on this website are pre-owned (used) and may show signs of wear. Items are sold "as-is" unless otherwise stated.</P>
+
+      <H2>Cancellations</H2>
+      <P>Orders can only be canceled within <strong>12 hours</strong> of placing the order. After this period orders may already be processed and cannot be canceled.</P>
+
+      <H2>Returns</H2>
+      <P>We accept returns only if:</P>
       <UL items={[
-        "Refund requests must be submitted within 3-10 days of delivery",
-        "Items must be unused and in original condition where applicable",
-        "Digital goods that have been accessed or downloaded may not be eligible",
+        "The item arrives damaged, OR",
+        "The item is significantly different from the description",
       ]} />
-      <H2>How to request a refund</H2>
-      <P>
-        Sign in and open the Orders page to request a refund on any eligible
-        purchase with one click — funds are returned instantly to your wallet balance.
-        For other inquiries, email support@remotespheregroups.com with your order details and the reason for your request.
-        We respond within 5 business days.
-      </P>
-      <H2>Processing</H2>
-      <P>Self-service refunds requested from your Orders page are credited to your wallet balance immediately. Refunds to the original payment method are issued within 7–10 business days after approval.</P>
-      <H2>No guarantee</H2>
-      <P>RemoteSpheregroup does not guarantee outcomes from any service, role, or referral provided through this site. Refunds are limited to direct purchases from us and do not extend to third-party employers, services, or products listed on the platform.</P>
+      <P>You must contact us within <strong>3 days of delivery</strong> to request a return. Returned items must be in the same condition as received.</P>
+
+      <H2>Refunds</H2>
+      <P>Once your return is received and inspected, we will notify you of approval. If approved:</P>
+      <UL items={[
+        "Refunds are sent to your original payment method (or wallet, if you choose)",
+        "Processing time: 3–10 business days",
+      ]} />
+      <P>You can submit a refund request directly from the Orders page in your account. Our team manually reviews every request and will respond within the processing window.</P>
+
+      <H2>Non-Returnable Items</H2>
+      <P>Due to the nature of used items, products sold "as-is" are not eligible for return unless defective or misrepresented.</P>
     </LegalLayout>
   ),
 });
