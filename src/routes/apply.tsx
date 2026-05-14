@@ -467,7 +467,7 @@ function ApplyPage() {
 
 function Stepper({ current }: { current: StepNum }) {
   return (
-    <ol className="flex items-center justify-between gap-2 mb-6 overflow-x-auto pb-2">
+    <ol className="apply-stepper flex items-center justify-between gap-2 mb-6 overflow-x-auto pb-2">
       {STEPS.map((s, i) => {
         const done = current > s.n;
         const active = current === s.n;
