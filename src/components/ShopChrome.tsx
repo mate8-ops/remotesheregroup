@@ -36,8 +36,6 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
           <span className="font-display text-2xl font-bold italic tracking-tight">REMOTESPHERE</span>
         </Link>
         <div className="hidden md:flex items-center gap-6 text-sm font-medium">
-          <Link to="/" className="hover:text-accent">Home</Link>
-          <Link to="/" hash="jobs" className="hover:text-accent">Remote Jobs</Link>
           <Link to="/shop" className="hover:text-accent">Shop</Link>
           <Link to="/apply" className="hover:text-accent">Apply</Link>
         </div>
