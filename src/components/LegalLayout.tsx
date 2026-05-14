@@ -43,8 +43,8 @@ export function LegalLayout({ title, updated = "May 14, 2026", children }: Legal
 
         <div className="mt-16 pt-8 border-t border-border text-sm text-muted-foreground">
           Questions? Contact us at{" "}
-          <a href="mailto:support@remotepathgroups.com" className="text-accent hover:underline">
-            support@remotepathgroups.com
+          <a href="mailto:support@remotespheregroups.com" className="text-accent hover:underline">
+            support@remotespheregroups.com
           </a>{" "}
           or call 1 (813) 204-1228.
         </div>

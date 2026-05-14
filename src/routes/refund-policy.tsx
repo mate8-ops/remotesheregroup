@@ -13,7 +13,7 @@ export const Route = createFileRoute("/refund-policy")({
         "Digital goods that have been accessed or downloaded may not be eligible",
       ]} />
       <H2>How to request a refund</H2>
-      <P>Email support@remotepathgroups.com with your order details and the reason for your request. We will respond within 5 business days.</P>
+      <P>Email support@remotespheregroups.com with your order details and the reason for your request. We will respond within 5 business days.</P>
       <H2>Processing</H2>
       <P>Approved refunds are issued to the original payment method within 7–10 business days.</P>
       <H2>No guarantee</H2>

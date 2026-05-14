@@ -360,8 +360,8 @@ function Footer() {
           <div className="space-y-3">
             <h4 className="font-bold text-xs uppercase tracking-wider text-primary-foreground/50">Business Info</h4>
             <p className="text-sm text-primary-foreground/80">1820 Brewton Dr<br />Charlotte, NC 28206<br />United States</p>
-            <a href="mailto:support@remotepathgroups.com" className="text-sm text-primary-foreground/80 hover:text-accent block">
-              support@remotepathgroups.com
+            <a href="mailto:support@remotespheregroups.com" className="text-sm text-primary-foreground/80 hover:text-accent block">
+              support@remotespheregroups.com
             </a>
             <a href="tel:+17042005713" className="text-sm text-primary-foreground/80 hover:text-accent block">
               1 (704) 200-5713

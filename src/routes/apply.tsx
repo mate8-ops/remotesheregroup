@@ -113,8 +113,8 @@ function ApplyPage() {
             <p className="font-semibold mb-1">Need help?</p>
             <p className="text-muted-foreground">
               Email{" "}
-              <a className="text-accent underline" href="mailto:support@remotepathgroups.com">
-                support@remotepathgroups.com
+              <a className="text-accent underline" href="mailto:support@remotespheregroups.com">
+                support@remotespheregroups.com
               </a>{" "}
               and we'll guide you through the process.
             </p>

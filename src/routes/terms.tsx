@@ -5,7 +5,7 @@ export const Route = createFileRoute("/terms")({
   head: () => ({ meta: [{ title: "Terms & Conditions — RemoteSpheregroup" }, { name: "description", content: "Terms governing your use of the RemoteSpheregroup website and services." }] }),
   component: () => (
     <LegalLayout title="Terms & Conditions">
-      <P>By accessing remotepathgroups.com you agree to these Terms & Conditions. If you do not agree, please do not use the site.</P>
+      <P>By accessing remotespheregroups.com you agree to these Terms & Conditions. If you do not agree, please do not use the site.</P>
       <H2>Use of the site</H2>
       <UL items={[
         "You must be 18 or older to apply to listed roles",

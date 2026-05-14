@@ -14,7 +14,7 @@ export const Route = createFileRoute("/notifications")({
         "Occasional product news",
       ]} />
       <H2>Managing preferences</H2>
-      <P>You can opt out of marketing communications at any time using the unsubscribe link in any email, or by emailing support@remotepathgroups.com. Essential security and account notices cannot be disabled.</P>
+      <P>You can opt out of marketing communications at any time using the unsubscribe link in any email, or by emailing support@remotespheregroups.com. Essential security and account notices cannot be disabled.</P>
       <H2>No guarantee</H2>
       <P>Notification timing depends on third-party employers and email providers. RemoteSpheregroup does not guarantee delivery, response, or hiring outcomes from any notification sent through the platform.</P>
     </LegalLayout>
