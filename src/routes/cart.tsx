@@ -5,7 +5,7 @@ import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 import { useAuth } from "@/lib/auth";
 import { cart, type CartItem } from "@/lib/cart";
 import { Trash2, Wallet as WalletIcon } from "lucide-react";
-import { getMyWallet, payWithBalance } from "@/lib/wallet.functions";
+import { getMyWallet, payWithBalance, recordManualOrder } from "@/lib/wallet.functions";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({ meta: [{ title: "Your cart — RemoteSpheregroup" }, { name: "robots", content: "noindex" }] }),
