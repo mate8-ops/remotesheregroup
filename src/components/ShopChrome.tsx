@@ -60,6 +60,12 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
           {user ? (
             <>
               <Link
+                to="/orders"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold border border-border hover:bg-muted"
+              >
+                Orders
+              </Link>
+              <Link
                 to="/wallet"
                 className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold border border-border hover:bg-muted"
               >
