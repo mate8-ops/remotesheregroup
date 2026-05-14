@@ -23,6 +23,8 @@ function CartPage() {
   const [balance, setBalance] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [payMethod, setPayMethod] = useState<"wallet" | "stripe">("stripe");
+  const [stripeStatus, setStripeStatus] = useState<"idle" | "loading" | "failed">("idle");
 
   useEffect(() => {
     const sync = () => setItems(cart.list(uid));
