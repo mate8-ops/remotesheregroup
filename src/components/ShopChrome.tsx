@@ -36,8 +36,6 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
           <span className="font-display text-2xl font-bold italic tracking-tight">REMOTESPHERE</span>
         </Link>
         <div className="hidden md:flex items-center gap-6 text-sm font-medium">
-          <Link to="/" className="hover:text-accent">Home</Link>
-          <Link to="/" hash="jobs" className="hover:text-accent">Remote Jobs</Link>
           <Link to="/shop" className="hover:text-accent">Shop</Link>
           <Link to="/apply" className="hover:text-accent">Apply</Link>
         </div>
@@ -63,22 +61,10 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                 <Bell className="size-5" />
               </Link>
               <Link
-                to="/orders"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold border border-border hover:bg-muted"
-              >
-                Orders
-              </Link>
-              <Link
                 to="/wallet"
                 className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold border border-border hover:bg-muted"
               >
                 Wallet
-              </Link>
-              <Link
-                to="/addresses"
-                className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold border border-border hover:bg-muted"
-              >
-                Addresses
               </Link>
               <button
                 onClick={() => signOut()}
