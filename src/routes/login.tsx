@@ -6,7 +6,7 @@ import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 
 export const Route = createFileRoute("/login")({
   validateSearch: (s: Record<string, unknown>) => ({
-    redirect: typeof s.redirect === "string" ? s.redirect : "/",
+    redirect: typeof s.redirect === "string" ? s.redirect : "/shop",
   }),
   head: () => ({ meta: [{ title: "Sign in — RemoteSpheregroup" }] }),
   component: LoginPage,
@@ -33,7 +33,7 @@ function LoginPage() {
       setErr(error.message);
       return;
     }
-    window.location.href = redirect || "/";
+    window.location.href = redirect || "/shop";
   };
 
   return (
