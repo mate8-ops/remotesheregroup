@@ -109,6 +109,15 @@ function ProductPage() {
                 >
                   {added ? "Added to cart ✓" : "Add to cart"}
                 </button>
+                <button
+                  onClick={() => {
+                    cart.add(user?.id ?? "guest", product, 1);
+                    navigate({ to: "/cart" });
+                  }}
+                  className="flex-1 bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90"
+                >
+                  Buy now
+                </button>
                 <Link to="/cart" className="flex-1 inline-flex items-center justify-center border border-border py-3 rounded-xl font-bold hover:bg-muted">
                   View cart
                 </Link>
