@@ -50,7 +50,7 @@ type FormState = {
 };
 
 const INITIAL: FormState = {
-  name: "", email: "", phone: "", cityState: "", country: "",
+  name: "", email: "", phone: "", city: "", countryCode: "", stateCode: "", cityState: "", country: "",
   roleId: "", workSchedule: "", startDate: "", desiredSalary: "",
   hasRemoteExperience: "", recentEmployer: "", jobTitle: "", yearsExperience: "", relevantSkills: "",
   message: "", hasInternetAndComputer: "", legallyAuthorized: "",
