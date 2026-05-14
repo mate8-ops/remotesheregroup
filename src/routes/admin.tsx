@@ -767,3 +767,59 @@ function JobsAdmin() {
     </section>
   );
 }
+
+// ============= NOTIFICATIONS =============
+function NotificationsAdmin() {
+  const send = useServerFn(adminSendNotification);
+  const list = useServerFn(adminListUsers);
+  const [users, setUsers] = useState<{ id: string; email: string | null; full_name: string | null }[]>([]);
+  const [target, setTarget] = useState<string>("all");
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [link, setLink] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    list({ data: { adminKey: ADMIN_ACCESS_KEY } }).then((r: any) => setUsers(r.items)).catch(() => {});
+  }, []);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    setBusy(true); setErr(null); setMsg(null);
+    try {
+      const r = await send({ data: {
+        adminKey: ADMIN_ACCESS_KEY,
+        title: title.trim(),
+        body: body.trim() || undefined,
+        link: link.trim() || undefined,
+        userId: target === "all" ? undefined : target,
+      }});
+      setMsg(`Notification sent to ${r.sent} user(s).`);
+      setTitle(""); setBody(""); setLink("");
+    } catch (e: any) { setErr(e?.message ?? "Failed to send"); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <section>
+      <SectionHeader title="Send notification" subtitle="Broadcast a message to all users or send to one specific user." />
+      <form onSubmit={submit} className="bg-surface border border-border rounded-2xl p-6 grid gap-4 max-w-2xl">
+        <select value={target} onChange={(e) => setTarget(e.target.value)} className="px-4 py-3 rounded-xl bg-background border border-border">
+          <option value="all">All users ({users.length})</option>
+          {users.map((u) => <option key={u.id} value={u.id}>{u.email ?? u.full_name ?? u.id}</option>)}
+        </select>
+        <input required maxLength={140} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title *" className="px-4 py-3 rounded-xl bg-background border border-border" />
+        <textarea maxLength={1000} rows={4} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Message body (optional)" className="px-4 py-3 rounded-xl bg-background border border-border resize-none" />
+        <input maxLength={280} value={link} onChange={(e) => setLink(e.target.value)} placeholder="Link (optional, e.g. /shop)" className="px-4 py-3 rounded-xl bg-background border border-border" />
+        {msg && <p className="text-sm text-emerald-600">{msg}</p>}
+        {err && <p className="text-sm text-destructive">{err}</p>}
+        <button type="submit" disabled={busy} className="bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-60">
+          {busy ? "Sending…" : "Send notification"}
+        </button>
+      </form>
+    </section>
+  );
+}
