@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { productsStore, settingsStore, PRODUCT_CATEGORIES, type Product, type ProductCategory } from "@/lib/store";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
@@ -17,6 +17,7 @@ export const Route = createFileRoute("/shop")({
 });
 
 function ShopPage() {
+  const location = useLocation();
   const { cat } = Route.useSearch();
   const navigate = Route.useNavigate();
   const [products, setProducts] = useState<Product[]>([]);
@@ -54,6 +55,8 @@ function ShopPage() {
     products.forEach((p) => map.set(p.category, (map.get(p.category) ?? 0) + 1));
     return map;
   }, [products]);
+
+  if (location.pathname !== "/shop") return <Outlet />;
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
