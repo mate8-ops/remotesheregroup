@@ -216,6 +216,13 @@ export const recordManualOrder = createServerFn({ method: "POST" })
       .select()
       .single();
     if (error) throw new Error(error.message);
+    await supabaseAdmin.from("notifications").insert({
+      user_id: userId,
+      title: "Order received",
+      body: `${data.description} — $${(data.amountCents / 100).toFixed(2)}. We'll notify you when it's processed.`,
+      type: "info",
+      link: "/orders",
+    });
     return { transactionId: tx.id };
   });
 
