@@ -1,9 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 import { useAuth } from "@/lib/auth";
 import { cart, type CartItem } from "@/lib/cart";
-import { Trash2 } from "lucide-react";
+import { Trash2, Wallet as WalletIcon } from "lucide-react";
+import { getMyWallet, payWithBalance } from "@/lib/wallet.functions";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({ meta: [{ title: "Your cart — RemoteSpheregroup" }, { name: "robots", content: "noindex" }] }),
@@ -15,6 +17,11 @@ function CartPage() {
   const navigate = useNavigate();
   const [items, setItems] = useState<CartItem[]>([]);
   const uid = user?.id ?? "guest";
+  const fetchWallet = useServerFn(getMyWallet);
+  const pay = useServerFn(payWithBalance);
+  const [balance, setBalance] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
     const sync = () => setItems(cart.list(uid));
@@ -23,24 +30,41 @@ function CartPage() {
     return () => window.removeEventListener(cart.EVT, sync);
   }, [uid]);
 
+  useEffect(() => {
+    if (user) fetchWallet().then((w) => setBalance(w.balance_cents)).catch(() => setBalance(0));
+  }, [user, fetchWallet]);
+
   const total = items.reduce((n, i) => n + i.qty * i.price, 0);
+  const totalCents = Math.round(total * 100);
   const [orderId, setOrderId] = useState<string | null>(null);
 
-  const placeOrder = () => {
+  const placeOrder = async (useBalance: boolean) => {
     if (!user) {
       navigate({ to: "/login", search: { redirect: "/cart" } });
       return;
     }
     if (items.length === 0) return;
-    const id = `RSG-${Date.now().toString(36).toUpperCase()}`;
+    setErr(null);
+    setBusy(true);
     try {
-      const key = `rpg_orders_${uid}`;
-      const prev = JSON.parse(localStorage.getItem(key) || "[]");
-      prev.push({ id, items, total, placedAt: new Date().toISOString() });
-      localStorage.setItem(key, JSON.stringify(prev));
-    } catch {}
-    cart.clear(uid);
-    setOrderId(id);
+      const id = `RSG-${Date.now().toString(36).toUpperCase()}`;
+      if (useBalance) {
+        const r = await pay({ data: { amountCents: totalCents, description: `Order ${id}`, metadata: { orderId: id, items: items.map((i) => ({ id: i.productId, qty: i.qty, name: i.name })) } } });
+        setBalance(r.balance_cents);
+      }
+      try {
+        const key = `rpg_orders_${uid}`;
+        const prev = JSON.parse(localStorage.getItem(key) || "[]");
+        prev.push({ id, items, total, placedAt: new Date().toISOString(), paidWith: useBalance ? "balance" : "manual" });
+        localStorage.setItem(key, JSON.stringify(prev));
+      } catch {}
+      cart.clear(uid);
+      setOrderId(id);
+    } catch (e: any) {
+      setErr(e?.message ?? "Could not place order");
+    } finally {
+      setBusy(false);
+    }
   };
 
   if (orderId) {
