@@ -152,14 +152,14 @@ function OrdersPage() {
                       <p className="text-xs text-muted-foreground">Refund window has expired.</p>
                     ) : <span />}
                     {eligible && (
-                      <button
-                        disabled={busyId === tx.id}
-                        onClick={() => onRefund(tx.id)}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-border font-semibold text-sm hover:bg-muted disabled:opacity-60"
+                      <Link
+                        to="/refund-request/$transactionId"
+                        params={{ transactionId: tx.id }}
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-border font-semibold text-sm hover:bg-muted"
                       >
                         <RefreshCw className="size-4" />
-                        {busyId === tx.id ? "Submitting…" : "Request refund"}
-                      </button>
+                        Request return / refund
+                      </Link>
                     )}
                   </div>
                 </li>

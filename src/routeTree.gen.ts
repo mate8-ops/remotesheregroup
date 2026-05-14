@@ -28,6 +28,7 @@ import { Route as ApplyRouteImport } from './routes/apply'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ShopProductIdRouteImport } from './routes/shop.$productId'
+import { Route as RefundRequestTransactionIdRouteImport } from './routes/refund-request.$transactionId'
 
 const WalletRoute = WalletRouteImport.update({
   id: '/wallet',
@@ -124,6 +125,12 @@ const ShopProductIdRoute = ShopProductIdRouteImport.update({
   path: '/$productId',
   getParentRoute: () => ShopRoute,
 } as any)
+const RefundRequestTransactionIdRoute =
+  RefundRequestTransactionIdRouteImport.update({
+    id: '/refund-request/$transactionId',
+    path: '/refund-request/$transactionId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -144,6 +151,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/wallet': typeof WalletRoute
+  '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
   '/shop/$productId': typeof ShopProductIdRoute
 }
 export interface FileRoutesByTo {
@@ -165,6 +173,7 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/wallet': typeof WalletRoute
+  '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
   '/shop/$productId': typeof ShopProductIdRoute
 }
 export interface FileRoutesById {
@@ -187,6 +196,7 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/wallet': typeof WalletRoute
+  '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
   '/shop/$productId': typeof ShopProductIdRoute
 }
 export interface FileRouteTypes {
@@ -210,6 +220,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/terms'
     | '/wallet'
+    | '/refund-request/$transactionId'
     | '/shop/$productId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -231,6 +242,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/terms'
     | '/wallet'
+    | '/refund-request/$transactionId'
     | '/shop/$productId'
   id:
     | '__root__'
@@ -252,6 +264,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/terms'
     | '/wallet'
+    | '/refund-request/$transactionId'
     | '/shop/$productId'
   fileRoutesById: FileRoutesById
 }
@@ -274,6 +287,7 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   TermsRoute: typeof TermsRoute
   WalletRoute: typeof WalletRoute
+  RefundRequestTransactionIdRoute: typeof RefundRequestTransactionIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -411,6 +425,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopProductIdRouteImport
       parentRoute: typeof ShopRoute
     }
+    '/refund-request/$transactionId': {
+      id: '/refund-request/$transactionId'
+      path: '/refund-request/$transactionId'
+      fullPath: '/refund-request/$transactionId'
+      preLoaderRoute: typeof RefundRequestTransactionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -443,6 +464,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   TermsRoute: TermsRoute,
   WalletRoute: WalletRoute,
+  RefundRequestTransactionIdRoute: RefundRequestTransactionIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
