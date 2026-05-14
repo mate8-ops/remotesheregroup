@@ -261,6 +261,8 @@ function ApplyPage() {
                   <Field label="City" required>
                     <input
                       required
+                      name="city"
+                      autoComplete="address-level2"
                       className="apply-input"
                       maxLength={100}
                       value={form.city}
