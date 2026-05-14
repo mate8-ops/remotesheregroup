@@ -182,14 +182,14 @@ function ApplyPage() {
               {step === 1 && (
                 <Section title="Personal Information" desc="Tell us how to reach you.">
                   <Field label="Full Name" required>
-                    <input required className="apply-input" maxLength={100} value={form.name} onChange={(e) => update("name", e.target.value)} placeholder="Jane Doe" />
+                    <input required name="name" autoComplete="name" className="apply-input" maxLength={100} value={form.name} onChange={(e) => update("name", e.target.value)} placeholder="Jane Doe" />
                   </Field>
                   <div className="grid sm:grid-cols-2 gap-5">
                     <Field label="Email Address" required>
-                      <input required type="email" className="apply-input" maxLength={255} value={form.email} onChange={(e) => update("email", e.target.value)} placeholder="you@example.com" />
+                      <input required type="email" name="email" autoComplete="email" className="apply-input" maxLength={255} value={form.email} onChange={(e) => update("email", e.target.value)} placeholder="you@example.com" />
                     </Field>
                     <Field label="Phone Number" required>
-                      <input required type="tel" className="apply-input" maxLength={30} value={form.phone} onChange={(e) => update("phone", e.target.value)} placeholder="+1 (555) 123-4567" />
+                      <input required type="tel" name="tel" autoComplete="tel" className="apply-input" maxLength={30} value={form.phone} onChange={(e) => update("phone", e.target.value)} placeholder="+1 (555) 123-4567" />
                     </Field>
                   </div>
                   <div className="grid sm:grid-cols-2 gap-5">
