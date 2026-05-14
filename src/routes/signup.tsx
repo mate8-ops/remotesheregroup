@@ -97,14 +97,24 @@ function SignupPage() {
           </label>
           <label className="block text-sm">
             <span className="font-semibold">Password</span>
-            <input
-              type="password"
-              autoComplete="new-password"
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              className="mt-1 w-full px-4 py-3 rounded-xl bg-background border border-border"
-              required
-            />
+            <div className="relative mt-1">
+              <input
+                type={showPw ? "text" : "password"}
+                autoComplete="new-password"
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                className="w-full px-4 py-3 pr-12 rounded-xl bg-background border border-border"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPw((s) => !s)}
+                aria-label={showPw ? "Hide password" : "Show password"}
+                className="absolute inset-y-0 right-0 px-3 flex items-center text-muted-foreground hover:text-foreground"
+              >
+                {showPw ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+              </button>
+            </div>
           </label>
           <button
             type="submit"
