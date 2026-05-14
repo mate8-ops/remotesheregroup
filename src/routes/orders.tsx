@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 import { supabase } from "@/integrations/supabase/client";
-import { listMyPurchases, requestRefund, REFUND_WINDOW_DAYS, REFUND_WINDOW_LABEL } from "@/lib/wallet.functions";
+import { listMyPurchases, REFUND_WINDOW_DAYS, REFUND_WINDOW_LABEL } from "@/lib/wallet.functions";
 import { PackageOpen, RefreshCw } from "lucide-react";
 
 export const Route = createFileRoute("/orders")({
