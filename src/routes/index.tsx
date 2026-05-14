@@ -161,7 +161,7 @@ function Header() {
             </ul>
           </div>
         </div>
-      </aside>}
+      </aside>
     </nav>
   );
 }
