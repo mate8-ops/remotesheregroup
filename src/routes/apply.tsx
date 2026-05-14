@@ -123,7 +123,7 @@ function ApplyPage() {
       email: form.email.trim().slice(0, 255),
       phone: form.phone.trim().slice(0, 30),
       message: form.message.trim().slice(0, 2000),
-      cityState: form.cityState.trim().slice(0, 100),
+      cityState: [form.city.trim(), form.cityState.trim()].filter(Boolean).join(", ").slice(0, 100),
       country: form.country.trim().slice(0, 100),
       workSchedule: form.workSchedule,
       startDate: form.startDate,
