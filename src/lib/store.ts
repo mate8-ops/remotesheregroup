@@ -132,8 +132,14 @@ function write<T>(key: string, items: T[]) {
 }
 
 export const productsStore = {
-  list: () => read<Product>(PRODUCTS_KEY),
-  get: (id: string) => read<Product>(PRODUCTS_KEY).find((p) => p.id === id),
+  list: () => {
+    ensureSeededProducts();
+    return read<Product>(PRODUCTS_KEY);
+  },
+  get: (id: string) => {
+    ensureSeededProducts();
+    return read<Product>(PRODUCTS_KEY).find((p) => p.id === id);
+  },
   add: (p: Omit<Product, "id">) => {
     const items = read<Product>(PRODUCTS_KEY);
     items.unshift({ ...p, id: crypto.randomUUID() });
