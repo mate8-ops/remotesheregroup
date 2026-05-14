@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import {
   productsStore,
   jobsStore,
@@ -16,6 +17,8 @@ import {
   type Application,
   type Settings,
 } from "@/lib/store";
+import { adminListUsers, adminListTransactions, adminAdjustBalance, adminDeleteUser } from "@/lib/admin.functions";
+import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -27,10 +30,24 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
+type Tab = "settings" | "users" | "transactions" | "products" | "jobs" | "applications" | "inquiries";
+
+const TABS: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: "settings", label: "Settings", icon: SettingsIcon },
+  { id: "users", label: "Users", icon: UsersIcon },
+  { id: "transactions", label: "Transactions", icon: Receipt },
+  { id: "products", label: "Products", icon: ShoppingBag },
+  { id: "jobs", label: "Jobs", icon: Briefcase },
+  { id: "applications", label: "Applications", icon: FileText },
+  { id: "inquiries", label: "Inquiries", icon: MessageSquare },
+];
+
 function AdminPage() {
   const [authed, setAuthed] = useState(false);
   const [key, setKey] = useState("");
   const [error, setError] = useState("");
+  const [tab, setTab] = useState<Tab>("settings");
+  const [navOpen, setNavOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window !== "undefined" && sessionStorage.getItem(ADMIN_SESSION_KEY) === "1") {
@@ -87,26 +104,62 @@ function AdminPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link to="/" className="font-display text-2xl font-bold italic">REMOTESPHERE</Link>
-            <span className="text-xs uppercase tracking-wider px-2 py-1 rounded bg-accent/10 text-accent font-bold">Admin</span>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <button onClick={() => setNavOpen((v) => !v)} className="lg:hidden size-10 inline-flex items-center justify-center rounded-lg border border-border" aria-label="Menu"><MenuIcon className="size-5" /></button>
+            <Link to="/" className="font-display text-xl sm:text-2xl font-bold italic">REMOTESPHERE</Link>
+            <span className="hidden sm:inline text-xs uppercase tracking-wider px-2 py-1 rounded bg-accent/10 text-accent font-bold">Admin</span>
           </div>
           <button onClick={onLogout} className="text-sm font-medium hover:text-accent">Sign out</button>
         </div>
       </nav>
 
-      <main className="max-w-6xl mx-auto px-6 py-12 space-y-16">
-        <SettingsAdmin />
-        <ApplicationsAdmin />
-        <InquiriesAdmin />
-        <ProductsAdmin />
-        <JobsAdmin />
-      </main>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 lg:flex lg:gap-8">
+        <aside className={`${navOpen ? "block" : "hidden"} lg:block lg:w-60 lg:shrink-0 mb-6 lg:mb-0`}>
+          <nav className="bg-surface border border-border rounded-2xl p-2 lg:sticky lg:top-24">
+            <ul className="space-y-1">
+              {TABS.map((t) => {
+                const active = tab === t.id;
+                const Icon = t.icon;
+                return (
+                  <li key={t.id}>
+                    <button
+                      onClick={() => { setTab(t.id); setNavOpen(false); }}
+                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-left transition ${active ? "bg-primary text-primary-foreground" : "hover:bg-muted text-foreground"}`}
+                    >
+                      <Icon className="size-4" /> {t.label}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </aside>
+
+        <main className="flex-1 min-w-0">
+          {tab === "settings" && <SettingsAdmin />}
+          {tab === "users" && <UsersAdmin />}
+          {tab === "transactions" && <TransactionsAdmin />}
+          {tab === "products" && <ProductsAdmin />}
+          {tab === "jobs" && <JobsAdmin />}
+          {tab === "applications" && <ApplicationsAdmin />}
+          {tab === "inquiries" && <InquiriesAdmin />}
+        </main>
+      </div>
     </div>
   );
 }
 
+function SectionHeader({ title, subtitle }: { title: string; subtitle?: string }) {
+  return (
+    <header className="mb-6">
+      <h2 className="text-2xl font-bold">{title}</h2>
+      {subtitle && <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>}
+    </header>
+  );
+}
+
+// ============= SETTINGS =============
 function SettingsAdmin() {
   const [settings, setSettings] = useState<Settings>({ shopEnabled: true });
 
@@ -119,7 +172,7 @@ function SettingsAdmin() {
 
   return (
     <section>
-      <h2 className="text-2xl font-bold mb-6">Settings</h2>
+      <SectionHeader title="Settings" />
       <div className="bg-surface border border-border rounded-2xl p-6 flex items-center justify-between gap-6">
         <div>
           <p className="font-bold">Shop checkout</p>
@@ -136,6 +189,164 @@ function SettingsAdmin() {
   );
 }
 
+// ============= USERS =============
+type AdminUser = { id: string; full_name: string | null; email: string | null; created_at: string; balance_cents: number; transactions: number };
+
+function UsersAdmin() {
+  const list = useServerFn(adminListUsers);
+  const adjust = useServerFn(adminAdjustBalance);
+  const del = useServerFn(adminDeleteUser);
+  const [items, setItems] = useState<AdminUser[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState<string | null>(null);
+  const [filter, setFilter] = useState("");
+
+  const load = async () => {
+    setLoading(true); setErr(null);
+    try {
+      const r = await list({ data: { adminKey: ADMIN_ACCESS_KEY } });
+      setItems(r.items as AdminUser[]);
+    } catch (e: any) { setErr(e?.message ?? "Failed to load users"); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { void load(); }, []);
+
+  const filtered = useMemo(() => {
+    const q = filter.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter((u) => (u.email ?? "").toLowerCase().includes(q) || (u.full_name ?? "").toLowerCase().includes(q));
+  }, [items, filter]);
+
+  const onAdjust = async (u: AdminUser) => {
+    const raw = prompt(`Adjust ${u.email ?? u.id} balance.\nEnter amount in USD (negative to deduct):`, "10");
+    if (raw == null) return;
+    const cents = Math.round(parseFloat(raw) * 100);
+    if (!Number.isFinite(cents) || cents === 0) return;
+    const note = prompt("Note (optional):", "Admin adjustment") ?? undefined;
+    try { await adjust({ data: { adminKey: ADMIN_ACCESS_KEY, userId: u.id, amountCents: cents, note } }); load(); }
+    catch (e: any) { alert(e?.message ?? "Failed"); }
+  };
+
+  const onDelete = async (u: AdminUser) => {
+    if (!confirm(`Permanently delete ${u.email ?? u.id}? This cannot be undone.`)) return;
+    try { await del({ data: { adminKey: ADMIN_ACCESS_KEY, userId: u.id } }); load(); }
+    catch (e: any) { alert(e?.message ?? "Failed"); }
+  };
+
+  return (
+    <section>
+      <SectionHeader title="Registered users" subtitle="Manage accounts, balances, and view activity." />
+      <div className="flex flex-wrap gap-3 mb-4">
+        <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search by name or email" className="flex-1 min-w-[200px] px-4 py-2.5 rounded-xl bg-surface border border-border" />
+        <button onClick={load} className="px-4 py-2.5 rounded-xl border border-border font-semibold hover:bg-muted">Refresh</button>
+      </div>
+      {err && <p className="text-sm text-destructive mb-3">{err}</p>}
+      {loading ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : filtered.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No users found.</p>
+      ) : (
+        <div className="bg-surface border border-border rounded-2xl overflow-hidden">
+          <ul className="divide-y divide-border">
+            {filtered.map((u) => (
+              <li key={u.id} className="p-4 flex items-center gap-4 flex-wrap">
+                <div className="size-10 rounded-full bg-accent/15 text-accent font-bold inline-flex items-center justify-center">
+                  {(u.full_name || u.email || "?").charAt(0).toUpperCase()}
+                </div>
+                <div className="flex-1 min-w-[180px]">
+                  <p className="font-bold truncate">{u.full_name || "—"}</p>
+                  <p className="text-xs text-muted-foreground truncate">{u.email}</p>
+                  <p className="text-[10px] text-muted-foreground mt-0.5">Joined {new Date(u.created_at).toLocaleDateString()} · {u.transactions} txns</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs text-muted-foreground">Balance</p>
+                  <p className="font-bold">${(u.balance_cents / 100).toFixed(2)}</p>
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={() => onAdjust(u)} className="text-xs font-bold px-3 py-2 rounded-lg border border-border hover:bg-muted">Adjust</button>
+                  <button onClick={() => onDelete(u)} className="text-xs font-bold px-3 py-2 rounded-lg border border-destructive/40 text-destructive hover:bg-destructive/10">Delete</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
+// ============= TRANSACTIONS =============
+type AdminTx = { id: string; user_id: string; user_email: string | null; user_name: string | null; type: string; amount_cents: number; status: string; description: string | null; created_at: string };
+
+function TransactionsAdmin() {
+  const list = useServerFn(adminListTransactions);
+  const [items, setItems] = useState<AdminTx[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState<string | null>(null);
+  const [type, setType] = useState<string>("all");
+
+  const load = async () => {
+    setLoading(true); setErr(null);
+    try {
+      const r = await list({ data: { adminKey: ADMIN_ACCESS_KEY } });
+      setItems(r.items as AdminTx[]);
+    } catch (e: any) { setErr(e?.message ?? "Failed to load"); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { void load(); }, []);
+
+  const filtered = type === "all" ? items : items.filter((t) => t.type === type);
+  const totals = useMemo(() => {
+    const sums = { topup: 0, purchase: 0, refund: 0, adjustment: 0 } as Record<string, number>;
+    items.forEach((t) => { sums[t.type] = (sums[t.type] ?? 0) + t.amount_cents; });
+    return sums;
+  }, [items]);
+
+  return (
+    <section>
+      <SectionHeader title="Transactions" subtitle="Top-ups, purchases, refunds and admin adjustments across all users." />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+        {(["topup", "purchase", "refund", "adjustment"] as const).map((k) => (
+          <div key={k} className="bg-surface border border-border rounded-xl p-4">
+            <p className="text-xs uppercase tracking-wider text-muted-foreground">{k}</p>
+            <p className={`text-xl font-bold mt-1 ${(totals[k] ?? 0) < 0 ? "text-rose-600" : "text-emerald-600"}`}>${((totals[k] ?? 0) / 100).toFixed(2)}</p>
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-3 mb-4">
+        <select value={type} onChange={(e) => setType(e.target.value)} className="px-3 py-2 rounded-xl bg-surface border border-border">
+          <option value="all">All types</option>
+          <option value="topup">Top-ups</option>
+          <option value="purchase">Purchases</option>
+          <option value="refund">Refunds</option>
+          <option value="adjustment">Adjustments</option>
+        </select>
+        <button onClick={load} className="px-4 py-2 rounded-xl border border-border font-semibold hover:bg-muted">Refresh</button>
+      </div>
+      {err && <p className="text-sm text-destructive mb-3">{err}</p>}
+      {loading ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : filtered.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No transactions yet.</p>
+      ) : (
+        <ul className="space-y-2">
+          {filtered.map((t) => (
+            <li key={t.id} className="flex items-center gap-3 bg-surface border border-border rounded-xl p-4">
+              <div className={`text-[10px] uppercase font-bold px-2 py-1 rounded-full ${t.type === "topup" ? "bg-emerald-500/15 text-emerald-700" : t.type === "purchase" ? "bg-rose-500/15 text-rose-700" : "bg-amber-500/15 text-amber-700"}`}>{t.type}</div>
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold truncate">{t.description ?? t.type}</p>
+                <p className="text-xs text-muted-foreground truncate">{t.user_email ?? t.user_id} · {new Date(t.created_at).toLocaleString()}</p>
+              </div>
+              <p className={`font-bold ${t.amount_cents < 0 ? "text-rose-600" : "text-emerald-600"}`}>{t.amount_cents > 0 ? "+" : ""}${(t.amount_cents / 100).toFixed(2)}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+// ============= APPLICATIONS =============
 function ApplicationsAdmin() {
   const [items, setItems] = useState<Application[]>([]);
 
@@ -148,8 +359,7 @@ function ApplicationsAdmin() {
 
   return (
     <section>
-      <h2 className="text-2xl font-bold mb-2">Job Applications</h2>
-      <p className="text-sm text-muted-foreground mb-6">Submitted via the Apply page.</p>
+      <SectionHeader title="Job applications" subtitle="Submitted via the Apply page." />
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground">No applications yet.</p>
       ) : (
@@ -190,6 +400,7 @@ function ApplicationsAdmin() {
   );
 }
 
+// ============= INQUIRIES =============
 function InquiriesAdmin() {
   const [items, setItems] = useState<Inquiry[]>([]);
 
@@ -202,8 +413,7 @@ function InquiriesAdmin() {
 
   return (
     <section>
-      <h2 className="text-2xl font-bold mb-2">Purchase Requests</h2>
-      <p className="text-sm text-muted-foreground mb-6">Inquiries submitted from product pages. No payment data is collected.</p>
+      <SectionHeader title="Purchase requests" subtitle="Inquiries submitted from product pages. No payment data is collected." />
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground">No purchase requests yet.</p>
       ) : (
@@ -227,6 +437,7 @@ function InquiriesAdmin() {
   );
 }
 
+// ============= PRODUCTS =============
 type ProductForm = {
   name: string;
   price: string;
@@ -248,6 +459,7 @@ function ProductsAdmin() {
     category: PRODUCT_CATEGORIES[0],
   });
   const [editing, setEditing] = useState<Record<string, ProductForm>>({});
+  const [activeCat, setActiveCat] = useState<ProductCategory | "all">("all");
 
   useEffect(() => {
     const sync = () => {
@@ -304,15 +516,30 @@ function ProductsAdmin() {
     cancelEdit(id);
   };
 
+  const grouped = useMemo(() => {
+    const g: Record<string, Product[]> = {};
+    PRODUCT_CATEGORIES.forEach((c) => (g[c] = []));
+    items.forEach((p) => {
+      if (!g[p.category]) g[p.category] = [];
+      g[p.category].push(p);
+    });
+    return g;
+  }, [items]);
+
+  const visibleCats = activeCat === "all" ? PRODUCT_CATEGORIES : ([activeCat] as readonly ProductCategory[]);
+
   return (
     <section>
-      <h2 className="text-2xl font-bold mb-2">Products</h2>
-      <p className="text-sm text-muted-foreground mb-6">
-        {shopEnabled
-          ? "Shop checkout is ON. Products use the built-in 'Request to buy' form unless a payment link is provided."
-          : "Shop checkout is OFF. Add a payment / product URL below so visitors can still buy via your hosted Stripe / Gumroad / external link."}
-      </p>
-      <form onSubmit={submit} className="bg-surface border border-border rounded-2xl p-6 mb-8 grid sm:grid-cols-2 gap-4">
+      <SectionHeader
+        title="Products"
+        subtitle={
+          shopEnabled
+            ? "Shop checkout is ON. Products use the built-in 'Request to buy' form unless a payment link is provided."
+            : "Shop checkout is OFF. Add a payment / product URL below so visitors can still buy via your hosted Stripe / Gumroad / external link."
+        }
+      />
+
+      <form onSubmit={submit} className="bg-surface border border-border rounded-2xl p-6 mb-6 grid sm:grid-cols-2 gap-4">
         <input required maxLength={100} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Product name" className="px-4 py-3 rounded-xl bg-background border border-border" />
         <input required type="number" step="0.01" min="0" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="Price (USD)" className="px-4 py-3 rounded-xl bg-background border border-border" />
         <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as ProductCategory })} className="px-4 py-3 rounded-xl bg-background border border-border">
@@ -321,56 +548,82 @@ function ProductsAdmin() {
           ))}
         </select>
         <input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="Image URL (optional)" className="px-4 py-3 rounded-xl bg-background border border-border" />
-        <input value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="Payment / Product URL (optional, e.g. Stripe payment link)" className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border" />
+        <input value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="Payment / Product URL (optional)" className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border" />
         <textarea required maxLength={500} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Description" rows={3} className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border resize-none" />
         <button type="submit" className="sm:col-span-2 bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90">
           Add product
         </button>
       </form>
 
+      <div className="flex flex-wrap gap-2 mb-6">
+        <button onClick={() => setActiveCat("all")} className={`px-3 py-1.5 rounded-full text-xs font-bold border ${activeCat === "all" ? "bg-primary text-primary-foreground border-primary" : "border-border hover:bg-muted"}`}>All ({items.length})</button>
+        {PRODUCT_CATEGORIES.map((c) => (
+          <button key={c} onClick={() => setActiveCat(c)} className={`px-3 py-1.5 rounded-full text-xs font-bold border ${activeCat === c ? "bg-primary text-primary-foreground border-primary" : "border-border hover:bg-muted"}`}>
+            {c} ({grouped[c]?.length ?? 0})
+          </button>
+        ))}
+      </div>
+
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground">No products yet.</p>
       ) : (
-        <ul className="space-y-3">
-          {items.map((p) => {
-            const e = editing[p.id];
-            if (e) {
-              return (
-                <li key={p.id} className="bg-surface border border-accent/40 rounded-xl p-4 grid sm:grid-cols-2 gap-3">
-                  <input maxLength={100} value={e.name} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, name: ev.target.value } }))} placeholder="Name" className="px-3 py-2 rounded-lg bg-background border border-border" />
-                  <input type="number" step="0.01" min="0" value={e.price} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, price: ev.target.value } }))} placeholder="Price" className="px-3 py-2 rounded-lg bg-background border border-border" />
-                  <select value={e.category} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, category: ev.target.value as ProductCategory } }))} className="px-3 py-2 rounded-lg bg-background border border-border">
-                    {PRODUCT_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                  <input value={e.image} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, image: ev.target.value } }))} placeholder="Image URL" className="px-3 py-2 rounded-lg bg-background border border-border" />
-                  <input value={e.url} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, url: ev.target.value } }))} placeholder="Payment / Product URL" className="sm:col-span-2 px-3 py-2 rounded-lg bg-background border border-border" />
-                  <textarea maxLength={500} rows={2} value={e.description} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, description: ev.target.value } }))} placeholder="Description" className="sm:col-span-2 px-3 py-2 rounded-lg bg-background border border-border resize-none" />
-                  <div className="sm:col-span-2 flex gap-2 justify-end">
-                    <button onClick={() => cancelEdit(p.id)} className="text-sm px-4 py-2 rounded-lg border border-border hover:bg-muted">Cancel</button>
-                    <button onClick={() => saveEdit(p.id)} className="text-sm px-4 py-2 rounded-lg bg-primary text-primary-foreground font-bold hover:opacity-90">Save</button>
-                  </div>
-                </li>
-              );
-            }
+        <div className="space-y-8">
+          {visibleCats.map((cat) => {
+            const list = grouped[cat] ?? [];
+            if (list.length === 0) return null;
             return (
-              <li key={p.id} className="flex items-center gap-4 bg-surface border border-border rounded-xl p-4">
-                {p.image && <img src={p.image} alt="" className="size-14 object-cover rounded-lg" />}
-                <div className="flex-1 min-w-0">
-                  <p className="font-bold truncate">{p.name}</p>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider">{p.category}</p>
-                  <p className="text-sm text-accent">${p.price.toFixed(2)} {p.url && <span className="ml-2 text-[10px] text-muted-foreground uppercase">· payment link</span>}</p>
+              <div key={cat}>
+                <h3 className="text-xs uppercase tracking-wider font-bold text-muted-foreground mb-3 flex items-center gap-2">
+                  <span className="size-1.5 rounded-full bg-accent" /> {cat} <span className="text-foreground/50">· {list.length}</span>
+                </h3>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {list.map((p) => {
+                    const e = editing[p.id];
+                    if (e) {
+                      return (
+                        <div key={p.id} className="bg-surface border border-accent/40 rounded-xl p-3 flex flex-col gap-2 sm:col-span-2 lg:col-span-3">
+                          <div className="grid sm:grid-cols-2 gap-2">
+                            <input maxLength={100} value={e.name} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, name: ev.target.value } }))} placeholder="Name" className="px-3 py-2 rounded-lg bg-background border border-border" />
+                            <input type="number" step="0.01" min="0" value={e.price} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, price: ev.target.value } }))} placeholder="Price" className="px-3 py-2 rounded-lg bg-background border border-border" />
+                            <select value={e.category} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, category: ev.target.value as ProductCategory } }))} className="px-3 py-2 rounded-lg bg-background border border-border">
+                              {PRODUCT_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                            </select>
+                            <input value={e.image} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, image: ev.target.value } }))} placeholder="Image URL" className="px-3 py-2 rounded-lg bg-background border border-border" />
+                          </div>
+                          <input value={e.url} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, url: ev.target.value } }))} placeholder="Payment / Product URL" className="px-3 py-2 rounded-lg bg-background border border-border" />
+                          <textarea maxLength={500} rows={2} value={e.description} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, description: ev.target.value } }))} placeholder="Description" className="px-3 py-2 rounded-lg bg-background border border-border resize-none" />
+                          <div className="flex gap-2 justify-end">
+                            <button onClick={() => cancelEdit(p.id)} className="text-sm px-4 py-2 rounded-lg border border-border hover:bg-muted">Cancel</button>
+                            <button onClick={() => saveEdit(p.id)} className="text-sm px-4 py-2 rounded-lg bg-primary text-primary-foreground font-bold hover:opacity-90">Save</button>
+                          </div>
+                        </div>
+                      );
+                    }
+                    return (
+                      <div key={p.id} className="bg-surface border border-border rounded-xl p-3 flex flex-col">
+                        <div className="aspect-square w-full rounded-lg overflow-hidden bg-muted mb-3">
+                          {p.image ? <img src={p.image} alt="" className="w-full h-full object-cover" /> : null}
+                        </div>
+                        <p className="font-bold text-sm leading-tight line-clamp-2">{p.name}</p>
+                        <p className="text-accent font-bold text-sm mt-1">${p.price.toFixed(2)} {p.url && <span className="ml-1 text-[9px] text-muted-foreground uppercase">link</span>}</p>
+                        <div className="mt-3 pt-3 border-t border-border flex gap-2 justify-end">
+                          <button onClick={() => startEdit(p)} className="text-xs font-bold text-accent hover:underline">Edit</button>
+                          <button onClick={() => productsStore.remove(p.id)} className="text-xs font-bold text-destructive hover:underline">Delete</button>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-                <button onClick={() => startEdit(p)} className="text-sm text-accent hover:underline">Edit</button>
-                <button onClick={() => productsStore.remove(p.id)} className="text-sm text-destructive hover:underline">Delete</button>
-              </li>
+              </div>
             );
           })}
-        </ul>
+        </div>
       )}
     </section>
   );
 }
 
+// ============= JOBS =============
 function JobsAdmin() {
   const [items, setItems] = useState<Job[]>([]);
   const [form, setForm] = useState({ title: "", blurb: "", type: "Full-time · Remote", image: "" });
@@ -416,8 +669,7 @@ function JobsAdmin() {
 
   return (
     <section>
-      <h2 className="text-2xl font-bold mb-2">Featured Opportunities</h2>
-      <p className="text-sm text-muted-foreground mb-6">Custom job posts appear above the default listings on the homepage. The application form already includes 20 standard remote positions — add new ones here to extend the list.</p>
+      <SectionHeader title="Featured opportunities" subtitle="Custom job posts appear above the default listings on the homepage." />
       <form onSubmit={submit} className="bg-surface border border-border rounded-2xl p-6 mb-8 grid sm:grid-cols-2 gap-4">
         <input required maxLength={100} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Job title" className="px-4 py-3 rounded-xl bg-background border border-border" />
         <input maxLength={60} value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} placeholder="Type (e.g. Full-time · Remote)" className="px-4 py-3 rounded-xl bg-background border border-border" />
