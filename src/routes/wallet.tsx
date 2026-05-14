@@ -190,12 +190,26 @@ function Modal({ title, children, onClose }: { title: string; children: React.Re
   );
 }
 
-function AddCardModal({ onClose, onSubmit, busy, err }: { onClose: () => void; onSubmit: (v: { number: string; expMonth: number; expYear: number; cvc: string; cardholder: string; makeDefault: boolean }) => void; busy: boolean; err: string | null }) {
+type CardInput = {
+  number: string; expMonth: number; expYear: number; cvc: string;
+  cardholder: string; makeDefault: boolean;
+  billingAddressLine1: string; billingAddressLine2?: string;
+  billingCity: string; billingState?: string;
+  billingPostalCode: string; billingCountry: string;
+};
+
+function AddCardModal({ onClose, onSubmit, busy, err }: { onClose: () => void; onSubmit: (v: CardInput) => void; busy: boolean; err: string | null }) {
   const [number, setNumber] = useState("");
   const [exp, setExp] = useState("");
   const [cvc, setCvc] = useState("");
   const [cardholder, setCardholder] = useState("");
   const [makeDefault, setMakeDefault] = useState(true);
+  const [line1, setLine1] = useState("");
+  const [line2, setLine2] = useState("");
+  const [city, setCity] = useState("");
+  const [state, setState] = useState("");
+  const [postal, setPostal] = useState("");
+  const [country, setCountry] = useState("");
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -205,23 +219,45 @@ function AddCardModal({ onClose, onSubmit, busy, err }: { onClose: () => void; o
     const mm = parseInt(m[1], 10);
     let yy = parseInt(m[2], 10);
     if (yy < 100) yy += 2000;
-    onSubmit({ number: digits, expMonth: mm, expYear: yy, cvc, cardholder, makeDefault });
+    onSubmit({
+      number: digits, expMonth: mm, expYear: yy, cvc, cardholder, makeDefault,
+      billingAddressLine1: line1, billingAddressLine2: line2,
+      billingCity: city, billingState: state,
+      billingPostalCode: postal, billingCountry: country,
+    });
   };
 
   return (
     <Modal title="Add a card" onClose={onClose}>
-      <form onSubmit={submit} className="space-y-3">
+      <form onSubmit={submit} className="space-y-3 max-h-[75vh] overflow-y-auto">
         <input required value={cardholder} onChange={(e) => setCardholder(e.target.value)} placeholder="Cardholder name" className="w-full px-4 py-3 rounded-xl bg-surface border border-border" />
         <input required value={number} onChange={(e) => setNumber(e.target.value.replace(/[^\d ]/g, ""))} placeholder="Card number" inputMode="numeric" maxLength={23} className="w-full px-4 py-3 rounded-xl bg-surface border border-border font-mono" />
         <div className="grid grid-cols-2 gap-3">
           <input required value={exp} onChange={(e) => setExp(e.target.value)} placeholder="MM/YY" className="px-4 py-3 rounded-xl bg-surface border border-border font-mono" />
           <input required value={cvc} onChange={(e) => setCvc(e.target.value.replace(/\D/g, ""))} placeholder="CVC" inputMode="numeric" maxLength={4} className="px-4 py-3 rounded-xl bg-surface border border-border font-mono" />
         </div>
-        <label className="flex items-center gap-2 text-sm">
+
+        <div className="pt-2">
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Billing address</p>
+          <div className="space-y-3">
+            <input required value={line1} onChange={(e) => setLine1(e.target.value)} placeholder="Address line 1" className="w-full px-4 py-3 rounded-xl bg-surface border border-border" />
+            <input value={line2} onChange={(e) => setLine2(e.target.value)} placeholder="Address line 2 (optional)" className="w-full px-4 py-3 rounded-xl bg-surface border border-border" />
+            <div className="grid grid-cols-2 gap-3">
+              <input required value={city} onChange={(e) => setCity(e.target.value)} placeholder="City" className="px-4 py-3 rounded-xl bg-surface border border-border" />
+              <input value={state} onChange={(e) => setState(e.target.value)} placeholder="State / Region" className="px-4 py-3 rounded-xl bg-surface border border-border" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <input required value={postal} onChange={(e) => setPostal(e.target.value)} placeholder="Postal code" className="px-4 py-3 rounded-xl bg-surface border border-border" />
+              <input required value={country} onChange={(e) => setCountry(e.target.value)} placeholder="Country" className="px-4 py-3 rounded-xl bg-surface border border-border" />
+            </div>
+          </div>
+        </div>
+
+        <label className="flex items-center gap-2 text-sm pt-1">
           <input type="checkbox" checked={makeDefault} onChange={(e) => setMakeDefault(e.target.checked)} /> Set as default
         </label>
         {err && <p className="text-sm text-destructive">{err}</p>}
-        <p className="text-xs text-muted-foreground">Your full card number is never stored. Only the last 4 digits, brand, and expiry are saved for future use.</p>
+        <p className="text-xs text-muted-foreground">Your full card number is never stored. Only the last 4 digits, brand, expiry, and billing address are saved for future use.</p>
         <div className="flex gap-2 justify-end pt-2">
           <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-lg border border-border font-semibold">Cancel</button>
           <button disabled={busy} className="px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-bold disabled:opacity-60">{busy ? "Saving…" : "Save card"}</button>

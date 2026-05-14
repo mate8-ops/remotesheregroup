@@ -37,6 +37,12 @@ const cardSchema = z.object({
   cvc: z.string().regex(/^\d{3,4}$/),
   cardholder: z.string().min(1).max(120),
   makeDefault: z.boolean().optional(),
+  billingAddressLine1: z.string().trim().min(1).max(200),
+  billingAddressLine2: z.string().trim().max(200).optional().or(z.literal("")),
+  billingCity: z.string().trim().min(1).max(100),
+  billingState: z.string().trim().max(100).optional().or(z.literal("")),
+  billingPostalCode: z.string().trim().min(1).max(20),
+  billingCountry: z.string().trim().min(2).max(100),
 });
 
 function detectBrand(num: string): string {
@@ -68,6 +74,12 @@ export const addPaymentMethod = createServerFn({ method: "POST" })
         exp_year: data.expYear,
         cardholder: data.cardholder.trim().slice(0, 120),
         is_default: !!data.makeDefault,
+        billing_address_line1: data.billingAddressLine1,
+        billing_address_line2: data.billingAddressLine2 || null,
+        billing_city: data.billingCity,
+        billing_state: data.billingState || null,
+        billing_postal_code: data.billingPostalCode,
+        billing_country: data.billingCountry,
       })
       .select()
       .single();

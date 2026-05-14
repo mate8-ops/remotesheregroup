@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 
@@ -15,6 +16,7 @@ function LoginPage() {
   const { redirect } = Route.useSearch();
   
   const [form, setForm] = useState({ email: "", password: "" });
+  const [showPw, setShowPw] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -57,14 +59,24 @@ function LoginPage() {
           </label>
           <label className="block text-sm">
             <span className="font-semibold">Password</span>
-            <input
-              type="password"
-              autoComplete="current-password"
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              className="mt-1 w-full px-4 py-3 rounded-xl bg-background border border-border"
-              required
-            />
+            <div className="relative mt-1">
+              <input
+                type={showPw ? "text" : "password"}
+                autoComplete="current-password"
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                className="w-full px-4 py-3 pr-12 rounded-xl bg-background border border-border"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPw((s) => !s)}
+                aria-label={showPw ? "Hide password" : "Show password"}
+                className="absolute inset-y-0 right-0 px-3 flex items-center text-muted-foreground hover:text-foreground"
+              >
+                {showPw ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+              </button>
+            </div>
           </label>
           <button
             type="submit"
