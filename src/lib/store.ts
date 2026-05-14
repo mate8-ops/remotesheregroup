@@ -18,6 +18,8 @@ export type Product = {
   description: string;
   category: ProductCategory;
   image?: string;
+  /** External product page or hosted payment link (e.g. Stripe payment link, Gumroad, etc.) */
+  url?: string;
 };
 
 export type Job = {
@@ -104,6 +106,12 @@ export const productsStore = {
     const items = read<Product>(PRODUCTS_KEY);
     items.unshift({ ...p, id: crypto.randomUUID() });
     write(PRODUCTS_KEY, items);
+  },
+  update: (id: string, patch: Partial<Omit<Product, "id">>) => {
+    write(
+      PRODUCTS_KEY,
+      read<Product>(PRODUCTS_KEY).map((p) => (p.id === id ? { ...p, ...patch } : p)),
+    );
   },
   remove: (id: string) => {
     write(PRODUCTS_KEY, read<Product>(PRODUCTS_KEY).filter((p) => p.id !== id));

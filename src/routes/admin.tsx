@@ -229,21 +229,28 @@ type ProductForm = {
   price: string;
   description: string;
   image: string;
+  url: string;
   category: ProductCategory;
 };
 
 function ProductsAdmin() {
   const [items, setItems] = useState<Product[]>([]);
+  const [shopEnabled, setShopEnabled] = useState(true);
   const [form, setForm] = useState<ProductForm>({
     name: "",
     price: "",
     description: "",
     image: "",
+    url: "",
     category: PRODUCT_CATEGORIES[0],
   });
+  const [editing, setEditing] = useState<Record<string, ProductForm>>({});
 
   useEffect(() => {
-    const sync = () => setItems(productsStore.list());
+    const sync = () => {
+      setItems(productsStore.list());
+      setShopEnabled(settingsStore.get().shopEnabled);
+    };
     sync();
     window.addEventListener("rpg:store-update", sync);
     return () => window.removeEventListener("rpg:store-update", sync);
@@ -258,13 +265,50 @@ function ProductsAdmin() {
       description: form.description.trim().slice(0, 500),
       category: form.category,
       image: form.image.trim() || undefined,
+      url: form.url.trim() || undefined,
     });
-    setForm({ name: "", price: "", description: "", image: "", category: PRODUCT_CATEGORIES[0] });
+    setForm({ name: "", price: "", description: "", image: "", url: "", category: PRODUCT_CATEGORIES[0] });
+  };
+
+  const startEdit = (p: Product) =>
+    setEditing((e) => ({
+      ...e,
+      [p.id]: {
+        name: p.name,
+        price: String(p.price),
+        description: p.description,
+        image: p.image || "",
+        url: p.url || "",
+        category: p.category,
+      },
+    }));
+  const cancelEdit = (id: string) =>
+    setEditing((e) => {
+      const { [id]: _omit, ...rest } = e;
+      return rest;
+    });
+  const saveEdit = (id: string) => {
+    const v = editing[id];
+    if (!v?.name.trim()) return;
+    productsStore.update(id, {
+      name: v.name.trim().slice(0, 100),
+      price: parseFloat(v.price) || 0,
+      description: v.description.trim().slice(0, 500),
+      category: v.category,
+      image: v.image.trim() || undefined,
+      url: v.url.trim() || undefined,
+    });
+    cancelEdit(id);
   };
 
   return (
     <section>
-      <h2 className="text-2xl font-bold mb-6">Products</h2>
+      <h2 className="text-2xl font-bold mb-2">Products</h2>
+      <p className="text-sm text-muted-foreground mb-6">
+        {shopEnabled
+          ? "Shop checkout is ON. Products use the built-in 'Request to buy' form unless a payment link is provided."
+          : "Shop checkout is OFF. Add a payment / product URL below so visitors can still buy via your hosted Stripe / Gumroad / external link."}
+      </p>
       <form onSubmit={submit} className="bg-surface border border-border rounded-2xl p-6 mb-8 grid sm:grid-cols-2 gap-4">
         <input required maxLength={100} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Product name" className="px-4 py-3 rounded-xl bg-background border border-border" />
         <input required type="number" step="0.01" min="0" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="Price (USD)" className="px-4 py-3 rounded-xl bg-background border border-border" />
@@ -274,6 +318,7 @@ function ProductsAdmin() {
           ))}
         </select>
         <input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="Image URL (optional)" className="px-4 py-3 rounded-xl bg-background border border-border" />
+        <input value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="Payment / Product URL (optional, e.g. Stripe payment link)" className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border" />
         <textarea required maxLength={500} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Description" rows={3} className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border resize-none" />
         <button type="submit" className="sm:col-span-2 bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90">
           Add product
@@ -284,17 +329,39 @@ function ProductsAdmin() {
         <p className="text-sm text-muted-foreground">No products yet.</p>
       ) : (
         <ul className="space-y-3">
-          {items.map((p) => (
-            <li key={p.id} className="flex items-center gap-4 bg-surface border border-border rounded-xl p-4">
-              {p.image && <img src={p.image} alt="" className="size-14 object-cover rounded-lg" />}
-              <div className="flex-1 min-w-0">
-                <p className="font-bold truncate">{p.name}</p>
-                <p className="text-xs text-muted-foreground uppercase tracking-wider">{p.category}</p>
-                <p className="text-sm text-accent">${p.price.toFixed(2)}</p>
-              </div>
-              <button onClick={() => productsStore.remove(p.id)} className="text-sm text-destructive hover:underline">Delete</button>
-            </li>
-          ))}
+          {items.map((p) => {
+            const e = editing[p.id];
+            if (e) {
+              return (
+                <li key={p.id} className="bg-surface border border-accent/40 rounded-xl p-4 grid sm:grid-cols-2 gap-3">
+                  <input maxLength={100} value={e.name} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, name: ev.target.value } }))} placeholder="Name" className="px-3 py-2 rounded-lg bg-background border border-border" />
+                  <input type="number" step="0.01" min="0" value={e.price} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, price: ev.target.value } }))} placeholder="Price" className="px-3 py-2 rounded-lg bg-background border border-border" />
+                  <select value={e.category} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, category: ev.target.value as ProductCategory } }))} className="px-3 py-2 rounded-lg bg-background border border-border">
+                    {PRODUCT_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                  <input value={e.image} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, image: ev.target.value } }))} placeholder="Image URL" className="px-3 py-2 rounded-lg bg-background border border-border" />
+                  <input value={e.url} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, url: ev.target.value } }))} placeholder="Payment / Product URL" className="sm:col-span-2 px-3 py-2 rounded-lg bg-background border border-border" />
+                  <textarea maxLength={500} rows={2} value={e.description} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, description: ev.target.value } }))} placeholder="Description" className="sm:col-span-2 px-3 py-2 rounded-lg bg-background border border-border resize-none" />
+                  <div className="sm:col-span-2 flex gap-2 justify-end">
+                    <button onClick={() => cancelEdit(p.id)} className="text-sm px-4 py-2 rounded-lg border border-border hover:bg-muted">Cancel</button>
+                    <button onClick={() => saveEdit(p.id)} className="text-sm px-4 py-2 rounded-lg bg-primary text-primary-foreground font-bold hover:opacity-90">Save</button>
+                  </div>
+                </li>
+              );
+            }
+            return (
+              <li key={p.id} className="flex items-center gap-4 bg-surface border border-border rounded-xl p-4">
+                {p.image && <img src={p.image} alt="" className="size-14 object-cover rounded-lg" />}
+                <div className="flex-1 min-w-0">
+                  <p className="font-bold truncate">{p.name}</p>
+                  <p className="text-xs text-muted-foreground uppercase tracking-wider">{p.category}</p>
+                  <p className="text-sm text-accent">${p.price.toFixed(2)} {p.url && <span className="ml-2 text-[10px] text-muted-foreground uppercase">· payment link</span>}</p>
+                </div>
+                <button onClick={() => startEdit(p)} className="text-sm text-accent hover:underline">Edit</button>
+                <button onClick={() => productsStore.remove(p.id)} className="text-sm text-destructive hover:underline">Delete</button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

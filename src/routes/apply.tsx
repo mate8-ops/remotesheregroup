@@ -460,6 +460,8 @@ function ApplyPage() {
           border-color: hsl(var(--accent));
           box-shadow: 0 0 0 3px hsl(var(--accent) / 0.18);
         }
+        .apply-stepper { scrollbar-width: none; -ms-overflow-style: none; }
+        .apply-stepper::-webkit-scrollbar { display: none; width: 0; height: 0; }
       `}</style>
     </div>
   );
@@ -467,7 +469,7 @@ function ApplyPage() {
 
 function Stepper({ current }: { current: StepNum }) {
   return (
-    <ol className="flex items-center justify-between gap-2 mb-6 overflow-x-auto pb-2">
+    <ol className="apply-stepper flex items-center justify-between gap-2 mb-6 overflow-x-auto pb-2">
       {STEPS.map((s, i) => {
         const done = current > s.n;
         const active = current === s.n;

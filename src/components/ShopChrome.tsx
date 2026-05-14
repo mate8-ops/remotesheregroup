@@ -69,13 +69,13 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                   <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Catalogs</h3>
                   <ul className="space-y-1">
                     <li>
-                      <Link to="/shop" onClick={() => setOpen(false)} className="block py-1.5 text-sm font-medium hover:text-accent">
+                      <Link to="/shop" search={{}} onClick={() => setOpen(false)} className="block py-1.5 text-sm font-medium hover:text-accent">
                         All products
                       </Link>
                     </li>
                     {PRODUCT_CATEGORIES.map((c) => (
                       <li key={c}>
-                        <Link to="/shop" onClick={() => setOpen(false)} className="block py-1.5 text-sm text-muted-foreground hover:text-accent">
+                        <Link to="/shop" search={{ cat: c }} onClick={() => setOpen(false)} className="block py-1.5 text-sm text-muted-foreground hover:text-accent">
                           {c}
                         </Link>
                       </li>

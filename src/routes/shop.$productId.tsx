@@ -92,7 +92,16 @@ function ProductPage() {
             <p className="text-2xl font-bold text-accent mb-6">${product.price.toFixed(2)}</p>
             <p className="text-muted-foreground mb-8 leading-relaxed whitespace-pre-wrap">{product.description || "No description provided."}</p>
 
-            {!shopEnabled ? (
+            {product.url ? (
+              <a
+                href={product.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90"
+              >
+                Buy now →
+              </a>
+            ) : !shopEnabled ? (
               <div className="border border-border rounded-xl p-6 bg-surface">
                 <p className="font-semibold mb-1">Purchases are paused</p>
                 <p className="text-sm text-muted-foreground">This product is currently not available for purchase requests. Please check back later.</p>
