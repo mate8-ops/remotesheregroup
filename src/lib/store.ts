@@ -47,6 +47,28 @@ export type Application = {
   phone: string;
   message: string;
   createdAt: string;
+  // Personal
+  cityState?: string;
+  country?: string;
+  // Position
+  workSchedule?: string;
+  startDate?: string;
+  desiredSalary?: string;
+  // Experience
+  hasRemoteExperience?: string;
+  recentEmployer?: string;
+  jobTitle?: string;
+  yearsExperience?: string;
+  relevantSkills?: string;
+  // Additional
+  hasInternetAndComputer?: string;
+  legallyAuthorized?: string;
+  // Documents (file names only — files not uploaded without backend)
+  resumeName?: string;
+  idName?: string;
+  // Agreements
+  agreedNoGuarantee?: boolean;
+  agreedAccurate?: boolean;
 };
 
 export type Settings = {
