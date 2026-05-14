@@ -25,6 +25,7 @@ function SignupPage() {
   const [form, setForm] = useState({ fullName: "", email: "", password: "" });
   const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showPw, setShowPw] = useState(false);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
