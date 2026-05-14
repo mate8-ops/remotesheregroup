@@ -49,9 +49,12 @@ function CartPage() {
     setBusy(true);
     try {
       const id = `RSG-${Date.now().toString(36).toUpperCase()}`;
+      const orderMeta = { orderId: id, items: items.map((i) => ({ id: i.productId, qty: i.qty, name: i.name })) };
       if (useBalance) {
-        const r = await pay({ data: { amountCents: totalCents, description: `Order ${id}`, metadata: { orderId: id, items: items.map((i) => ({ id: i.productId, qty: i.qty, name: i.name })) } } });
+        const r = await pay({ data: { amountCents: totalCents, description: `Order ${id}`, metadata: orderMeta } });
         setBalance(r.balance_cents);
+      } else {
+        await recordOrder({ data: { amountCents: totalCents, description: `Order ${id}`, metadata: orderMeta } });
       }
       try {
         const key = `rpg_orders_${uid}`;
