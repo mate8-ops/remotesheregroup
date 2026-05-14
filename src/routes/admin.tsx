@@ -18,7 +18,8 @@ import {
   type Settings,
 } from "@/lib/store";
 import { adminListUsers, adminListTransactions, adminAdjustBalance, adminDeleteUser } from "@/lib/admin.functions";
-import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon } from "lucide-react";
+import { adminSendNotification } from "@/lib/notifications.functions";
+import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -30,13 +31,14 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-type Tab = "settings" | "users" | "transactions" | "products" | "jobs" | "applications" | "inquiries";
+type Tab = "settings" | "users" | "transactions" | "products" | "jobs" | "applications" | "inquiries" | "notifications";
 
 const TABS: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "settings", label: "Settings", icon: SettingsIcon },
   { id: "users", label: "Users", icon: UsersIcon },
   { id: "transactions", label: "Transactions", icon: Receipt },
   { id: "products", label: "Products", icon: ShoppingBag },
+  { id: "notifications", label: "Notifications", icon: Bell },
   { id: "jobs", label: "Jobs", icon: Briefcase },
   { id: "applications", label: "Applications", icon: FileText },
   { id: "inquiries", label: "Inquiries", icon: MessageSquare },
@@ -144,6 +146,7 @@ function AdminPage() {
           {tab === "jobs" && <JobsAdmin />}
           {tab === "applications" && <ApplicationsAdmin />}
           {tab === "inquiries" && <InquiriesAdmin />}
+          {tab === "notifications" && <NotificationsAdmin />}
         </main>
       </div>
     </div>
@@ -443,23 +446,39 @@ type ProductForm = {
   price: string;
   description: string;
   image: string;
+  images: string;   // newline-separated additional image URLs
+  videos: string;   // newline-separated video URLs
+  stock: string;    // empty = unlimited
   url: string;
-  category: ProductCategory;
+  category: ProductCategory | "";
 };
+
+const EMPTY_FORM: ProductForm = {
+  name: "",
+  price: "",
+  description: "",
+  image: "",
+  images: "",
+  videos: "",
+  stock: "",
+  url: "",
+  category: "",
+};
+
+function splitLines(s: string): string[] {
+  return s.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+}
+
+function joinLines(arr?: string[]): string {
+  return (arr ?? []).join("\n");
+}
 
 function ProductsAdmin() {
   const [items, setItems] = useState<Product[]>([]);
   const [shopEnabled, setShopEnabled] = useState(true);
-  const [form, setForm] = useState<ProductForm>({
-    name: "",
-    price: "",
-    description: "",
-    image: "",
-    url: "",
-    category: PRODUCT_CATEGORIES[0],
-  });
+  const [form, setForm] = useState<ProductForm>(EMPTY_FORM);
   const [editing, setEditing] = useState<Record<string, ProductForm>>({});
-  const [activeCat, setActiveCat] = useState<ProductCategory | "all">("all");
+  const [activeCat, setActiveCat] = useState<ProductCategory | "all" | "uncat">("all");
 
   useEffect(() => {
     const sync = () => {
@@ -471,18 +490,26 @@ function ProductsAdmin() {
     return () => window.removeEventListener("rpg:store-update", sync);
   }, []);
 
+  const buildPatch = (v: ProductForm) => {
+    const stockNum = v.stock.trim() === "" ? null : Math.max(0, Math.floor(Number(v.stock) || 0));
+    return {
+      name: v.name.trim().slice(0, 100),
+      price: parseFloat(v.price) || 0,
+      description: v.description.trim().slice(0, 500) || undefined,
+      category: (v.category || undefined) as ProductCategory | undefined,
+      image: v.image.trim() || undefined,
+      images: splitLines(v.images).slice(0, 12),
+      videos: splitLines(v.videos).slice(0, 6),
+      stock: stockNum,
+      url: v.url.trim() || undefined,
+    };
+  };
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name.trim() || !form.price) return;
-    productsStore.add({
-      name: form.name.trim().slice(0, 100),
-      price: parseFloat(form.price) || 0,
-      description: form.description.trim().slice(0, 500),
-      category: form.category,
-      image: form.image.trim() || undefined,
-      url: form.url.trim() || undefined,
-    });
-    setForm({ name: "", price: "", description: "", image: "", url: "", category: PRODUCT_CATEGORIES[0] });
+    if (!form.name.trim()) return;
+    productsStore.add(buildPatch(form));
+    setForm(EMPTY_FORM);
   };
 
   const startEdit = (p: Product) =>
@@ -490,11 +517,14 @@ function ProductsAdmin() {
       ...e,
       [p.id]: {
         name: p.name,
-        price: String(p.price),
-        description: p.description,
+        price: String(p.price ?? ""),
+        description: p.description ?? "",
         image: p.image || "",
+        images: joinLines(p.images),
+        videos: joinLines(p.videos),
+        stock: p.stock == null ? "" : String(p.stock),
         url: p.url || "",
-        category: p.category,
+        category: p.category ?? "",
       },
     }));
   const cancelEdit = (id: string) =>
@@ -505,28 +535,27 @@ function ProductsAdmin() {
   const saveEdit = (id: string) => {
     const v = editing[id];
     if (!v?.name.trim()) return;
-    productsStore.update(id, {
-      name: v.name.trim().slice(0, 100),
-      price: parseFloat(v.price) || 0,
-      description: v.description.trim().slice(0, 500),
-      category: v.category,
-      image: v.image.trim() || undefined,
-      url: v.url.trim() || undefined,
-    });
+    productsStore.update(id, buildPatch(v));
     cancelEdit(id);
   };
 
   const grouped = useMemo(() => {
-    const g: Record<string, Product[]> = {};
+    const g: Record<string, Product[]> = { __uncat: [] };
     PRODUCT_CATEGORIES.forEach((c) => (g[c] = []));
     items.forEach((p) => {
-      if (!g[p.category]) g[p.category] = [];
-      g[p.category].push(p);
+      const key = p.category ?? "__uncat";
+      if (!g[key]) g[key] = [];
+      g[key].push(p);
     });
     return g;
   }, [items]);
 
-  const visibleCats = activeCat === "all" ? PRODUCT_CATEGORIES : ([activeCat] as readonly ProductCategory[]);
+  const visibleCats: (ProductCategory | "__uncat")[] =
+    activeCat === "all"
+      ? [...PRODUCT_CATEGORIES, "__uncat"]
+      : activeCat === "uncat"
+      ? ["__uncat"]
+      : [activeCat];
 
   return (
     <section>
@@ -534,22 +563,26 @@ function ProductsAdmin() {
         title="Products"
         subtitle={
           shopEnabled
-            ? "Shop checkout is ON. Products use the built-in 'Request to buy' form unless a payment link is provided."
-            : "Shop checkout is OFF. Add a payment / product URL below so visitors can still buy via your hosted Stripe / Gumroad / external link."
+            ? "Shop checkout is ON. All fields except name & price are optional. Add gallery images and videos to enrich the product page."
+            : "Shop checkout is OFF. Add a payment / product URL below so visitors can buy via your hosted Stripe / Gumroad / external link."
         }
       />
 
       <form onSubmit={submit} className="bg-surface border border-border rounded-2xl p-6 mb-6 grid sm:grid-cols-2 gap-4">
-        <input required maxLength={100} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Product name" className="px-4 py-3 rounded-xl bg-background border border-border" />
-        <input required type="number" step="0.01" min="0" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="Price (USD)" className="px-4 py-3 rounded-xl bg-background border border-border" />
-        <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as ProductCategory })} className="px-4 py-3 rounded-xl bg-background border border-border">
+        <input required maxLength={100} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Product name *" className="px-4 py-3 rounded-xl bg-background border border-border" />
+        <input type="number" step="0.01" min="0" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="Price USD (optional)" className="px-4 py-3 rounded-xl bg-background border border-border" />
+        <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as ProductCategory | "" })} className="px-4 py-3 rounded-xl bg-background border border-border">
+          <option value="">— No category (optional) —</option>
           {PRODUCT_CATEGORIES.map((c) => (
             <option key={c} value={c}>{c}</option>
           ))}
         </select>
-        <input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="Image URL (optional)" className="px-4 py-3 rounded-xl bg-background border border-border" />
+        <input type="number" min="0" step="1" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} placeholder="Stock available (blank = unlimited)" className="px-4 py-3 rounded-xl bg-background border border-border" />
+        <input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="Main image URL (optional)" className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border" />
+        <textarea rows={3} value={form.images} onChange={(e) => setForm({ ...form, images: e.target.value })} placeholder="Gallery image URLs (one per line, optional)" className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border resize-none font-mono text-xs" />
+        <textarea rows={2} value={form.videos} onChange={(e) => setForm({ ...form, videos: e.target.value })} placeholder="Video URLs — mp4 / webm (one per line, optional)" className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border resize-none font-mono text-xs" />
         <input value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="Payment / Product URL (optional)" className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border" />
-        <textarea required maxLength={500} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Description" rows={3} className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border resize-none" />
+        <textarea maxLength={500} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Description (optional)" rows={3} className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border resize-none" />
         <button type="submit" className="sm:col-span-2 bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90">
           Add product
         </button>
@@ -562,6 +595,11 @@ function ProductsAdmin() {
             {c} ({grouped[c]?.length ?? 0})
           </button>
         ))}
+        {grouped.__uncat.length > 0 && (
+          <button onClick={() => setActiveCat("uncat")} className={`px-3 py-1.5 rounded-full text-xs font-bold border ${activeCat === "uncat" ? "bg-primary text-primary-foreground border-primary" : "border-border hover:bg-muted"}`}>
+            Uncategorized ({grouped.__uncat.length})
+          </button>
+        )}
       </div>
 
       {items.length === 0 ? (
@@ -571,10 +609,11 @@ function ProductsAdmin() {
           {visibleCats.map((cat) => {
             const list = grouped[cat] ?? [];
             if (list.length === 0) return null;
+            const label = cat === "__uncat" ? "Uncategorized" : cat;
             return (
               <div key={cat}>
                 <h3 className="text-xs uppercase tracking-wider font-bold text-muted-foreground mb-3 flex items-center gap-2">
-                  <span className="size-1.5 rounded-full bg-accent" /> {cat} <span className="text-foreground/50">· {list.length}</span>
+                  <span className="size-1.5 rounded-full bg-accent" /> {label} <span className="text-foreground/50">· {list.length}</span>
                 </h3>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {list.map((p) => {
@@ -585,11 +624,15 @@ function ProductsAdmin() {
                           <div className="grid sm:grid-cols-2 gap-2">
                             <input maxLength={100} value={e.name} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, name: ev.target.value } }))} placeholder="Name" className="px-3 py-2 rounded-lg bg-background border border-border" />
                             <input type="number" step="0.01" min="0" value={e.price} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, price: ev.target.value } }))} placeholder="Price" className="px-3 py-2 rounded-lg bg-background border border-border" />
-                            <select value={e.category} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, category: ev.target.value as ProductCategory } }))} className="px-3 py-2 rounded-lg bg-background border border-border">
+                            <select value={e.category} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, category: ev.target.value as ProductCategory | "" } }))} className="px-3 py-2 rounded-lg bg-background border border-border">
+                              <option value="">— No category —</option>
                               {PRODUCT_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                             </select>
-                            <input value={e.image} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, image: ev.target.value } }))} placeholder="Image URL" className="px-3 py-2 rounded-lg bg-background border border-border" />
+                            <input type="number" min="0" step="1" value={e.stock} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, stock: ev.target.value } }))} placeholder="Stock (blank = unlimited)" className="px-3 py-2 rounded-lg bg-background border border-border" />
                           </div>
+                          <input value={e.image} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, image: ev.target.value } }))} placeholder="Main image URL" className="px-3 py-2 rounded-lg bg-background border border-border" />
+                          <textarea rows={2} value={e.images} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, images: ev.target.value } }))} placeholder="Gallery images (one URL per line)" className="px-3 py-2 rounded-lg bg-background border border-border resize-none font-mono text-xs" />
+                          <textarea rows={2} value={e.videos} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, videos: ev.target.value } }))} placeholder="Videos (one URL per line)" className="px-3 py-2 rounded-lg bg-background border border-border resize-none font-mono text-xs" />
                           <input value={e.url} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, url: ev.target.value } }))} placeholder="Payment / Product URL" className="px-3 py-2 rounded-lg bg-background border border-border" />
                           <textarea maxLength={500} rows={2} value={e.description} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, description: ev.target.value } }))} placeholder="Description" className="px-3 py-2 rounded-lg bg-background border border-border resize-none" />
                           <div className="flex gap-2 justify-end">
@@ -599,13 +642,20 @@ function ProductsAdmin() {
                         </div>
                       );
                     }
+                    const galleryCount = (p.images?.length ?? 0) + (p.videos?.length ?? 0) + (p.image ? 1 : 0);
                     return (
                       <div key={p.id} className="bg-surface border border-border rounded-xl p-3 flex flex-col">
-                        <div className="aspect-square w-full rounded-lg overflow-hidden bg-muted mb-3">
+                        <div className="aspect-square w-full rounded-lg overflow-hidden bg-muted mb-3 relative">
                           {p.image ? <img src={p.image} alt="" className="w-full h-full object-cover" /> : null}
+                          {galleryCount > 1 && (
+                            <span className="absolute top-2 right-2 text-[10px] font-bold bg-black/60 text-white px-2 py-0.5 rounded-full">+{galleryCount - 1}</span>
+                          )}
                         </div>
                         <p className="font-bold text-sm leading-tight line-clamp-2">{p.name}</p>
-                        <p className="text-accent font-bold text-sm mt-1">${p.price.toFixed(2)} {p.url && <span className="ml-1 text-[9px] text-muted-foreground uppercase">link</span>}</p>
+                        <p className="text-accent font-bold text-sm mt-1">${(p.price ?? 0).toFixed(2)} {p.url && <span className="ml-1 text-[9px] text-muted-foreground uppercase">link</span>}</p>
+                        <p className="text-[10px] text-muted-foreground mt-1">
+                          Stock: {p.stock == null ? "Unlimited" : p.stock === 0 ? <span className="text-destructive font-bold">Out of stock</span> : p.stock}
+                        </p>
                         <div className="mt-3 pt-3 border-t border-border flex gap-2 justify-end">
                           <button onClick={() => startEdit(p)} className="text-xs font-bold text-accent hover:underline">Edit</button>
                           <button onClick={() => productsStore.remove(p.id)} className="text-xs font-bold text-destructive hover:underline">Delete</button>
@@ -714,6 +764,62 @@ function JobsAdmin() {
           })}
         </ul>
       )}
+    </section>
+  );
+}
+
+// ============= NOTIFICATIONS =============
+function NotificationsAdmin() {
+  const send = useServerFn(adminSendNotification);
+  const list = useServerFn(adminListUsers);
+  const [users, setUsers] = useState<{ id: string; email: string | null; full_name: string | null }[]>([]);
+  const [target, setTarget] = useState<string>("all");
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [link, setLink] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    list({ data: { adminKey: ADMIN_ACCESS_KEY } }).then((r: any) => setUsers(r.items)).catch(() => {});
+  }, []);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    setBusy(true); setErr(null); setMsg(null);
+    try {
+      const r = await send({ data: {
+        adminKey: ADMIN_ACCESS_KEY,
+        title: title.trim(),
+        body: body.trim() || undefined,
+        link: link.trim() || undefined,
+        userId: target === "all" ? undefined : target,
+      }});
+      setMsg(`Notification sent to ${r.sent} user(s).`);
+      setTitle(""); setBody(""); setLink("");
+    } catch (e: any) { setErr(e?.message ?? "Failed to send"); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <section>
+      <SectionHeader title="Send notification" subtitle="Broadcast a message to all users or send to one specific user." />
+      <form onSubmit={submit} className="bg-surface border border-border rounded-2xl p-6 grid gap-4 max-w-2xl">
+        <select value={target} onChange={(e) => setTarget(e.target.value)} className="px-4 py-3 rounded-xl bg-background border border-border">
+          <option value="all">All users ({users.length})</option>
+          {users.map((u) => <option key={u.id} value={u.id}>{u.email ?? u.full_name ?? u.id}</option>)}
+        </select>
+        <input required maxLength={140} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title *" className="px-4 py-3 rounded-xl bg-background border border-border" />
+        <textarea maxLength={1000} rows={4} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Message body (optional)" className="px-4 py-3 rounded-xl bg-background border border-border resize-none" />
+        <input maxLength={280} value={link} onChange={(e) => setLink(e.target.value)} placeholder="Link (optional, e.g. /shop)" className="px-4 py-3 rounded-xl bg-background border border-border" />
+        {msg && <p className="text-sm text-emerald-600">{msg}</p>}
+        {err && <p className="text-sm text-destructive">{err}</p>}
+        <button type="submit" disabled={busy} className="bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-60">
+          {busy ? "Sending…" : "Send notification"}
+        </button>
+      </form>
     </section>
   );
 }

@@ -8,13 +8,13 @@ export const Route = createFileRoute("/refund-policy")({
       <P>This policy applies to any paid service, product, or digital good purchased directly through RemoteSpheregroup, Inc.</P>
       <H2>Eligibility</H2>
       <UL items={[
-        "Refund requests must be submitted within 7 days of purchase",
+        "Refund requests must be submitted within 3-10 days of delivery",
         "Items must be unused and in original condition where applicable",
         "Digital goods that have been accessed or downloaded may not be eligible",
       ]} />
       <H2>How to request a refund</H2>
       <P>
-        Sign in and open the <strong>Orders</strong> page to request a refund on any eligible
+        Sign in and open the Orders page to request a refund on any eligible
         purchase with one click — funds are returned instantly to your wallet balance.
         For other inquiries, email support@remotespheregroups.com with your order details and the reason for your request.
         We respond within 5 business days.

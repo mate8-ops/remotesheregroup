@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Menu, ShoppingCart, LogOut, User as UserIcon } from "lucide-react";
+import { Menu, ShoppingCart, LogOut, User as UserIcon, Bell } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { PRODUCT_CATEGORIES } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
@@ -59,6 +59,9 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
 
           {user ? (
             <>
+              <Link to="/notifications" aria-label="Notifications" className="size-10 inline-flex items-center justify-center rounded-lg border border-border hover:bg-muted">
+                <Bell className="size-5" />
+              </Link>
               <Link
                 to="/orders"
                 className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold border border-border hover:bg-muted"

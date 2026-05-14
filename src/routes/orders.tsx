@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 import { supabase } from "@/integrations/supabase/client";
-import { listMyPurchases, requestRefund, REFUND_WINDOW_DAYS } from "@/lib/wallet.functions";
+import { listMyPurchases, requestRefund, REFUND_WINDOW_DAYS, REFUND_WINDOW_LABEL } from "@/lib/wallet.functions";
 import { PackageOpen, RefreshCw } from "lucide-react";
 
 export const Route = createFileRoute("/orders")({
@@ -75,7 +75,7 @@ function OrdersPage() {
       <main className="flex-1 max-w-4xl w-full mx-auto px-6 py-12">
         <h1 className="text-3xl md:text-4xl font-bold mb-2">Your orders</h1>
         <p className="text-sm text-muted-foreground mb-8">
-          View past purchases and request a refund within {REFUND_WINDOW_DAYS} days. See our{" "}
+          View past purchases and request a refund within {REFUND_WINDOW_LABEL} of delivery. See our{" "}
           <Link to="/refund-policy" className="text-accent hover:underline">refund policy</Link>.
         </p>
 

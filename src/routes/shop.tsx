@@ -52,7 +52,10 @@ function ShopPage() {
 
   const counts = useMemo(() => {
     const map = new Map<ProductCategory, number>();
-    products.forEach((p) => map.set(p.category, (map.get(p.category) ?? 0) + 1));
+    products.forEach((p) => {
+      if (!p.category) return;
+      map.set(p.category, (map.get(p.category) ?? 0) + 1);
+    });
     return map;
   }, [products]);
 

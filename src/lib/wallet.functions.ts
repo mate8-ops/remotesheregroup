@@ -143,6 +143,13 @@ export const topupWallet = createServerFn({ method: "POST" })
       .select()
       .single();
     if (error) throw new Error(error.message);
+    await supabaseAdmin.from("notifications").insert({
+      user_id: userId,
+      title: "Wallet funded",
+      body: `Your wallet was topped up with $${(data.amountCents / 100).toFixed(2)}. New balance: $${(newBalance / 100).toFixed(2)}.`,
+      type: "success",
+      link: "/wallet",
+    });
     return { transactionId: tx.id, balance_cents: newBalance };
   });
 
@@ -175,6 +182,13 @@ export const payWithBalance = createServerFn({ method: "POST" })
       .select()
       .single();
     if (error) throw new Error(error.message);
+    await supabaseAdmin.from("notifications").insert({
+      user_id: userId,
+      title: "Order processed",
+      body: `${data.description} — $${(data.amountCents / 100).toFixed(2)} paid from wallet.`,
+      type: "success",
+      link: "/orders",
+    });
     return { transactionId: tx.id, balance_cents: newBalance };
   });
 
@@ -202,6 +216,13 @@ export const recordManualOrder = createServerFn({ method: "POST" })
       .select()
       .single();
     if (error) throw new Error(error.message);
+    await supabaseAdmin.from("notifications").insert({
+      user_id: userId,
+      title: "Order received",
+      body: `${data.description} — $${(data.amountCents / 100).toFixed(2)}. We'll notify you when it's processed.`,
+      type: "info",
+      link: "/orders",
+    });
     return { transactionId: tx.id };
   });
 
@@ -218,7 +239,8 @@ export const listMyTransactions = createServerFn({ method: "GET" })
     return { items: data ?? [] };
   });
 
-export const REFUND_WINDOW_DAYS = 7;
+export const REFUND_WINDOW_DAYS = 10;
+export const REFUND_WINDOW_LABEL = "3-10 days";
 
 export const listMyPurchases = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
