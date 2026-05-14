@@ -91,9 +91,9 @@ function Header() {
           <Link to="/shop" className="hidden md:inline-flex bg-accent text-accent-foreground px-4 py-2 rounded-full text-xs font-bold tracking-wider hover:opacity-90">
             SHOP NOW
           </Link>
-          <a href="#jobs" className="hidden sm:inline-flex bg-primary text-primary-foreground px-5 py-2.5 rounded-full text-xs font-bold tracking-wider hover:opacity-90">
+          <Link to="/apply" className="hidden sm:inline-flex bg-primary text-primary-foreground px-5 py-2.5 rounded-full text-xs font-bold tracking-wider hover:opacity-90">
             APPLY NOW
-          </a>
+          </Link>
           <button
             onClick={() => setOpen(true)}
             aria-label="Open menu"
