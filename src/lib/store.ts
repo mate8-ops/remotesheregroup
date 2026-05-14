@@ -107,12 +107,14 @@ const DEFAULT_PRODUCTS: Product[] = [
 function ensureSeededProducts() {
   if (typeof window === "undefined") return;
   const existing = read<Product>(PRODUCTS_KEY);
-  // Seed once per version OR whenever the catalog is empty (e.g. previous
-  // empty-seed bug, or first-ever visit). Admin deletions persist as long as
-  // at least one product remains.
-  if (localStorage.getItem(PRODUCTS_SEEDED_KEY) && existing.length > 0) return;
-  const seeded: Product[] = DEFAULT_PRODUCTS.map((p) => ({ ...p, id: crypto.randomUUID() }));
-  localStorage.setItem(PRODUCTS_KEY, JSON.stringify([...seeded, ...existing]));
+  const seedIds = new Set(DEFAULT_PRODUCTS.map((p) => p.id));
+  const cleaned = existing.filter((p) => !seedIds.has(p.id));
+  const hasEveryCategory = PRODUCT_CATEGORIES.every((category) => existing.some((p) => p.category === category));
+  const hasVisibleImages = existing.some((p) => Boolean(p.image));
+
+  if (localStorage.getItem(PRODUCTS_SEEDED_KEY) && existing.length > 0 && hasEveryCategory && hasVisibleImages) return;
+
+  localStorage.setItem(PRODUCTS_KEY, JSON.stringify([...DEFAULT_PRODUCTS, ...cleaned]));
   localStorage.setItem(PRODUCTS_SEEDED_KEY, "1");
   window.dispatchEvent(new Event("rpg:store-update"));
 }
