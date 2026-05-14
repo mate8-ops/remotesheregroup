@@ -43,7 +43,7 @@ function CartPage() {
 
   const completeOrder = async (useBalance: boolean) => {
     const id = `RSG-${Date.now().toString(36).toUpperCase()}`;
-    const orderMeta = { orderId: id, items: items.map((i) => ({ id: i.productId, qty: i.qty, name: i.name })) };
+    const orderMeta = { orderId: id, items: items.map((i) => ({ id: i.productId, qty: i.qty, name: i.name, image: i.image, price: i.price })) };
     if (useBalance) {
       const r = await pay({ data: { amountCents: totalCents, description: `Order ${id}`, metadata: orderMeta } });
       setBalance(r.balance_cents);
