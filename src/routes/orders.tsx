@@ -103,7 +103,12 @@ function OrdersPage() {
                       <p className="font-bold truncate">{tx.description ?? "Order"}</p>
                       <p className="text-xs text-muted-foreground">
                         {new Date(tx.created_at).toLocaleString()} · Status:{" "}
-                        <span className={tx.status === "refunded" ? "text-accent" : "font-semibold"}>{tx.status}</span>
+                        <span className={`font-semibold uppercase tracking-wide ${
+                          tx.status === "pending" ? "text-rose-600" :
+                          tx.status === "processing" ? "text-orange-500" :
+                          tx.status === "completed" ? "text-emerald-600" :
+                          tx.status === "refunded" ? "text-accent" : ""
+                        }`}>{tx.status}</span>
                       </p>
                     </div>
                     <div className="text-right">
