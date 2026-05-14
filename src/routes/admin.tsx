@@ -304,6 +304,7 @@ function ProductsAdmin() {
 function JobsAdmin() {
   const [items, setItems] = useState<Job[]>([]);
   const [form, setForm] = useState({ title: "", blurb: "", type: "Full-time · Remote", image: "" });
+  const [editing, setEditing] = useState<Record<string, { title: string; blurb: string; type: string; image: string }>>({});
 
   useEffect(() => {
     const sync = () => setItems(jobsStore.list());
@@ -324,10 +325,29 @@ function JobsAdmin() {
     setForm({ title: "", blurb: "", type: "Full-time · Remote", image: "" });
   };
 
+  const startEdit = (j: Job) =>
+    setEditing((e) => ({ ...e, [j.id]: { title: j.title, blurb: j.blurb, type: j.type, image: j.image || "" } }));
+  const cancelEdit = (id: string) =>
+    setEditing((e) => {
+      const { [id]: _omit, ...rest } = e;
+      return rest;
+    });
+  const saveEdit = (id: string) => {
+    const v = editing[id];
+    if (!v?.title.trim()) return;
+    jobsStore.update(id, {
+      title: v.title.trim().slice(0, 100),
+      blurb: v.blurb.trim().slice(0, 300),
+      type: v.type.trim().slice(0, 60),
+      image: v.image.trim() || undefined,
+    });
+    cancelEdit(id);
+  };
+
   return (
     <section>
       <h2 className="text-2xl font-bold mb-2">Featured Opportunities</h2>
-      <p className="text-sm text-muted-foreground mb-6">Custom job posts appear above the default listings on the homepage.</p>
+      <p className="text-sm text-muted-foreground mb-6">Custom job posts appear above the default listings on the homepage. The application form already includes 20 standard remote positions — add new ones here to extend the list.</p>
       <form onSubmit={submit} className="bg-surface border border-border rounded-2xl p-6 mb-8 grid sm:grid-cols-2 gap-4">
         <input required maxLength={100} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Job title" className="px-4 py-3 rounded-xl bg-background border border-border" />
         <input maxLength={60} value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} placeholder="Type (e.g. Full-time · Remote)" className="px-4 py-3 rounded-xl bg-background border border-border" />
@@ -342,16 +362,34 @@ function JobsAdmin() {
         <p className="text-sm text-muted-foreground">No custom job posts yet.</p>
       ) : (
         <ul className="space-y-3">
-          {items.map((j) => (
-            <li key={j.id} className="flex items-center gap-4 bg-surface border border-border rounded-xl p-4">
-              {j.image && <img src={j.image} alt="" className="size-14 object-cover rounded-lg" />}
-              <div className="flex-1 min-w-0">
-                <p className="font-bold truncate">{j.title}</p>
-                <p className="text-xs text-accent uppercase tracking-wider">{j.type}</p>
-              </div>
-              <button onClick={() => jobsStore.remove(j.id)} className="text-sm text-destructive hover:underline">Delete</button>
-            </li>
-          ))}
+          {items.map((j) => {
+            const e = editing[j.id];
+            if (e) {
+              return (
+                <li key={j.id} className="bg-surface border border-accent/40 rounded-xl p-4 grid sm:grid-cols-2 gap-3">
+                  <input maxLength={100} value={e.title} onChange={(ev) => setEditing((s) => ({ ...s, [j.id]: { ...e, title: ev.target.value } }))} placeholder="Title" className="px-3 py-2 rounded-lg bg-background border border-border" />
+                  <input maxLength={60} value={e.type} onChange={(ev) => setEditing((s) => ({ ...s, [j.id]: { ...e, type: ev.target.value } }))} placeholder="Type" className="px-3 py-2 rounded-lg bg-background border border-border" />
+                  <input value={e.image} onChange={(ev) => setEditing((s) => ({ ...s, [j.id]: { ...e, image: ev.target.value } }))} placeholder="Image URL" className="sm:col-span-2 px-3 py-2 rounded-lg bg-background border border-border" />
+                  <textarea maxLength={300} rows={2} value={e.blurb} onChange={(ev) => setEditing((s) => ({ ...s, [j.id]: { ...e, blurb: ev.target.value } }))} placeholder="Short description" className="sm:col-span-2 px-3 py-2 rounded-lg bg-background border border-border resize-none" />
+                  <div className="sm:col-span-2 flex gap-2 justify-end">
+                    <button onClick={() => cancelEdit(j.id)} className="text-sm px-4 py-2 rounded-lg border border-border hover:bg-muted">Cancel</button>
+                    <button onClick={() => saveEdit(j.id)} className="text-sm px-4 py-2 rounded-lg bg-primary text-primary-foreground font-bold hover:opacity-90">Save</button>
+                  </div>
+                </li>
+              );
+            }
+            return (
+              <li key={j.id} className="flex items-center gap-4 bg-surface border border-border rounded-xl p-4">
+                {j.image && <img src={j.image} alt="" className="size-14 object-cover rounded-lg" />}
+                <div className="flex-1 min-w-0">
+                  <p className="font-bold truncate">{j.title}</p>
+                  <p className="text-xs text-accent uppercase tracking-wider">{j.type}</p>
+                </div>
+                <button onClick={() => startEdit(j)} className="text-sm text-accent hover:underline">Edit</button>
+                <button onClick={() => jobsStore.remove(j.id)} className="text-sm text-destructive hover:underline">Delete</button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>
