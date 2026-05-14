@@ -139,11 +139,12 @@ function write<T>(key: string, items: T[]) {
 export const productsStore = {
   list: () => {
     ensureSeededProducts();
-    return read<Product>(PRODUCTS_KEY);
+    const items = read<Product>(PRODUCTS_KEY);
+    return items.length > 0 ? items : DEFAULT_PRODUCTS;
   },
   get: (id: string) => {
     ensureSeededProducts();
-    return read<Product>(PRODUCTS_KEY).find((p) => p.id === id);
+    return read<Product>(PRODUCTS_KEY).find((p) => p.id === id) ?? DEFAULT_PRODUCTS.find((p) => p.id === id);
   },
   add: (p: Omit<Product, "id">) => {
     const items = read<Product>(PRODUCTS_KEY);
