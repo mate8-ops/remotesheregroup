@@ -16,6 +16,7 @@ import { Route as ShopRouteImport } from './routes/shop'
 import { Route as ShippingPolicyRouteImport } from './routes/shipping-policy'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
+import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as JobPostingRulesRouteImport } from './routes/job-posting-rules'
@@ -61,6 +62,11 @@ const RefundPolicyRoute = RefundPolicyRouteImport.update({
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
   id: '/privacy-policy',
   path: '/privacy-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrdersRoute = OrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotificationsRoute = NotificationsRouteImport.update({
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/job-posting-rules': typeof JobPostingRulesRoute
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
+  '/orders': typeof OrdersRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/shipping-policy': typeof ShippingPolicyRoute
@@ -150,6 +157,7 @@ export interface FileRoutesByTo {
   '/job-posting-rules': typeof JobPostingRulesRoute
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
+  '/orders': typeof OrdersRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/shipping-policy': typeof ShippingPolicyRoute
@@ -171,6 +179,7 @@ export interface FileRoutesById {
   '/job-posting-rules': typeof JobPostingRulesRoute
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
+  '/orders': typeof OrdersRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/shipping-policy': typeof ShippingPolicyRoute
@@ -193,6 +202,7 @@ export interface FileRouteTypes {
     | '/job-posting-rules'
     | '/login'
     | '/notifications'
+    | '/orders'
     | '/privacy-policy'
     | '/refund-policy'
     | '/shipping-policy'
@@ -213,6 +223,7 @@ export interface FileRouteTypes {
     | '/job-posting-rules'
     | '/login'
     | '/notifications'
+    | '/orders'
     | '/privacy-policy'
     | '/refund-policy'
     | '/shipping-policy'
@@ -233,6 +244,7 @@ export interface FileRouteTypes {
     | '/job-posting-rules'
     | '/login'
     | '/notifications'
+    | '/orders'
     | '/privacy-policy'
     | '/refund-policy'
     | '/shipping-policy'
@@ -254,6 +266,7 @@ export interface RootRouteChildren {
   JobPostingRulesRoute: typeof JobPostingRulesRoute
   LoginRoute: typeof LoginRoute
   NotificationsRoute: typeof NotificationsRoute
+  OrdersRoute: typeof OrdersRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   RefundPolicyRoute: typeof RefundPolicyRoute
   ShippingPolicyRoute: typeof ShippingPolicyRoute
@@ -312,6 +325,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy-policy'
       fullPath: '/privacy-policy'
       preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/orders': {
+      id: '/orders'
+      path: '/orders'
+      fullPath: '/orders'
+      preLoaderRoute: typeof OrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notifications': {
@@ -415,6 +435,7 @@ const rootRouteChildren: RootRouteChildren = {
   JobPostingRulesRoute: JobPostingRulesRoute,
   LoginRoute: LoginRoute,
   NotificationsRoute: NotificationsRoute,
+  OrdersRoute: OrdersRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   RefundPolicyRoute: RefundPolicyRoute,
   ShippingPolicyRoute: ShippingPolicyRoute,
