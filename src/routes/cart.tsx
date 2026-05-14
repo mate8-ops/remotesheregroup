@@ -41,36 +41,56 @@ function CartPage() {
   const totalCents = Math.round(total * 100);
   const [orderId, setOrderId] = useState<string | null>(null);
 
-  const placeOrder = async (useBalance: boolean) => {
+  const completeOrder = async (useBalance: boolean) => {
+    const id = `RSG-${Date.now().toString(36).toUpperCase()}`;
+    const orderMeta = { orderId: id, items: items.map((i) => ({ id: i.productId, qty: i.qty, name: i.name })) };
+    if (useBalance) {
+      const r = await pay({ data: { amountCents: totalCents, description: `Order ${id}`, metadata: orderMeta } });
+      setBalance(r.balance_cents);
+    } else {
+      await recordOrder({ data: { amountCents: totalCents, description: `Order ${id}`, metadata: orderMeta } });
+    }
+    try {
+      const key = `rpg_orders_${uid}`;
+      const prev = JSON.parse(localStorage.getItem(key) || "[]");
+      prev.push({ id, items, total, placedAt: new Date().toISOString(), paidWith: useBalance ? "balance" : "stripe" });
+      localStorage.setItem(key, JSON.stringify(prev));
+    } catch {}
+    cart.clear(uid);
+    setOrderId(id);
+  };
+
+  const buyNow = async () => {
     if (!user) {
       navigate({ to: "/login", search: { redirect: "/cart" } });
       return;
     }
     if (items.length === 0) return;
     setErr(null);
-    setBusy(true);
-    try {
-      const id = `RSG-${Date.now().toString(36).toUpperCase()}`;
-      const orderMeta = { orderId: id, items: items.map((i) => ({ id: i.productId, qty: i.qty, name: i.name })) };
-      if (useBalance) {
-        const r = await pay({ data: { amountCents: totalCents, description: `Order ${id}`, metadata: orderMeta } });
-        setBalance(r.balance_cents);
-      } else {
-        await recordOrder({ data: { amountCents: totalCents, description: `Order ${id}`, metadata: orderMeta } });
+
+    if (payMethod === "wallet") {
+      if (balance === null || balance < totalCents) {
+        setErr("Insufficient wallet balance. Top up your wallet to continue.");
+        return;
       }
+      setBusy(true);
       try {
-        const key = `rpg_orders_${uid}`;
-        const prev = JSON.parse(localStorage.getItem(key) || "[]");
-        prev.push({ id, items, total, placedAt: new Date().toISOString(), paidWith: useBalance ? "balance" : "manual" });
-        localStorage.setItem(key, JSON.stringify(prev));
-      } catch {}
-      cart.clear(uid);
-      setOrderId(id);
-    } catch (e: any) {
-      setErr(e?.message ?? "Could not place order");
-    } finally {
-      setBusy(false);
+        await completeOrder(true);
+      } catch (e: any) {
+        setErr(e?.message ?? "Could not place order");
+      } finally {
+        setBusy(false);
+      }
+      return;
     }
+
+    // Stripe path — gateway not yet connected. Show realistic loading then fail.
+    setStripeStatus("loading");
+    await new Promise((r) => setTimeout(r, 15000));
+    setStripeStatus("failed");
+    await new Promise((r) => setTimeout(r, 3500));
+    setStripeStatus("idle");
+    setErr("Stripe payment service is currently unavailable. Please try again later or pay with your wallet balance.");
   };
 
   if (orderId) {
