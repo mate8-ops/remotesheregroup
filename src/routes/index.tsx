@@ -104,51 +104,64 @@ function Header() {
         </div>
       </div>
 
-      {open && (
-        <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-md overflow-y-auto" role="dialog" aria-modal="true">
-          <div className="max-w-7xl mx-auto px-6 py-6">
-            <div className="flex items-center justify-between mb-10">
-              <span className="font-display text-2xl font-bold italic">REMOTEPATH</span>
-              <button onClick={() => setOpen(false)} aria-label="Close menu" className="size-10 inline-flex items-center justify-center rounded-lg border border-border hover:bg-muted">
-                <X className="size-5" />
-              </button>
-            </div>
+      {/* Backdrop */}
+      <div
+        onClick={() => setOpen(false)}
+        className={`fixed inset-0 z-40 bg-foreground/40 backdrop-blur-sm transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+        aria-hidden="true"
+      />
 
-            <div className="grid md:grid-cols-2 gap-12">
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-4">Menu</h3>
-                <ul className="space-y-3">
-                  {NAV.map((n) => (
-                    <li key={n.label}>
-                      {n.type === "route" ? (
-                        <Link to={n.href} onClick={() => setOpen(false)} className="text-2xl font-bold hover:text-accent">{n.label}</Link>
-                      ) : (
-                        <a href={n.href} onClick={() => setOpen(false)} className="text-2xl font-bold hover:text-accent">{n.label}</a>
-                      )}
-                    </li>
-                  ))}
-                  <li>
-                    <Link to="/shop" onClick={() => setOpen(false)} className="text-2xl font-bold text-accent hover:opacity-80">Shop Now</Link>
-                  </li>
-                  <li>
-                    <a href="#jobs" onClick={() => setOpen(false)} className="text-2xl font-bold hover:text-accent">Apply Now</a>
-                  </li>
-                </ul>
-              </div>
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-4">Legal</h3>
-                <ul className="space-y-3">
-                  {LEGAL_LINKS.map((l) => (
-                    <li key={l.label}>
-                      <Link to={l.to} onClick={() => setOpen(false)} className="text-base text-muted-foreground hover:text-accent">{l.label}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+      {/* Slide-in side drawer */}
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-hidden={!open}
+        className={`fixed top-0 right-0 z-50 h-full w-full max-w-sm bg-surface border-l border-border shadow-2xl overflow-y-auto transition-transform duration-300 ease-out ${open ? "translate-x-0" : "translate-x-full"}`}
+      >
+        <div className="flex items-center justify-between p-6 border-b border-border">
+          <span className="font-display text-xl font-bold italic">REMOTEPATH</span>
+          <button onClick={() => setOpen(false)} aria-label="Close menu" className="size-10 inline-flex items-center justify-center rounded-lg border border-border hover:bg-muted">
+            <X className="size-5" />
+          </button>
+        </div>
+
+        <div className="p-6 space-y-8">
+          <div>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Menu</h3>
+            <ul className="space-y-1">
+              {NAV.map((n) => (
+                <li key={n.label}>
+                  {n.type === "route" ? (
+                    <Link to={n.href} onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent transition-colors">{n.label}</Link>
+                  ) : (
+                    <a href={n.href} onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent transition-colors">{n.label}</a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <Link to="/shop" onClick={() => setOpen(false)} className="text-center bg-accent text-accent-foreground py-3 rounded-xl text-sm font-bold hover:opacity-90">
+              Shop Now
+            </Link>
+            <a href="#jobs" onClick={() => setOpen(false)} className="text-center bg-primary text-primary-foreground py-3 rounded-xl text-sm font-bold hover:opacity-90">
+              Apply Now
+            </a>
+          </div>
+
+          <div>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Legal</h3>
+            <ul className="space-y-1">
+              {LEGAL_LINKS.map((l) => (
+                <li key={l.label}>
+                  <Link to={l.to} onClick={() => setOpen(false)} className="block py-1.5 text-sm text-muted-foreground hover:text-accent transition-colors">{l.label}</Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
-      )}
+      </aside>
     </nav>
   );
 }
