@@ -825,3 +825,155 @@ function NotificationsAdmin() {
     </section>
   );
 }
+
+// ============= REFUND REQUESTS =============
+type RefundReqRow = {
+  id: string;
+  user_id: string;
+  transaction_id: string;
+  status: "pending" | "approved" | "rejected";
+  reason: string | null;
+  payout_method: string | null;
+  admin_note: string | null;
+  created_at: string;
+  reviewed_at: string | null;
+  user_email: string | null;
+  user_name: string | null;
+  transaction: { id: string; description: string | null; amount_cents: number; status: string } | null;
+  user_cards: { id: string; brand: string; last4: string; is_default: boolean }[];
+};
+
+function RefundsAdmin() {
+  const list = useServerFn(adminListRefundRequests);
+  const approve = useServerFn(adminApproveRefund);
+  const reject = useServerFn(adminRejectRefund);
+  const [items, setItems] = useState<RefundReqRow[]>([]);
+  const [filter, setFilter] = useState<"pending" | "approved" | "rejected" | "all">("pending");
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const adminKey = ADMIN_ACCESS_KEY;
+
+  const refresh = async () => {
+    try {
+      const r = await list({ data: { adminKey, status: filter } });
+      setItems(r.items as RefundReqRow[]);
+    } catch (e: any) {
+      setErr(e?.message ?? "Failed to load refund requests");
+    }
+  };
+
+  useEffect(() => { refresh(); }, [filter]);
+
+  const onApprove = async (row: RefundReqRow, payoutMethod: "wallet" | "card", paymentMethodId?: string) => {
+    setErr(null); setMsg(null); setBusyId(row.id);
+    try {
+      await approve({ data: { adminKey, refundRequestId: row.id, payoutMethod, paymentMethodId, note: undefined } });
+      setMsg(`Refund approved (${payoutMethod}).`);
+      await refresh();
+    } catch (e: any) { setErr(e?.message ?? "Could not approve refund"); }
+    finally { setBusyId(null); }
+  };
+
+  const onReject = async (row: RefundReqRow) => {
+    const note = prompt("Reason for declining this refund (shown to the customer):");
+    if (!note) return;
+    setErr(null); setMsg(null); setBusyId(row.id);
+    try {
+      await reject({ data: { adminKey, refundRequestId: row.id, note } });
+      setMsg("Refund declined.");
+      await refresh();
+    } catch (e: any) { setErr(e?.message ?? "Could not decline refund"); }
+    finally { setBusyId(null); }
+  };
+
+  return (
+    <section>
+      <SectionHeader title="Refund requests" subtitle="Review customer refund requests and choose how to issue the refund." />
+      <div className="flex flex-wrap gap-2 mb-4">
+        {(["pending", "approved", "rejected", "all"] as const).map((s) => (
+          <button key={s} onClick={() => setFilter(s)}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider ${filter === s ? "bg-primary text-primary-foreground" : "bg-surface border border-border text-muted-foreground"}`}>
+            {s}
+          </button>
+        ))}
+      </div>
+      {msg && <div className="mb-3 p-3 rounded-xl border border-accent/30 bg-accent/5 text-sm">{msg}</div>}
+      {err && <div className="mb-3 p-3 rounded-xl border border-destructive/30 bg-destructive/5 text-sm text-destructive">{err}</div>}
+
+      {items.length === 0 ? (
+        <p className="text-sm text-muted-foreground bg-surface border border-dashed border-border rounded-2xl p-8 text-center">No {filter === "all" ? "" : filter} refund requests.</p>
+      ) : (
+        <ul className="space-y-3">
+          {items.map((r) => (
+            <RefundRow key={r.id} row={r} busy={busyId === r.id} onApprove={onApprove} onReject={onReject} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function RefundRow({ row, busy, onApprove, onReject }: {
+  row: RefundReqRow; busy: boolean;
+  onApprove: (r: RefundReqRow, m: "wallet" | "card", pmId?: string) => void;
+  onReject: (r: RefundReqRow) => void;
+}) {
+  const [cardId, setCardId] = useState(row.user_cards.find((c) => c.is_default)?.id ?? row.user_cards[0]?.id ?? "");
+  const amount = row.transaction ? Math.abs(row.transaction.amount_cents) : 0;
+  return (
+    <li className="bg-surface border border-border rounded-2xl p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+        <div className="min-w-0">
+          <p className="font-bold truncate">{row.transaction?.description ?? "Order"}</p>
+          <p className="text-xs text-muted-foreground">
+            {row.user_email ?? row.user_id} · Requested {new Date(row.created_at).toLocaleString()}
+          </p>
+          {row.reason && <p className="text-sm mt-1">Reason: <span className="text-muted-foreground">{row.reason}</span></p>}
+          {row.admin_note && <p className="text-sm mt-1">Admin note: <span className="text-muted-foreground">{row.admin_note}</span></p>}
+        </div>
+        <div className="text-right">
+          <p className="text-xl font-bold">${(amount / 100).toFixed(2)}</p>
+          <p className={`text-xs font-bold uppercase tracking-wider ${row.status === "pending" ? "text-amber-600" : row.status === "approved" ? "text-emerald-600" : "text-rose-600"}`}>{row.status}</p>
+        </div>
+      </div>
+
+      {row.status === "pending" && (
+        <div className="pt-3 border-t border-border space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button disabled={busy} onClick={() => onApprove(row, "wallet")}
+              className="px-4 py-2 rounded-xl bg-primary text-primary-foreground font-bold text-sm disabled:opacity-60">
+              Refund to wallet
+            </button>
+            {row.user_cards.length > 0 ? (
+              <div className="flex items-center gap-2">
+                <select value={cardId} onChange={(e) => setCardId(e.target.value)} className="px-3 py-2 rounded-xl bg-background border border-border text-sm">
+                  {row.user_cards.map((c) => (
+                    <option key={c.id} value={c.id}>{c.brand} •••• {c.last4}{c.is_default ? " (default)" : ""}</option>
+                  ))}
+                </select>
+                <button disabled={busy || !cardId} onClick={() => onApprove(row, "card", cardId)}
+                  className="px-4 py-2 rounded-xl border border-border font-bold text-sm hover:bg-muted disabled:opacity-60">
+                  Refund to card
+                </button>
+              </div>
+            ) : (
+              <span className="text-xs text-muted-foreground">User has no saved card</span>
+            )}
+            <button disabled={busy} onClick={() => onReject(row)}
+              className="px-4 py-2 rounded-xl border border-destructive/40 text-destructive font-bold text-sm hover:bg-destructive/5 disabled:opacity-60 ml-auto">
+              Decline
+            </button>
+          </div>
+        </div>
+      )}
+
+      {row.status !== "pending" && row.payout_method && (
+        <p className="text-xs text-muted-foreground pt-2 border-t border-border">
+          Reviewed {row.reviewed_at ? new Date(row.reviewed_at).toLocaleString() : ""} · Paid via {row.payout_method}
+        </p>
+      )}
+    </li>
+  );
+}
