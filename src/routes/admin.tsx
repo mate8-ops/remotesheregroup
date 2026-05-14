@@ -31,13 +31,14 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-type Tab = "settings" | "users" | "transactions" | "products" | "jobs" | "applications" | "inquiries";
+type Tab = "settings" | "users" | "transactions" | "products" | "jobs" | "applications" | "inquiries" | "notifications";
 
 const TABS: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "settings", label: "Settings", icon: SettingsIcon },
   { id: "users", label: "Users", icon: UsersIcon },
   { id: "transactions", label: "Transactions", icon: Receipt },
   { id: "products", label: "Products", icon: ShoppingBag },
+  { id: "notifications", label: "Notifications", icon: Bell },
   { id: "jobs", label: "Jobs", icon: Briefcase },
   { id: "applications", label: "Applications", icon: FileText },
   { id: "inquiries", label: "Inquiries", icon: MessageSquare },
