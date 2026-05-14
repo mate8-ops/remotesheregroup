@@ -196,6 +196,8 @@ function ApplyPage() {
                     <Field label="Country of Residence" required>
                       <select
                         required
+                        name="country"
+                        autoComplete="country-name"
                         className="apply-input"
                         value={form.countryCode}
                         onChange={(e) => {
