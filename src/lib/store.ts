@@ -177,7 +177,24 @@ export const ADMIN_SESSION_KEY = "rpg_admin_session";
 
 // Shared default jobs so /apply can show them in the role selector.
 export const DEFAULT_JOB_OPTIONS: { id: string; title: string }[] = [
-  { id: "d1", title: "Live Chat Agent" },
-  { id: "d2", title: "Remote Order Processing" },
-  { id: "d3", title: "Online Chat Moderator" },
+  { id: "d1", title: "Remote Customer Support Representative" },
+  { id: "d2", title: "Virtual Assistant" },
+  { id: "d3", title: "Data Entry Specialist" },
+  { id: "d4", title: "Remote Administrative Assistant" },
+  { id: "d5", title: "Online Sales Representative" },
+  { id: "d6", title: "Customer Service Agent" },
+  { id: "d7", title: "Client Support Specialist" },
+  { id: "d8", title: "Social Media Assistant" },
+  { id: "d9", title: "Email Support Representative" },
+  { id: "d10", title: "Remote Operations Coordinator" },
+  { id: "d11", title: "Appointment Setter" },
+  { id: "d12", title: "Live Chat Support Agent" },
+  { id: "d13", title: "Marketing Assistant" },
+  { id: "d14", title: "Content Moderator" },
+  { id: "d15", title: "Remote Recruiter" },
+  { id: "d16", title: "CRM Support Assistant" },
+  { id: "d17", title: "Technical Support Representative" },
+  { id: "d18", title: "Project Coordinator" },
+  { id: "d19", title: "Business Support Associate" },
+  { id: "d20", title: "Remote Account Assistant" },
 ];
