@@ -8,8 +8,8 @@ export const Route = createFileRoute("/apply")({
   }),
   head: () => ({
     meta: [
-      { title: "Apply — Remotepathgroup" },
-      { name: "description", content: "Apply for a verified remote customer service role with Remotepathgroup." },
+      { title: "Apply — RemoteSpheregroup" },
+      { name: "description", content: "Apply for a verified remote customer service role with RemoteSpheregroup." },
     ],
   }),
   component: ApplyPage,
@@ -73,7 +73,7 @@ function ApplyPage() {
     <div className="min-h-screen bg-background text-foreground">
       <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <Link to="/" className="font-display text-2xl font-bold italic tracking-tight">REMOTEPATH</Link>
+          <Link to="/" className="font-display text-2xl font-bold italic tracking-tight">REMOTESPHERE</Link>
           <div className="flex items-center gap-5 text-sm font-medium">
             <Link to="/shop" className="hover:text-accent hidden sm:inline">Shop</Link>
             <Link to="/" className="hover:text-accent">← Back home</Link>
@@ -113,8 +113,8 @@ function ApplyPage() {
             <p className="font-semibold mb-1">Need help?</p>
             <p className="text-muted-foreground">
               Email{" "}
-              <a className="text-accent underline" href="mailto:support@remotepathgroups.com">
-                support@remotepathgroups.com
+              <a className="text-accent underline" href="mailto:support@remotespheregroups.com">
+                support@remotespheregroups.com
               </a>{" "}
               and we'll guide you through the process.
             </p>
@@ -220,7 +220,7 @@ function ApplyPage() {
                 By submitting, you agree to our{" "}
                 <Link to="/terms" className="underline hover:text-accent">Terms & Conditions</Link> and{" "}
                 <Link to="/privacy-policy" className="underline hover:text-accent">Privacy Policy</Link>.
-                Remotepathgroup, Inc. does not guarantee employment, hiring outcomes, or income.
+                RemoteSpheregroup, Inc. does not guarantee employment, hiring outcomes, or income.
               </p>
             </form>
           )}

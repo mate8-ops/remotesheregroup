@@ -13,7 +13,7 @@ export function LegalLayout({ title, updated = "May 14, 2026", children }: Legal
       <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <Link to="/" className="font-display text-2xl font-bold italic tracking-tight">
-            REMOTEPATH
+            REMOTESPHERE
           </Link>
           <Link
             to="/"
@@ -32,7 +32,7 @@ export function LegalLayout({ title, updated = "May 14, 2026", children }: Legal
 
         <div className="mb-10 p-5 rounded-xl border border-accent/30 bg-accent/5">
           <p className="text-sm text-foreground/80 leading-relaxed">
-            <strong>Important notice:</strong> Remotepathgroup, Inc. operates as an information and
+            <strong>Important notice:</strong> RemoteSpheregroup, Inc. operates as an information and
             referral platform. We do <strong>not</strong> guarantee employment, income, placement,
             or the quality, availability, or outcome of any service, role, or third-party offering
             listed on this website. All listings are provided "as is" without warranty of any kind.
@@ -43,8 +43,8 @@ export function LegalLayout({ title, updated = "May 14, 2026", children }: Legal
 
         <div className="mt-16 pt-8 border-t border-border text-sm text-muted-foreground">
           Questions? Contact us at{" "}
-          <a href="mailto:support@remotepathgroups.com" className="text-accent hover:underline">
-            support@remotepathgroups.com
+          <a href="mailto:support@remotespheregroups.com" className="text-accent hover:underline">
+            support@remotespheregroups.com
           </a>{" "}
           or call 1 (813) 204-1228.
         </div>
@@ -52,7 +52,7 @@ export function LegalLayout({ title, updated = "May 14, 2026", children }: Legal
 
       <footer className="bg-primary text-primary-foreground py-8 mt-10">
         <div className="max-w-7xl mx-auto px-6 text-center text-xs text-primary-foreground/60">
-          Remotepathgroup, Inc. © 2026 All Rights Reserved Worldwide
+          RemoteSpheregroup, Inc. © 2026 All Rights Reserved Worldwide
         </div>
       </footer>
     </div>

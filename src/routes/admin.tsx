@@ -20,7 +20,7 @@ import {
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Admin — Remotepathgroup" },
+      { title: "Admin — RemoteSpheregroup" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -86,7 +86,7 @@ function AdminPage() {
       <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Link to="/" className="font-display text-2xl font-bold italic">REMOTEPATH</Link>
+            <Link to="/" className="font-display text-2xl font-bold italic">REMOTESPHERE</Link>
             <span className="text-xs uppercase tracking-wider px-2 py-1 rounded bg-accent/10 text-accent font-bold">Admin</span>
           </div>
           <button onClick={onLogout} className="text-sm font-medium hover:text-accent">Sign out</button>
