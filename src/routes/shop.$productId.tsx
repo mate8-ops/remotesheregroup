@@ -1,7 +1,9 @@
-import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { productsStore, inquiriesStore, settingsStore, type Product } from "@/lib/store";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
+import { useAuth } from "@/lib/auth";
+import { cart } from "@/lib/cart";
 
 export const Route = createFileRoute("/shop/$productId")({
   head: ({ params }) => ({
@@ -34,7 +36,10 @@ function ProductPage() {
   const [product, setProduct] = useState<Product | undefined>();
   const [shopEnabled, setShopEnabled] = useState(true);
   const [submitted, setSubmitted] = useState(false);
+  const [added, setAdded] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const sync = () => {
