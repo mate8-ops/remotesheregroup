@@ -97,7 +97,7 @@ function ApplyPage() {
   const update = <K extends keyof FormState>(k: K, v: FormState[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   const stepValid: Record<StepNum, boolean> = {
-    1: !!(form.name.trim() && form.email.trim() && form.phone.trim() && form.cityState.trim() && form.country.trim()),
+    1: !!(form.name.trim() && form.email.trim() && form.phone.trim() && form.city.trim() && form.countryCode),
     2: !!(form.roleId && form.workSchedule && form.startDate),
     3: !!(form.hasRemoteExperience && form.yearsExperience),
     4: !!(form.message.trim() && form.hasInternetAndComputer && form.legallyAuthorized),
