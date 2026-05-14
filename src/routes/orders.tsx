@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 import { supabase } from "@/integrations/supabase/client";
-import { listMyPurchases, requestRefund, REFUND_WINDOW_DAYS, REFUND_WINDOW_LABEL } from "@/lib/wallet.functions";
+import { listMyPurchases, REFUND_WINDOW_DAYS, REFUND_WINDOW_LABEL } from "@/lib/wallet.functions";
 import { PackageOpen, RefreshCw } from "lucide-react";
 
 export const Route = createFileRoute("/orders")({
@@ -35,13 +35,11 @@ type RefundReq = {
 
 function OrdersPage() {
   const fetchPurchases = useServerFn(listMyPurchases);
-  const refund = useServerFn(requestRefund);
   const [items, setItems] = useState<Tx[]>([]);
   const [reqs, setReqs] = useState<RefundReq[]>([]);
   const [loading, setLoading] = useState(true);
-  const [busyId, setBusyId] = useState<string | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [err] = useState<string | null>(null);
+  const [msg] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -57,23 +55,6 @@ function OrdersPage() {
   useEffect(() => {
     load();
   }, []);
-
-  const onRefund = async (id: string) => {
-    const reason = prompt("Briefly describe why you're requesting a refund (optional):") ?? "";
-    if (!confirm("Submit this refund request? Our team will review it and respond within 3–10 business days.")) return;
-    setBusyId(id);
-    setErr(null);
-    setMsg(null);
-    try {
-      await refund({ data: { transactionId: id, reason: reason.slice(0, 500) || undefined } });
-      setMsg("Refund request submitted. We'll notify you when our team reviews it.");
-      await load();
-    } catch (e: any) {
-      setErr(e?.message ?? "Could not submit refund request");
-    } finally {
-      setBusyId(null);
-    }
-  };
 
   const pendingFor = (txId: string) => reqs.find((r) => r.transaction_id === txId && r.status === "pending");
   const latestFor = (txId: string) => reqs.find((r) => r.transaction_id === txId);
@@ -152,14 +133,14 @@ function OrdersPage() {
                       <p className="text-xs text-muted-foreground">Refund window has expired.</p>
                     ) : <span />}
                     {eligible && (
-                      <button
-                        disabled={busyId === tx.id}
-                        onClick={() => onRefund(tx.id)}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-border font-semibold text-sm hover:bg-muted disabled:opacity-60"
+                      <Link
+                        to="/refund-request/$transactionId"
+                        params={{ transactionId: tx.id }}
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-border font-semibold text-sm hover:bg-muted"
                       >
                         <RefreshCw className="size-4" />
-                        {busyId === tx.id ? "Submitting…" : "Request refund"}
-                      </button>
+                        Request return / refund
+                      </Link>
                     )}
                   </div>
                 </li>

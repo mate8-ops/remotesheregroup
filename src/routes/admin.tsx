@@ -20,6 +20,13 @@ import {
 import { adminListUsers, adminListTransactions, adminAdjustBalance, adminDeleteUser, adminListRefundRequests, adminApproveRefund, adminRejectRefund } from "@/lib/admin.functions";
 import { adminSendNotification } from "@/lib/notifications.functions";
 import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw } from "lucide-react";
+import { MediaFilePicker } from "@/components/MediaFilePicker";
+
+function appendLines(existing: string, urls: string[]): string {
+  const cur = existing.trim();
+  const next = urls.join("\n");
+  return cur ? `${cur}\n${next}` : next;
+}
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -580,9 +587,18 @@ function ProductsAdmin() {
           ))}
         </select>
         <input type="number" min="0" step="1" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} placeholder="Stock available (blank = unlimited)" className="px-4 py-3 rounded-xl bg-background border border-border" />
-        <input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="Main image URL (optional)" className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border" />
-        <textarea rows={3} value={form.images} onChange={(e) => setForm({ ...form, images: e.target.value })} placeholder="Gallery image URLs (one per line, optional)" className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border resize-none font-mono text-xs" />
-        <textarea rows={2} value={form.videos} onChange={(e) => setForm({ ...form, videos: e.target.value })} placeholder="Video URLs — mp4 / webm (one per line, optional)" className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border resize-none font-mono text-xs" />
+        <div className="sm:col-span-2 space-y-2">
+          <input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="Main image URL (optional)" className="w-full px-4 py-3 rounded-xl bg-background border border-border" />
+          <MediaFilePicker accept="image/*" label="Or pick main image from device" onAdd={(urls) => setForm((f) => ({ ...f, image: urls[0] ?? f.image }))} />
+        </div>
+        <div className="sm:col-span-2 space-y-2">
+          <textarea rows={3} value={form.images} onChange={(e) => setForm({ ...form, images: e.target.value })} placeholder="Gallery image URLs (one per line, optional)" className="w-full px-4 py-3 rounded-xl bg-background border border-border resize-none font-mono text-xs" />
+          <MediaFilePicker accept="image/*" label="Add gallery images from device" onAdd={(urls) => setForm((f) => ({ ...f, images: appendLines(f.images, urls) }))} />
+        </div>
+        <div className="sm:col-span-2 space-y-2">
+          <textarea rows={2} value={form.videos} onChange={(e) => setForm({ ...form, videos: e.target.value })} placeholder="Video URLs — mp4 / webm (one per line, optional)" className="w-full px-4 py-3 rounded-xl bg-background border border-border resize-none font-mono text-xs" />
+          <MediaFilePicker accept="video/*" maxMb={10} label="Add videos from device" onAdd={(urls) => setForm((f) => ({ ...f, videos: appendLines(f.videos, urls) }))} />
+        </div>
         <input value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="Payment / Product URL (optional)" className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border" />
         <textarea maxLength={500} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Description (optional)" rows={3} className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border resize-none" />
         <button type="submit" className="sm:col-span-2 bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90">
@@ -633,8 +649,11 @@ function ProductsAdmin() {
                             <input type="number" min="0" step="1" value={e.stock} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, stock: ev.target.value } }))} placeholder="Stock (blank = unlimited)" className="px-3 py-2 rounded-lg bg-background border border-border" />
                           </div>
                           <input value={e.image} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, image: ev.target.value } }))} placeholder="Main image URL" className="px-3 py-2 rounded-lg bg-background border border-border" />
+                          <MediaFilePicker accept="image/*" label="Pick main image from device" onAdd={(urls) => setEditing((s) => ({ ...s, [p.id]: { ...e, image: urls[0] ?? e.image } }))} />
                           <textarea rows={2} value={e.images} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, images: ev.target.value } }))} placeholder="Gallery images (one URL per line)" className="px-3 py-2 rounded-lg bg-background border border-border resize-none font-mono text-xs" />
+                          <MediaFilePicker accept="image/*" label="Add gallery images from device" onAdd={(urls) => setEditing((s) => ({ ...s, [p.id]: { ...e, images: appendLines(e.images, urls) } }))} />
                           <textarea rows={2} value={e.videos} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, videos: ev.target.value } }))} placeholder="Videos (one URL per line)" className="px-3 py-2 rounded-lg bg-background border border-border resize-none font-mono text-xs" />
+                          <MediaFilePicker accept="video/*" maxMb={10} label="Add videos from device" onAdd={(urls) => setEditing((s) => ({ ...s, [p.id]: { ...e, videos: appendLines(e.videos, urls) } }))} />
                           <input value={e.url} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, url: ev.target.value } }))} placeholder="Payment / Product URL" className="px-3 py-2 rounded-lg bg-background border border-border" />
                           <textarea maxLength={500} rows={2} value={e.description} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, description: ev.target.value } }))} placeholder="Description" className="px-3 py-2 rounded-lg bg-background border border-border resize-none" />
                           <div className="flex gap-2 justify-end">

@@ -290,9 +290,25 @@ function Contact() {
   return (
     <section id="contact" className="py-24">
       <div className="max-w-4xl mx-auto px-6 bg-surface rounded-3xl p-8 md:p-12 shadow-sm border border-border">
-        <div className="text-center mb-10">
+        <div className="text-center mb-8">
           <h2 className="text-4xl font-bold mb-3">Reach Out</h2>
           <p className="text-muted-foreground">Our team is here to help you find your next great role.</p>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-4 mb-8">
+          <a href="mailto:support@remotespheregroup.com" className="flex items-center gap-3 p-4 rounded-xl bg-background border border-border hover:border-accent transition-colors">
+            <span className="size-10 rounded-full bg-accent/10 text-accent grid place-items-center font-bold">@</span>
+            <div className="min-w-0">
+              <p className="text-xs uppercase tracking-wider text-muted-foreground font-bold">Email</p>
+              <p className="font-semibold truncate">support@remotespheregroup.com</p>
+            </div>
+          </a>
+          <a href="tel:+18005550199" className="flex items-center gap-3 p-4 rounded-xl bg-background border border-border hover:border-accent transition-colors">
+            <span className="size-10 rounded-full bg-accent/10 text-accent grid place-items-center font-bold">☏</span>
+            <div className="min-w-0">
+              <p className="text-xs uppercase tracking-wider text-muted-foreground font-bold">Phone</p>
+              <p className="font-semibold truncate">+1 (800) 555-0199</p>
+            </div>
+          </a>
         </div>
         {submitted ? (
           <div className="text-center py-12">
