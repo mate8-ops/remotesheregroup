@@ -128,6 +128,45 @@ export type Database = {
         }
         Relationships: []
       }
+      refund_requests: {
+        Row: {
+          admin_note: string | null
+          created_at: string
+          id: string
+          payout_method: string | null
+          payout_payment_method_id: string | null
+          reason: string | null
+          reviewed_at: string | null
+          status: string
+          transaction_id: string
+          user_id: string
+        }
+        Insert: {
+          admin_note?: string | null
+          created_at?: string
+          id?: string
+          payout_method?: string | null
+          payout_payment_method_id?: string | null
+          reason?: string | null
+          reviewed_at?: string | null
+          status?: string
+          transaction_id: string
+          user_id: string
+        }
+        Update: {
+          admin_note?: string | null
+          created_at?: string
+          id?: string
+          payout_method?: string | null
+          payout_payment_method_id?: string | null
+          reason?: string | null
+          reviewed_at?: string | null
+          status?: string
+          transaction_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       transactions: {
         Row: {
           amount_cents: number
