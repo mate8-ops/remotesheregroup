@@ -435,14 +435,33 @@ export const adminCreateUser = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     await assertAdmin(data.adminKey);
+    const email = data.email.trim().toLowerCase();
+    const fullName = data.fullName?.trim() ?? "";
     const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
-      email: data.email,
+      email,
       password: data.password,
       email_confirm: true,
-      user_metadata: { full_name: data.fullName ?? "" },
+      user_metadata: { full_name: fullName },
     });
     if (error) throw new Error(error.message);
-    return { id: created.user?.id ?? null, email: created.user?.email ?? null };
+    const userId = created.user?.id;
+    if (userId) {
+      // Ensure profile + wallet rows exist (signup trigger may not be installed).
+      await supabaseAdmin.from("profiles").upsert(
+        {
+          id: userId,
+          full_name: fullName,
+          email,
+          referral_code: userId.replace(/-/g, "").slice(0, 10).toLowerCase(),
+        },
+        { onConflict: "id" },
+      );
+      await supabaseAdmin.from("wallets").upsert(
+        { user_id: userId },
+        { onConflict: "user_id" },
+      );
+    }
+    return { id: userId ?? null, email: created.user?.email ?? null };
   });
 
 // Public: verifies the email matches the stored owner email so the client
