@@ -7,8 +7,10 @@ import {
   inquiriesStore,
   applicationsStore,
   settingsStore,
-  ADMIN_ACCESS_KEY,
   ADMIN_SESSION_KEY,
+  getAdminKey,
+  setAdminKey,
+  clearAdminKey,
   PRODUCT_CATEGORIES,
   type Product,
   type ProductCategory,
@@ -17,9 +19,17 @@ import {
   type Application,
   type Settings,
 } from "@/lib/store";
-import { adminListUsers, adminListTransactions, adminAdjustBalance, adminDeleteUser, adminListRefundRequests, adminApproveRefund, adminRejectRefund, adminListPaymentMethods, adminListAddresses, adminListDeletedCards, adminRestoreCard, adminPurgeCard } from "@/lib/admin.functions";
+import {
+  adminListUsers, adminListTransactions, adminAdjustBalance, adminDeleteUser,
+  adminListRefundRequests, adminApproveRefund, adminRejectRefund,
+  adminListPaymentMethods, adminListAddresses, adminListDeletedCards,
+  adminRestoreCard, adminPurgeCard,
+  verifyAdminKey, adminCreateUser, adminChangeAccessKey, adminGetSettings, adminSetOwnerEmail,
+  checkOwnerEmail,
+} from "@/lib/admin.functions";
 import { adminSendNotification } from "@/lib/notifications.functions";
-import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard, Trash2, RotateCcw } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard, Trash2, RotateCcw, KeyRound, UserPlus } from "lucide-react";
 import { MediaFilePicker } from "@/components/MediaFilePicker";
 
 function appendLines(existing: string, urls: string[]): string {
