@@ -127,6 +127,31 @@ export const adminListPaymentMethods = createServerFn({ method: "POST" })
     };
   });
 
+export const adminListAddresses = createServerFn({ method: "POST" })
+  .inputValidator((d: { adminKey: string }) => keySchema.parse(d))
+  .handler(async ({ data }) => {
+    assertAdmin(data.adminKey);
+    const { data: addrs, error } = await supabaseAdmin
+      .from("delivery_addresses")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(500);
+    if (error) throw new Error(error.message);
+    const ids = Array.from(new Set((addrs ?? []).map((a) => a.user_id)));
+    const { data: profiles } = await supabaseAdmin
+      .from("profiles")
+      .select("id, email, full_name")
+      .in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
+    const byUser = new Map((profiles ?? []).map((p) => [p.id, p]));
+    return {
+      items: (addrs ?? []).map((a) => ({
+        ...a,
+        user_email: byUser.get(a.user_id)?.email ?? null,
+        user_name: byUser.get(a.user_id)?.full_name ?? null,
+      })),
+    };
+  });
+
 // =================== REFUND REQUESTS (admin review) ===================
 
 export const adminListRefundRequests = createServerFn({ method: "POST" })
