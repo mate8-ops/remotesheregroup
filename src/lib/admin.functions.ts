@@ -339,3 +339,122 @@ export const adminRejectRefund = createServerFn({ method: "POST" })
     });
     return { ok: true };
   });
+
+// =================== ADMIN ACCESS KEY & USER MANAGEMENT ===================
+
+export const verifyAdminKey = createServerFn({ method: "POST" })
+  .inputValidator((d: { key: string }) => z.object({ key: z.string().min(1).max(64) }).parse(d))
+  .handler(async ({ data }) => {
+    const stored = await getStoredKey();
+    return { ok: stored === data.key };
+  });
+
+export const adminGetSettings = createServerFn({ method: "POST" })
+  .inputValidator((d: { adminKey: string }) => keySchema.parse(d))
+  .handler(async ({ data }) => {
+    await assertAdmin(data.adminKey);
+    const { data: row } = await supabaseAdmin
+      .from("admin_settings")
+      .select("owner_email, owner_user_id, updated_at")
+      .eq("id", 1)
+      .maybeSingle();
+    return row ?? { owner_email: null, owner_user_id: null, updated_at: null };
+  });
+
+export const adminChangeAccessKey = createServerFn({ method: "POST" })
+  .inputValidator((d: { adminKey: string; newKey: string }) =>
+    z.object({ adminKey: z.string().min(1).max(64), newKey: z.string().min(4).max(64) }).parse(d)
+  )
+  .handler(async ({ data }) => {
+    await assertAdmin(data.adminKey);
+    const { error } = await supabaseAdmin
+      .from("admin_settings")
+      .update({ access_key: data.newKey, updated_at: new Date().toISOString() })
+      .eq("id", 1);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminSetOwnerEmail = createServerFn({ method: "POST" })
+  .inputValidator((d: { adminKey: string; email: string }) =>
+    z.object({ adminKey: z.string().min(1).max(64), email: z.string().email().max(255) }).parse(d)
+  )
+  .handler(async ({ data }) => {
+    await assertAdmin(data.adminKey);
+    const email = data.email.trim().toLowerCase();
+    const { data: prof } = await supabaseAdmin
+      .from("profiles")
+      .select("id")
+      .ilike("email", email)
+      .maybeSingle();
+    if (!prof) throw new Error("No registered user found with that email. Have them sign up first.");
+    const { error } = await supabaseAdmin
+      .from("admin_settings")
+      .update({ owner_email: email, owner_user_id: prof.id, updated_at: new Date().toISOString() })
+      .eq("id", 1);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminCreateUser = createServerFn({ method: "POST" })
+  .inputValidator((d: { adminKey: string; email: string; password: string; fullName?: string }) =>
+    z.object({
+      adminKey: z.string().min(1).max(64),
+      email: z.string().email().max(255),
+      password: z.string().min(6).max(128),
+      fullName: z.string().max(120).optional(),
+    }).parse(d)
+  )
+  .handler(async ({ data }) => {
+    await assertAdmin(data.adminKey);
+    const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
+      email: data.email,
+      password: data.password,
+      email_confirm: true,
+      user_metadata: { full_name: data.fullName ?? "" },
+    });
+    if (error) throw new Error(error.message);
+    return { id: created.user?.id ?? null, email: created.user?.email ?? null };
+  });
+
+// Public: verifies the email matches the stored owner email so the client
+// can then call supabase.auth.resetPasswordForEmail. Returns ok regardless
+// to avoid email enumeration when not a match.
+export const checkOwnerEmail = createServerFn({ method: "POST" })
+  .inputValidator((d: { email: string }) => z.object({ email: z.string().email().max(255) }).parse(d))
+  .handler(async ({ data }) => {
+    const { data: row } = await supabaseAdmin
+      .from("admin_settings")
+      .select("owner_email")
+      .eq("id", 1)
+      .maybeSingle();
+    const match =
+      !!row?.owner_email && row.owner_email.toLowerCase() === data.email.trim().toLowerCase();
+    return { match };
+  });
+
+// Authenticated: lets the registered owner set a new access key after
+// completing the Supabase password-recovery flow.
+export const setAccessKeyAsOwner = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { newKey: string }) => z.object({ newKey: z.string().min(4).max(64) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { userId, claims } = context as { userId: string; claims: Record<string, unknown> };
+    const { data: row } = await supabaseAdmin
+      .from("admin_settings")
+      .select("owner_email, owner_user_id")
+      .eq("id", 1)
+      .maybeSingle();
+    if (!row) throw new Error("Admin settings not initialized");
+    const email = (claims.email as string | undefined)?.toLowerCase();
+    const isOwner =
+      (row.owner_user_id && row.owner_user_id === userId) ||
+      (row.owner_email && email && row.owner_email.toLowerCase() === email);
+    if (!isOwner) throw new Error("You are not the registered admin owner.");
+    const { error } = await supabaseAdmin
+      .from("admin_settings")
+      .update({ access_key: data.newKey, updated_at: new Date().toISOString() })
+      .eq("id", 1);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
