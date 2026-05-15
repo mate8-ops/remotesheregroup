@@ -31,8 +31,10 @@ function ProfilePage() {
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [form, setForm] = useState({ full_name: "", phone: "" });
+  const [form, setForm] = useState({ full_name: "", email: "", phone: "" });
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const ensureFn = useServerFn(ensureProfile);
+  const updateFn = useServerFn(updateAccount);
 
   useEffect(() => {
     if (authLoading) return;
@@ -41,6 +43,8 @@ function ProfilePage() {
       return;
     }
     (async () => {
+      // Make sure the profile row + referral code exist for this account.
+      try { await ensureFn({ data: undefined as never }); } catch { /* ignore */ }
       const { data, error } = await supabase
         .from("profiles")
         .select("id, full_name, email, phone, avatar_url, referral_code")
@@ -49,11 +53,17 @@ function ProfilePage() {
       if (error) setErr(error.message);
       if (data) {
         setProfile(data as Profile);
-        setForm({ full_name: data.full_name ?? "", phone: data.phone ?? "" });
+        setForm({
+          full_name: data.full_name ?? "",
+          email: data.email ?? user.email ?? "",
+          phone: data.phone ?? "",
+        });
+      } else {
+        setForm({ full_name: "", email: user.email ?? "", phone: "" });
       }
       setLoading(false);
     })();
-  }, [user, authLoading, navigate]);
+  }, [user, authLoading, navigate, ensureFn]);
 
   const onSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,17 +71,25 @@ function ProfilePage() {
     setSaving(true);
     setErr(null);
     setMsg(null);
-    const { error } = await supabase
-      .from("profiles")
-      .update({ full_name: form.full_name.trim(), phone: form.phone.trim() || null })
-      .eq("id", user.id);
-    setSaving(false);
-    if (error) {
-      setErr(error.message);
-      return;
+    try {
+      await updateFn({
+        data: {
+          fullName: form.full_name.trim(),
+          email: form.email.trim().toLowerCase(),
+          phone: form.phone.trim() || null,
+        },
+      });
+      setProfile((p) =>
+        p
+          ? { ...p, full_name: form.full_name.trim(), email: form.email.trim().toLowerCase(), phone: form.phone.trim() || null }
+          : p,
+      );
+      setMsg("Profile saved.");
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Failed to save profile.");
+    } finally {
+      setSaving(false);
     }
-    setMsg("Profile saved.");
-    setProfile((p) => (p ? { ...p, full_name: form.full_name.trim(), phone: form.phone.trim() || null } : p));
   };
 
   const onPickFile = () => fileInputRef.current?.click();
