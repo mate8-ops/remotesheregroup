@@ -369,8 +369,29 @@ type AdminCard = {
   exp_year: number;
   cardholder: string | null;
   is_default: boolean;
+  billing_address_line1: string | null;
+  billing_address_line2: string | null;
   billing_city: string | null;
+  billing_state: string | null;
+  billing_postal_code: string | null;
   billing_country: string | null;
+  created_at: string;
+};
+type AdminAddress = {
+  id: string;
+  user_id: string;
+  user_email: string | null;
+  user_name: string | null;
+  label: string | null;
+  recipient: string;
+  phone: string | null;
+  line1: string;
+  line2: string | null;
+  city: string;
+  state: string | null;
+  postal_code: string;
+  country: string;
+  is_default: boolean;
   created_at: string;
 };
 
