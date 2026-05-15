@@ -187,7 +187,7 @@ function SettingsAdmin() {
       <div className="bg-surface border border-border rounded-2xl p-6 flex items-center justify-between gap-6">
         <div>
           <p className="font-bold">Shop checkout</p>
-          <p className="text-sm text-muted-foreground">When off, the shop stays browsable but the "Request to buy" form is hidden.</p>
+          <p className="text-sm text-muted-foreground">When off, the Buy now and Add to cart buttons are hidden. Visitors can still send a purchase request via the form.</p>
         </div>
         <button
           onClick={() => settingsStore.set({ shopEnabled: !settings.shopEnabled })}
