@@ -213,17 +213,55 @@ function AddCardModal({ onClose, onSubmit, busy, err }: { onClose: () => void; o
   const [country, setCountry] = useState("");
   const [localErr, setLocalErr] = useState<string | null>(null);
 
+  const detectBrand = (digits: string): string => {
+    if (/^4/.test(digits)) return "Visa";
+    if (/^(5[1-5]|2[2-7])/.test(digits)) return "Mastercard";
+    if (/^3[47]/.test(digits)) return "Amex";
+    if (/^6(011|5)/.test(digits)) return "Discover";
+    if (/^3(0[0-5]|[689])/.test(digits)) return "Diners";
+    if (/^35/.test(digits)) return "JCB";
+    if (/^62/.test(digits)) return "UnionPay";
+    return digits.length > 0 ? "Card" : "";
+  };
+
+  const formatCardNumber = (raw: string) => {
+    const digits = raw.replace(/\D/g, "");
+    const brand = detectBrand(digits);
+    if (brand === "Amex") {
+      const d = digits.slice(0, 15);
+      return [d.slice(0, 4), d.slice(4, 10), d.slice(10, 15)].filter(Boolean).join(" ");
+    }
+    const d = digits.slice(0, 19);
+    return d.replace(/(.{4})/g, "$1 ").trim();
+  };
+
+  const digits = number.replace(/\D/g, "");
+  const brand = detectBrand(digits);
+  const brandStyles: Record<string, string> = {
+    Visa: "bg-[#1a1f71] text-white",
+    Mastercard: "bg-gradient-to-r from-[#eb001b] to-[#f79e1b] text-white",
+    Amex: "bg-[#2e77bb] text-white",
+    Discover: "bg-[#ff6000] text-white",
+    Diners: "bg-[#0079be] text-white",
+    JCB: "bg-[#0e4c96] text-white",
+    UnionPay: "bg-[#e21836] text-white",
+    Card: "bg-muted text-foreground",
+  };
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setLocalErr(null);
-    const digits = number.replace(/\s+/g, "");
     const month = parseInt(mm, 10);
     let year = parseInt(yy, 10);
+    if (digits.length < 12) { setLocalErr("Card number must be at least 12 digits."); return; }
     if (!Number.isFinite(month) || month < 1 || month > 12) { setLocalErr("Expiry month must be 01–12."); return; }
     if (!Number.isFinite(year)) { setLocalErr("Enter a valid expiry year."); return; }
     if (year < 100) year += 2000;
-    const thisYear = new Date().getFullYear();
+    const now = new Date();
+    const thisYear = now.getFullYear();
+    const thisMonth = now.getMonth() + 1;
     if (year < thisYear || year > thisYear + 30) { setLocalErr(`Expiry year must be between ${thisYear} and ${thisYear + 30}.`); return; }
+    if (year === thisYear && month < thisMonth) { setLocalErr("This card is expired."); return; }
     onSubmit({
       number: digits, expMonth: month, expYear: year, cvc, cardholder, makeDefault,
       billingAddressLine1: line1, billingAddressLine2: line2,
@@ -231,16 +269,6 @@ function AddCardModal({ onClose, onSubmit, busy, err }: { onClose: () => void; o
       billingPostalCode: postal, billingCountry: country,
     });
   };
-
-  const friendlyErr = (() => {
-    const raw = localErr ?? err;
-    if (!raw) return null;
-    try {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed[0]?.message) return parsed.map((e: any) => e.message).join(" · ");
-    } catch {}
-    return raw;
-  })();
 
   return (
     <Modal title="Add a card" onClose={onClose}>
