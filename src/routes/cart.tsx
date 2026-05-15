@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { cart, type CartItem } from "@/lib/cart";
 import { Trash2, Wallet as WalletIcon, CreditCard, Loader2 } from "lucide-react";
 import { getMyWallet, payWithBalance, recordManualOrder } from "@/lib/wallet.functions";
+import { settingsStore } from "@/lib/store";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({ meta: [{ title: "Your cart — RemoteSpheregroup" }, { name: "robots", content: "noindex" }] }),
@@ -84,13 +85,26 @@ function CartPage() {
       return;
     }
 
-    // Stripe path — gateway not yet connected. Show realistic loading then fail.
+    // Stripe path — simulated. Succeeds when shop checkout is enabled, fails when admin turned it off.
+    const shopEnabled = settingsStore.get().shopEnabled;
     setStripeStatus("loading");
-    await new Promise((r) => setTimeout(r, 15000));
-    setStripeStatus("failed");
-    await new Promise((r) => setTimeout(r, 3500));
+    await new Promise((r) => setTimeout(r, 2500));
+    if (!shopEnabled) {
+      setStripeStatus("failed");
+      await new Promise((r) => setTimeout(r, 3500));
+      setStripeStatus("idle");
+      setErr("Stripe payment service is currently unavailable. Please try again later or pay with your wallet balance.");
+      return;
+    }
     setStripeStatus("idle");
-    setErr("Stripe payment service is currently unavailable. Please try again later or pay with your wallet balance.");
+    setBusy(true);
+    try {
+      await completeOrder(false);
+    } catch (e: any) {
+      setErr(e?.message ?? "Could not place order");
+    } finally {
+      setBusy(false);
+    }
   };
 
   if (orderId) {

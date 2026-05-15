@@ -320,7 +320,6 @@ function TopupModal({ cards, onClose, onSubmit, busy, err }: { cards: Card[]; on
           </select>
         </div>
         {err && <p className="text-sm text-destructive">{err}</p>}
-        <p className="text-xs text-muted-foreground">Charges are processed via your saved card. A receipt is added to your transactions.</p>
         <div className="flex gap-2 justify-end pt-2">
           <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-lg border border-border font-semibold">Cancel</button>
           <button disabled={busy} className="px-5 py-2.5 rounded-lg bg-accent text-accent-foreground font-bold disabled:opacity-60">{busy ? "Processing…" : "Top up"}</button>
