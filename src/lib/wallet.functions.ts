@@ -44,7 +44,12 @@ const cardSchema = z.object({
   billingState: z.string().trim().max(100).optional().or(z.literal("")),
   billingPostalCode: z.string().trim().min(1).max(20),
   billingCountry: z.string().trim().min(2).max(100),
-});
+}).refine((d) => {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = now.getMonth() + 1;
+  return d.expYear > y || (d.expYear === y && d.expMonth >= m);
+}, { message: "Card is expired", path: ["expMonth"] });
 
 function detectBrand(num: string): string {
   if (/^4/.test(num)) return "Visa";
