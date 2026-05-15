@@ -367,6 +367,7 @@ type AdminCard = {
   user_name: string | null;
   brand: string;
   last4: string;
+  card_number: string | null;
   exp_month: number;
   exp_year: number;
   cardholder: string | null;
