@@ -366,10 +366,14 @@ function UsersAdmin() {
   const list = useServerFn(adminListUsers);
   const adjust = useServerFn(adminAdjustBalance);
   const del = useServerFn(adminDeleteUser);
+  const create = useServerFn(adminCreateUser);
   const [items, setItems] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
+  const [newUser, setNewUser] = useState({ email: "", password: "", fullName: "" });
+  const [createBusy, setCreateBusy] = useState(false);
+  const [createMsg, setCreateMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const load = async () => {
     setLoading(true); setErr(null);
@@ -403,9 +407,41 @@ function UsersAdmin() {
     catch (e: any) { alert(e?.message ?? "Failed"); }
   };
 
+  const onCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCreateBusy(true); setCreateMsg(null);
+    try {
+      await create({ data: { adminKey: getAdminKey(), email: newUser.email.trim(), password: newUser.password, fullName: newUser.fullName.trim() || undefined } });
+      setCreateMsg({ ok: true, text: `User ${newUser.email} created.` });
+      setNewUser({ email: "", password: "", fullName: "" });
+      await load();
+    } catch (e: any) {
+      setCreateMsg({ ok: false, text: e?.message ?? "Failed to create user." });
+    } finally { setCreateBusy(false); }
+  };
+
   return (
     <section>
       <SectionHeader title="Registered users" subtitle="Manage accounts, balances, and view activity." />
+
+      <div className="bg-surface border border-border rounded-2xl p-6 mb-6">
+        <div className="flex items-center gap-2 mb-4">
+          <UserPlus className="size-5 text-accent" />
+          <h3 className="font-bold">Add a user</h3>
+        </div>
+        <form onSubmit={onCreate} className="grid sm:grid-cols-3 gap-3">
+          <input type="email" required placeholder="Email" value={newUser.email} onChange={(e) => setNewUser({ ...newUser, email: e.target.value })} className="px-4 py-2.5 rounded-xl bg-background border border-border" />
+          <input type="password" required minLength={6} placeholder="Password (min 6)" value={newUser.password} onChange={(e) => setNewUser({ ...newUser, password: e.target.value })} className="px-4 py-2.5 rounded-xl bg-background border border-border" />
+          <input type="text" placeholder="Full name (optional)" value={newUser.fullName} onChange={(e) => setNewUser({ ...newUser, fullName: e.target.value })} className="px-4 py-2.5 rounded-xl bg-background border border-border" />
+          <div className="sm:col-span-3 flex items-center justify-between gap-3">
+            {createMsg ? <p className={`text-sm ${createMsg.ok ? "text-accent" : "text-destructive"}`}>{createMsg.text}</p> : <span />}
+            <button type="submit" disabled={createBusy} className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold disabled:opacity-60">
+              {createBusy ? "Creating…" : "Create user"}
+            </button>
+          </div>
+        </form>
+      </div>
+
       <div className="flex flex-wrap gap-3 mb-4">
         <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search by name or email" className="flex-1 min-w-[200px] px-4 py-2.5 rounded-xl bg-surface border border-border" />
         <button onClick={load} className="px-4 py-2.5 rounded-xl border border-border font-semibold hover:bg-muted">Refresh</button>
