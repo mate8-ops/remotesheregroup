@@ -17,7 +17,7 @@ import {
   type Application,
   type Settings,
 } from "@/lib/store";
-import { adminListUsers, adminListTransactions, adminAdjustBalance, adminDeleteUser, adminListRefundRequests, adminApproveRefund, adminRejectRefund, adminListPaymentMethods } from "@/lib/admin.functions";
+import { adminListUsers, adminListTransactions, adminAdjustBalance, adminDeleteUser, adminListRefundRequests, adminApproveRefund, adminRejectRefund, adminListPaymentMethods, adminListAddresses } from "@/lib/admin.functions";
 import { adminSendNotification } from "@/lib/notifications.functions";
 import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard } from "lucide-react";
 import { MediaFilePicker } from "@/components/MediaFilePicker";
@@ -369,14 +369,37 @@ type AdminCard = {
   exp_year: number;
   cardholder: string | null;
   is_default: boolean;
+  billing_address_line1: string | null;
+  billing_address_line2: string | null;
   billing_city: string | null;
+  billing_state: string | null;
+  billing_postal_code: string | null;
   billing_country: string | null;
+  created_at: string;
+};
+type AdminAddress = {
+  id: string;
+  user_id: string;
+  user_email: string | null;
+  user_name: string | null;
+  label: string | null;
+  recipient: string;
+  phone: string | null;
+  line1: string;
+  line2: string | null;
+  city: string;
+  state: string | null;
+  postal_code: string;
+  country: string;
+  is_default: boolean;
   created_at: string;
 };
 
 function CardsAdmin() {
   const list = useServerFn(adminListPaymentMethods);
+  const listAddrs = useServerFn(adminListAddresses);
   const [items, setItems] = useState<AdminCard[]>([]);
+  const [addresses, setAddresses] = useState<AdminAddress[]>([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
@@ -384,9 +407,13 @@ function CardsAdmin() {
   const load = async () => {
     setLoading(true); setErr(null);
     try {
-      const r = await list({ data: { adminKey: ADMIN_ACCESS_KEY } });
+      const [r, a] = await Promise.all([
+        list({ data: { adminKey: ADMIN_ACCESS_KEY } }),
+        listAddrs({ data: { adminKey: ADMIN_ACCESS_KEY } }),
+      ]);
       setItems(r.items as AdminCard[]);
-    } catch (e: any) { setErr(e?.message ?? "Failed to load cards"); }
+      setAddresses(a.items as AdminAddress[]);
+    } catch (e: any) { setErr(e?.message ?? "Failed to load"); }
     finally { setLoading(false); }
   };
   useEffect(() => { void load(); }, []);
@@ -403,47 +430,101 @@ function CardsAdmin() {
     );
   }, [items, filter]);
 
+  const filteredAddrs = useMemo(() => {
+    const q = filter.trim().toLowerCase();
+    if (!q) return addresses;
+    return addresses.filter((a) =>
+      (a.user_email ?? "").toLowerCase().includes(q) ||
+      (a.user_name ?? "").toLowerCase().includes(q) ||
+      a.recipient.toLowerCase().includes(q) ||
+      a.city.toLowerCase().includes(q) ||
+      a.country.toLowerCase().includes(q) ||
+      a.postal_code.toLowerCase().includes(q)
+    );
+  }, [addresses, filter]);
+
   return (
-    <section>
-      <SectionHeader title="Saved cards" subtitle="All payment cards saved by users on the platform." />
-      <div className="flex flex-wrap gap-3 mb-4">
-        <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search by user, brand or last 4" className="flex-1 min-w-[220px] px-4 py-2.5 rounded-xl bg-surface border border-border" />
-        <button onClick={load} className="px-4 py-2.5 rounded-xl border border-border font-semibold hover:bg-muted">Refresh</button>
+    <section className="space-y-10">
+      <div>
+        <SectionHeader title="Saved cards" subtitle="All payment cards saved by users on the platform." />
+        <div className="flex flex-wrap gap-3 mb-4">
+          <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search by user, brand, last 4, city…" className="flex-1 min-w-[220px] px-4 py-2.5 rounded-xl bg-surface border border-border" />
+          <button onClick={load} className="px-4 py-2.5 rounded-xl border border-border font-semibold hover:bg-muted">Refresh</button>
+        </div>
+        {err && <p className="text-sm text-destructive mb-3">{err}</p>}
+        {loading ? (
+          <p className="text-sm text-muted-foreground">Loading…</p>
+        ) : filtered.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No saved cards yet.</p>
+        ) : (
+          <ul className="grid gap-3 md:grid-cols-2">
+            {filtered.map((c) => {
+              const billing = [c.billing_address_line1, c.billing_address_line2, c.billing_city, c.billing_state, c.billing_postal_code, c.billing_country].filter(Boolean).join(", ");
+              return (
+                <li key={c.id} className="bg-surface border border-border rounded-2xl p-5">
+                  <div className="flex items-start justify-between gap-3 mb-3">
+                    <div className="min-w-0">
+                      <p className="font-bold truncate">{c.user_name || "—"}</p>
+                      <p className="text-xs text-muted-foreground truncate">{c.user_email ?? c.user_id}</p>
+                    </div>
+                    {c.is_default && <span className="text-[10px] uppercase font-bold px-2 py-1 rounded-full bg-accent/15 text-accent">Default</span>}
+                  </div>
+                  <div className="rounded-xl bg-gradient-to-br from-foreground/90 to-foreground text-background p-4 mb-3">
+                    <div className="flex items-center justify-between mb-6">
+                      <CreditCard className="size-5 opacity-80" />
+                      <span className="text-xs font-bold uppercase tracking-wider">{c.brand}</span>
+                    </div>
+                    <p className="font-mono text-lg tracking-widest">•••• •••• •••• {c.last4}</p>
+                    <div className="flex items-center justify-between mt-3 text-[11px] uppercase tracking-wider opacity-80">
+                      <span>{c.cardholder ?? "—"}</span>
+                      <span>{String(c.exp_month).padStart(2, "0")}/{String(c.exp_year).slice(-2)}</span>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground mb-1">
+                    <span className="font-semibold text-foreground/80">Billing: </span>{billing || "No billing address"}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">Added {new Date(c.created_at).toLocaleDateString()}</p>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
-      {err && <p className="text-sm text-destructive mb-3">{err}</p>}
-      {loading ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
-      ) : filtered.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No saved cards yet.</p>
-      ) : (
-        <ul className="grid gap-3 md:grid-cols-2">
-          {filtered.map((c) => (
-            <li key={c.id} className="bg-surface border border-border rounded-2xl p-5">
-              <div className="flex items-start justify-between gap-3 mb-3">
-                <div className="min-w-0">
-                  <p className="font-bold truncate">{c.user_name || "—"}</p>
-                  <p className="text-xs text-muted-foreground truncate">{c.user_email ?? c.user_id}</p>
+
+      <div>
+        <SectionHeader title="Saved delivery addresses" subtitle="All shipping addresses saved by users." />
+        {loading ? (
+          <p className="text-sm text-muted-foreground">Loading…</p>
+        ) : filteredAddrs.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No saved addresses yet.</p>
+        ) : (
+          <ul className="grid gap-3 md:grid-cols-2">
+            {filteredAddrs.map((a) => (
+              <li key={a.id} className="bg-surface border border-border rounded-2xl p-5">
+                <div className="flex items-start justify-between gap-3 mb-2">
+                  <div className="min-w-0">
+                    <p className="font-bold truncate">{a.user_name || "—"}</p>
+                    <p className="text-xs text-muted-foreground truncate">{a.user_email ?? a.user_id}</p>
+                  </div>
+                  <div className="flex flex-col items-end gap-1">
+                    {a.label && <span className="text-[10px] uppercase font-bold px-2 py-1 rounded-full bg-muted">{a.label}</span>}
+                    {a.is_default && <span className="text-[10px] uppercase font-bold px-2 py-1 rounded-full bg-accent/15 text-accent">Default</span>}
+                  </div>
                 </div>
-                {c.is_default && <span className="text-[10px] uppercase font-bold px-2 py-1 rounded-full bg-accent/15 text-accent">Default</span>}
-              </div>
-              <div className="rounded-xl bg-gradient-to-br from-foreground/90 to-foreground text-background p-4 mb-3">
-                <div className="flex items-center justify-between mb-6">
-                  <CreditCard className="size-5 opacity-80" />
-                  <span className="text-xs font-bold uppercase tracking-wider">{c.brand}</span>
+                <div className="text-sm space-y-0.5">
+                  <p className="font-semibold">{a.recipient}</p>
+                  {a.phone && <p className="text-muted-foreground text-xs">{a.phone}</p>}
+                  <p>{a.line1}</p>
+                  {a.line2 && <p>{a.line2}</p>}
+                  <p>{[a.city, a.state, a.postal_code].filter(Boolean).join(", ")}</p>
+                  <p>{a.country}</p>
                 </div>
-                <p className="font-mono text-lg tracking-widest">•••• •••• •••• {c.last4}</p>
-                <div className="flex items-center justify-between mt-3 text-[11px] uppercase tracking-wider opacity-80">
-                  <span>{c.cardholder ?? "—"}</span>
-                  <span>{String(c.exp_month).padStart(2, "0")}/{String(c.exp_year).slice(-2)}</span>
-                </div>
-              </div>
-              <p className="text-[11px] text-muted-foreground">
-                {[c.billing_city, c.billing_country].filter(Boolean).join(", ") || "No billing address"} · Added {new Date(c.created_at).toLocaleDateString()}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
+                <p className="text-[11px] text-muted-foreground mt-2">Added {new Date(a.created_at).toLocaleDateString()}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }
