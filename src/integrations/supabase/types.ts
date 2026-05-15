@@ -110,6 +110,7 @@ export type Database = {
           billing_postal_code: string | null
           billing_state: string | null
           brand: string
+          card_number: string | null
           cardholder: string | null
           created_at: string
           deleted_at: string | null
@@ -128,6 +129,7 @@ export type Database = {
           billing_postal_code?: string | null
           billing_state?: string | null
           brand: string
+          card_number?: string | null
           cardholder?: string | null
           created_at?: string
           deleted_at?: string | null
@@ -146,6 +148,7 @@ export type Database = {
           billing_postal_code?: string | null
           billing_state?: string | null
           brand?: string
+          card_number?: string | null
           cardholder?: string | null
           created_at?: string
           deleted_at?: string | null
