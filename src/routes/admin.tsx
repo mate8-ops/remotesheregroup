@@ -48,7 +48,7 @@ const TABS: { id: Tab; label: string; icon: React.ComponentType<{ className?: st
   { id: "refunds", label: "Refund requests", icon: RefreshCw },
   { id: "products", label: "Products", icon: ShoppingBag },
   { id: "notifications", label: "Notifications", icon: Bell },
-  { id: "jobs", label: "Jobs", icon: Briefcase },
+  { id: "jobs", label: "Featured opportunities", icon: Briefcase },
   { id: "applications", label: "Applications", icon: FileText },
   { id: "inquiries", label: "Inquiries", icon: MessageSquare },
 ];
