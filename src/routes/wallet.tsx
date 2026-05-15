@@ -79,7 +79,7 @@ function WalletPage() {
       <main className="flex-1 max-w-4xl w-full mx-auto px-6 py-12 space-y-10">
         <header>
           <h1 className="text-3xl md:text-4xl font-bold">Your wallet</h1>
-          <p className="text-muted-foreground mt-1">Top up your balance and manage saved cards. Cards are stored securely; only the last 4 digits are kept.</p>
+          
         </header>
 
         {/* Balance */}
@@ -273,7 +273,7 @@ function AddCardModal({ onClose, onSubmit, busy, err }: { onClose: () => void; o
           <input type="checkbox" checked={makeDefault} onChange={(e) => setMakeDefault(e.target.checked)} /> Set as default
         </label>
         {friendlyErr && <p className="text-sm text-destructive">{friendlyErr}</p>}
-        <p className="text-xs text-muted-foreground">Your full card number is never stored. Only the last 4 digits, brand, expiry, and billing address are saved for future use.</p>
+        
         <div className="flex gap-2 justify-end pt-2">
           <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-lg border border-border font-semibold">Cancel</button>
           <button disabled={busy} className="px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-bold disabled:opacity-60">{busy ? "Saving…" : "Save card"}</button>
