@@ -215,9 +215,11 @@ function ProfilePage() {
                 <span className="font-semibold">Email</span>
                 <input
                   type="email"
-                  value={profile?.email ?? ""}
-                  disabled
-                  className="mt-1 w-full px-4 py-3 rounded-xl bg-muted border border-border text-muted-foreground"
+                  autoComplete="email"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  className="mt-1 w-full px-4 py-3 rounded-xl bg-background border border-border"
+                  required
                 />
               </label>
               <label className="block text-sm">
