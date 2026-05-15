@@ -73,7 +73,7 @@ const broadcastSchema = z.object({
 export const adminSendNotification = createServerFn({ method: "POST" })
   .inputValidator((d: z.infer<typeof broadcastSchema>) => broadcastSchema.parse(d))
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     let userIds: string[] = [];
     if (data.userId) {
       userIds = [data.userId];
