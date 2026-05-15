@@ -44,7 +44,7 @@ function ProfilePage() {
     }
     (async () => {
       // Make sure the profile row + referral code exist for this account.
-      try { await ensureFn({ data: undefined as never }); } catch { /* ignore */ }
+      try { await ensureFn(); } catch { /* ignore */ }
       const { data, error } = await supabase
         .from("profiles")
         .select("id, full_name, email, phone, avatar_url, referral_code")
