@@ -253,16 +253,65 @@ function SectionHeader({ title, subtitle }: { title: string; subtitle?: string }
 // ============= SETTINGS =============
 function SettingsAdmin() {
   const [settings, setSettings] = useState<Settings>({ shopEnabled: true });
+  const getSettings = useServerFn(adminGetSettings);
+  const changeKey = useServerFn(adminChangeAccessKey);
+  const setOwner = useServerFn(adminSetOwnerEmail);
+
+  const [ownerEmail, setOwnerEmail] = useState<string | null>(null);
+  const [newOwner, setNewOwner] = useState("");
+  const [newKey, setNewKey] = useState("");
+  const [confirmKey, setConfirmKey] = useState("");
+  const [keyMsg, setKeyMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [ownerMsg, setOwnerMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const loadSettings = async () => {
+    try {
+      const r = await getSettings({ data: { adminKey: getAdminKey() } });
+      setOwnerEmail(r?.owner_email ?? null);
+    } catch { /* ignore */ }
+  };
 
   useEffect(() => {
     const sync = () => setSettings(settingsStore.get());
     sync();
+    void loadSettings();
     window.addEventListener("rpg:store-update", sync);
     return () => window.removeEventListener("rpg:store-update", sync);
   }, []);
 
+  const onChangeKey = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setKeyMsg(null);
+    if (newKey.length < 4) return setKeyMsg({ ok: false, text: "Key must be at least 4 characters." });
+    if (newKey !== confirmKey) return setKeyMsg({ ok: false, text: "Keys do not match." });
+    setBusy(true);
+    try {
+      await changeKey({ data: { adminKey: getAdminKey(), newKey } });
+      setAdminKey(newKey);
+      setKeyMsg({ ok: true, text: "Access key updated." });
+      setNewKey(""); setConfirmKey("");
+    } catch (e: any) {
+      setKeyMsg({ ok: false, text: e?.message ?? "Failed to update key." });
+    } finally { setBusy(false); }
+  };
+
+  const onSetOwner = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setOwnerMsg(null);
+    setBusy(true);
+    try {
+      await setOwner({ data: { adminKey: getAdminKey(), email: newOwner.trim() } });
+      setOwnerMsg({ ok: true, text: "Owner email saved." });
+      setNewOwner("");
+      await loadSettings();
+    } catch (e: any) {
+      setOwnerMsg({ ok: false, text: e?.message ?? "Failed to save owner email." });
+    } finally { setBusy(false); }
+  };
+
   return (
-    <section>
+    <section className="space-y-6">
       <SectionHeader title="Settings" />
       <div className="bg-surface border border-border rounded-2xl p-6 flex items-center justify-between gap-6">
         <div>
@@ -275,6 +324,36 @@ function SettingsAdmin() {
         >
           {settings.shopEnabled ? "ON" : "OFF"}
         </button>
+      </div>
+
+      <div className="bg-surface border border-border rounded-2xl p-6">
+        <div className="flex items-center gap-2 mb-4">
+          <KeyRound className="size-5 text-accent" />
+          <h3 className="font-bold">Admin access key</h3>
+        </div>
+        <form onSubmit={onChangeKey} className="grid sm:grid-cols-2 gap-3">
+          <input type="password" value={newKey} onChange={(e) => setNewKey(e.target.value)} placeholder="New key (min 4 chars)" className="px-4 py-2.5 rounded-xl bg-background border border-border" />
+          <input type="password" value={confirmKey} onChange={(e) => setConfirmKey(e.target.value)} placeholder="Confirm new key" className="px-4 py-2.5 rounded-xl bg-background border border-border" />
+          <div className="sm:col-span-2 flex items-center justify-between gap-3">
+            {keyMsg ? <p className={`text-sm ${keyMsg.ok ? "text-accent" : "text-destructive"}`}>{keyMsg.text}</p> : <span />}
+            <button type="submit" disabled={busy || !newKey} className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold disabled:opacity-60">Update key</button>
+          </div>
+        </form>
+      </div>
+
+      <div className="bg-surface border border-border rounded-2xl p-6">
+        <h3 className="font-bold mb-1">Owner email</h3>
+        <p className="text-sm text-muted-foreground mb-4">
+          Used to recover the access key from the login page. Must belong to a registered user.
+        </p>
+        <p className="text-sm mb-3">
+          Current owner: <span className="font-mono">{ownerEmail ?? "— not set —"}</span>
+        </p>
+        <form onSubmit={onSetOwner} className="flex flex-wrap gap-3">
+          <input type="email" value={newOwner} onChange={(e) => setNewOwner(e.target.value)} placeholder="owner@example.com" className="flex-1 min-w-[220px] px-4 py-2.5 rounded-xl bg-background border border-border" />
+          <button type="submit" disabled={busy || !newOwner} className="px-5 py-2.5 rounded-xl bg-secondary text-secondary-foreground font-bold disabled:opacity-60">Save</button>
+        </form>
+        {ownerMsg && <p className={`text-sm mt-3 ${ownerMsg.ok ? "text-accent" : "text-destructive"}`}>{ownerMsg.text}</p>}
       </div>
     </section>
   );
