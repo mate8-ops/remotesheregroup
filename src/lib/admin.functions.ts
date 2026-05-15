@@ -109,6 +109,7 @@ export const adminListPaymentMethods = createServerFn({ method: "POST" })
     const { data: cards, error } = await supabaseAdmin
       .from("payment_methods")
       .select("*")
+      .is("deleted_at", null)
       .order("created_at", { ascending: false })
       .limit(500);
     if (error) throw new Error(error.message);
