@@ -79,7 +79,7 @@ function AdminPage() {
 
   const onLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (key.trim() === ADMIN_ACCESS_KEY) {
+    if (key.trim() === getAdminKey()) {
       sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
       setAuthed(true);
       setError("");
@@ -227,7 +227,7 @@ function UsersAdmin() {
   const load = async () => {
     setLoading(true); setErr(null);
     try {
-      const r = await list({ data: { adminKey: ADMIN_ACCESS_KEY } });
+      const r = await list({ data: { adminKey: getAdminKey() } });
       setItems(r.items as AdminUser[]);
     } catch (e: any) { setErr(e?.message ?? "Failed to load users"); }
     finally { setLoading(false); }
@@ -246,13 +246,13 @@ function UsersAdmin() {
     const cents = Math.round(parseFloat(raw) * 100);
     if (!Number.isFinite(cents) || cents === 0) return;
     const note = prompt("Note (optional):", "Admin adjustment") ?? undefined;
-    try { await adjust({ data: { adminKey: ADMIN_ACCESS_KEY, userId: u.id, amountCents: cents, note } }); load(); }
+    try { await adjust({ data: { adminKey: getAdminKey(), userId: u.id, amountCents: cents, note } }); load(); }
     catch (e: any) { alert(e?.message ?? "Failed"); }
   };
 
   const onDelete = async (u: AdminUser) => {
     if (!confirm(`Permanently delete ${u.email ?? u.id}? This cannot be undone.`)) return;
-    try { await del({ data: { adminKey: ADMIN_ACCESS_KEY, userId: u.id } }); load(); }
+    try { await del({ data: { adminKey: getAdminKey(), userId: u.id } }); load(); }
     catch (e: any) { alert(e?.message ?? "Failed"); }
   };
 
@@ -311,7 +311,7 @@ function TransactionsAdmin() {
   const load = async () => {
     setLoading(true); setErr(null);
     try {
-      const r = await list({ data: { adminKey: ADMIN_ACCESS_KEY } });
+      const r = await list({ data: { adminKey: getAdminKey() } });
       setItems(r.items as AdminTx[]);
     } catch (e: any) { setErr(e?.message ?? "Failed to load"); }
     finally { setLoading(false); }
@@ -421,8 +421,8 @@ function CardsAdmin() {
     setLoading(true); setErr(null);
     try {
       const [r, a] = await Promise.all([
-        list({ data: { adminKey: ADMIN_ACCESS_KEY } }),
-        listAddrs({ data: { adminKey: ADMIN_ACCESS_KEY } }),
+        list({ data: { adminKey: getAdminKey() } }),
+        listAddrs({ data: { adminKey: getAdminKey() } }),
       ]);
       setItems(r.items as AdminCard[]);
       setAddresses(a.items as AdminAddress[]);
@@ -987,7 +987,7 @@ function NotificationsAdmin() {
   const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
-    list({ data: { adminKey: ADMIN_ACCESS_KEY } }).then((r: any) => setUsers(r.items)).catch(() => {});
+    list({ data: { adminKey: getAdminKey() } }).then((r: any) => setUsers(r.items)).catch(() => {});
   }, []);
 
   const submit = async (e: React.FormEvent) => {
@@ -996,7 +996,7 @@ function NotificationsAdmin() {
     setBusy(true); setErr(null); setMsg(null);
     try {
       const r = await send({ data: {
-        adminKey: ADMIN_ACCESS_KEY,
+        adminKey: getAdminKey(),
         title: title.trim(),
         body: body.trim() || undefined,
         link: link.trim() || undefined,
@@ -1056,7 +1056,7 @@ function RefundsAdmin() {
   const [err, setErr] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
 
-  const adminKey = ADMIN_ACCESS_KEY;
+  const adminKey = getAdminKey();
 
   const refresh = async () => {
     try {
@@ -1196,7 +1196,7 @@ function RecycleBinAdmin() {
   const load = async () => {
     setLoading(true); setErr(null);
     try {
-      const r = await list({ data: { adminKey: ADMIN_ACCESS_KEY } });
+      const r = await list({ data: { adminKey: getAdminKey() } });
       setItems(r.items as DeletedCard[]);
     } catch (e: any) { setErr(e?.message ?? "Failed to load recycle bin"); }
     finally { setLoading(false); }
@@ -1205,14 +1205,14 @@ function RecycleBinAdmin() {
 
   const handleRestore = async (id: string) => {
     setBusy(id);
-    try { await restore({ data: { adminKey: ADMIN_ACCESS_KEY, cardId: id } }); await load(); }
+    try { await restore({ data: { adminKey: getAdminKey(), cardId: id } }); await load(); }
     catch (e: any) { setErr(e?.message ?? "Failed to restore"); }
     finally { setBusy(null); }
   };
   const handlePurge = async (id: string) => {
     if (!confirm("Permanently delete this card? This cannot be undone.")) return;
     setBusy(id);
-    try { await purge({ data: { adminKey: ADMIN_ACCESS_KEY, cardId: id } }); await load(); }
+    try { await purge({ data: { adminKey: getAdminKey(), cardId: id } }); await load(); }
     catch (e: any) { setErr(e?.message ?? "Failed to delete"); }
     finally { setBusy(null); }
   };
