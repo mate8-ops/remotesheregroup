@@ -3,9 +3,10 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-const ADMIN_KEY = "0001";
-function assertAdmin(adminKey: string) {
-  if (adminKey !== ADMIN_KEY) throw new Error("Unauthorized");
+async function assertAdmin(adminKey: string) {
+  const { data } = await supabaseAdmin.from("admin_settings").select("access_key").eq("id", 1).maybeSingle();
+  const stored = data?.access_key ?? "0001";
+  if (adminKey !== stored) throw new Error("Unauthorized");
 }
 
 export const listMyNotifications = createServerFn({ method: "GET" })
