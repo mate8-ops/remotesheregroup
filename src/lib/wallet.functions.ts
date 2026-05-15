@@ -36,6 +36,12 @@ const cardSchema = z.object({
   expMonth: z.number().int().min(1).max(12),
   expYear: z.number().int().min(new Date().getFullYear()).max(new Date().getFullYear() + 30),
   cvc: z.string().regex(/^\d{3,4}$/),
+}).refine((d) => {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = now.getMonth() + 1;
+  return d.expYear > y || (d.expYear === y && d.expMonth >= m);
+}, { message: "Card is expired", path: ["expMonth"] }).and(z.object({
   cardholder: z.string().min(1).max(120),
   makeDefault: z.boolean().optional(),
   billingAddressLine1: z.string().trim().min(1).max(200),
