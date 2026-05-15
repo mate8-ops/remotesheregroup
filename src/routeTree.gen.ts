@@ -14,6 +14,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as ShippingPolicyRouteImport } from './routes/shipping-policy'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
@@ -31,6 +32,7 @@ import { Route as AddressesRouteImport } from './routes/addresses'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ShopProductIdRouteImport } from './routes/shop.$productId'
 import { Route as RefundRequestTransactionIdRouteImport } from './routes/refund-request.$transactionId'
+import { Route as AdminResetKeyRouteImport } from './routes/admin.reset-key'
 
 const WalletRoute = WalletRouteImport.update({
   id: '/wallet',
@@ -55,6 +57,11 @@ const ShopRoute = ShopRouteImport.update({
 const ShippingPolicyRoute = ShippingPolicyRouteImport.update({
   id: '/shipping-policy',
   path: '/shipping-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RefundPolicyRoute = RefundPolicyRouteImport.update({
@@ -143,11 +150,16 @@ const RefundRequestTransactionIdRoute =
     path: '/refund-request/$transactionId',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AdminResetKeyRoute = AdminResetKeyRouteImport.update({
+  id: '/reset-key',
+  path: '/reset-key',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/addresses': typeof AddressesRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/apply': typeof ApplyRoute
   '/cart': typeof CartRoute
   '/cookie-policy': typeof CookiePolicyRoute
@@ -160,18 +172,20 @@ export interface FileRoutesByFullPath {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/profile': typeof ProfileRoute
   '/refund-policy': typeof RefundPolicyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/shipping-policy': typeof ShippingPolicyRoute
   '/shop': typeof ShopRouteWithChildren
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/wallet': typeof WalletRoute
+  '/admin/reset-key': typeof AdminResetKeyRoute
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
   '/shop/$productId': typeof ShopProductIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/addresses': typeof AddressesRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/apply': typeof ApplyRoute
   '/cart': typeof CartRoute
   '/cookie-policy': typeof CookiePolicyRoute
@@ -184,11 +198,13 @@ export interface FileRoutesByTo {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/profile': typeof ProfileRoute
   '/refund-policy': typeof RefundPolicyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/shipping-policy': typeof ShippingPolicyRoute
   '/shop': typeof ShopRouteWithChildren
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/wallet': typeof WalletRoute
+  '/admin/reset-key': typeof AdminResetKeyRoute
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
   '/shop/$productId': typeof ShopProductIdRoute
 }
@@ -196,7 +212,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/addresses': typeof AddressesRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/apply': typeof ApplyRoute
   '/cart': typeof CartRoute
   '/cookie-policy': typeof CookiePolicyRoute
@@ -209,11 +225,13 @@ export interface FileRoutesById {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/profile': typeof ProfileRoute
   '/refund-policy': typeof RefundPolicyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/shipping-policy': typeof ShippingPolicyRoute
   '/shop': typeof ShopRouteWithChildren
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/wallet': typeof WalletRoute
+  '/admin/reset-key': typeof AdminResetKeyRoute
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
   '/shop/$productId': typeof ShopProductIdRoute
 }
@@ -235,11 +253,13 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/profile'
     | '/refund-policy'
+    | '/reset-password'
     | '/shipping-policy'
     | '/shop'
     | '/signup'
     | '/terms'
     | '/wallet'
+    | '/admin/reset-key'
     | '/refund-request/$transactionId'
     | '/shop/$productId'
   fileRoutesByTo: FileRoutesByTo
@@ -259,11 +279,13 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/profile'
     | '/refund-policy'
+    | '/reset-password'
     | '/shipping-policy'
     | '/shop'
     | '/signup'
     | '/terms'
     | '/wallet'
+    | '/admin/reset-key'
     | '/refund-request/$transactionId'
     | '/shop/$productId'
   id:
@@ -283,11 +305,13 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/profile'
     | '/refund-policy'
+    | '/reset-password'
     | '/shipping-policy'
     | '/shop'
     | '/signup'
     | '/terms'
     | '/wallet'
+    | '/admin/reset-key'
     | '/refund-request/$transactionId'
     | '/shop/$productId'
   fileRoutesById: FileRoutesById
@@ -295,7 +319,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AddressesRoute: typeof AddressesRoute
-  AdminRoute: typeof AdminRoute
+  AdminRoute: typeof AdminRouteWithChildren
   ApplyRoute: typeof ApplyRoute
   CartRoute: typeof CartRoute
   CookiePolicyRoute: typeof CookiePolicyRoute
@@ -308,6 +332,7 @@ export interface RootRouteChildren {
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ProfileRoute: typeof ProfileRoute
   RefundPolicyRoute: typeof RefundPolicyRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   ShippingPolicyRoute: typeof ShippingPolicyRoute
   ShopRoute: typeof ShopRouteWithChildren
   SignupRoute: typeof SignupRoute
@@ -351,6 +376,13 @@ declare module '@tanstack/react-router' {
       path: '/shipping-policy'
       fullPath: '/shipping-policy'
       preLoaderRoute: typeof ShippingPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/refund-policy': {
@@ -472,8 +504,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RefundRequestTransactionIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/reset-key': {
+      id: '/admin/reset-key'
+      path: '/reset-key'
+      fullPath: '/admin/reset-key'
+      preLoaderRoute: typeof AdminResetKeyRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
+
+interface AdminRouteChildren {
+  AdminResetKeyRoute: typeof AdminResetKeyRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminResetKeyRoute: AdminResetKeyRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface ShopRouteChildren {
   ShopProductIdRoute: typeof ShopProductIdRoute
@@ -488,7 +537,7 @@ const ShopRouteWithChildren = ShopRoute._addFileChildren(ShopRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AddressesRoute: AddressesRoute,
-  AdminRoute: AdminRoute,
+  AdminRoute: AdminRouteWithChildren,
   ApplyRoute: ApplyRoute,
   CartRoute: CartRoute,
   CookiePolicyRoute: CookiePolicyRoute,
@@ -501,6 +550,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   ProfileRoute: ProfileRoute,
   RefundPolicyRoute: RefundPolicyRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   ShippingPolicyRoute: ShippingPolicyRoute,
   ShopRoute: ShopRouteWithChildren,
   SignupRoute: SignupRoute,

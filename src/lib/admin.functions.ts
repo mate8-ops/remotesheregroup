@@ -1,21 +1,25 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-// Admin endpoints are gated by the access key (matches client ADMIN_ACCESS_KEY).
-// This mirrors the existing access-key-only admin model already in the app.
-const ADMIN_KEY = "0001";
-
+// Admin endpoints are gated by the access key stored in admin_settings.
 const keySchema = z.object({ adminKey: z.string().min(1).max(64) });
 
-function assertAdmin(adminKey: string) {
-  if (adminKey !== ADMIN_KEY) throw new Error("Unauthorized");
+async function getStoredKey(): Promise<string> {
+  const { data } = await supabaseAdmin.from("admin_settings").select("access_key").eq("id", 1).maybeSingle();
+  return data?.access_key ?? "0001";
+}
+
+async function assertAdmin(adminKey: string) {
+  const stored = await getStoredKey();
+  if (adminKey !== stored) throw new Error("Unauthorized");
 }
 
 export const adminListUsers = createServerFn({ method: "POST" })
   .inputValidator((d: { adminKey: string }) => keySchema.parse(d))
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     const { data: profiles, error } = await supabaseAdmin
       .from("profiles")
       .select("id, full_name, email, created_at")
@@ -45,7 +49,7 @@ export const adminListUsers = createServerFn({ method: "POST" })
 export const adminListTransactions = createServerFn({ method: "POST" })
   .inputValidator((d: { adminKey: string }) => keySchema.parse(d))
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     const { data: txs, error } = await supabaseAdmin
       .from("transactions")
       .select("*")
@@ -74,7 +78,7 @@ const adjustSchema = z.object({
 export const adminAdjustBalance = createServerFn({ method: "POST" })
   .inputValidator((d: z.infer<typeof adjustSchema>) => adjustSchema.parse(d))
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     const { data: w } = await supabaseAdmin.from("wallets").select("balance_cents").eq("user_id", data.userId).maybeSingle();
     if (!w) {
       await supabaseAdmin.from("wallets").insert({ user_id: data.userId, balance_cents: 0 });
@@ -96,7 +100,7 @@ export const adminAdjustBalance = createServerFn({ method: "POST" })
 export const adminDeleteUser = createServerFn({ method: "POST" })
   .inputValidator((d: { adminKey: string; userId: string }) => z.object({ adminKey: z.string().min(1), userId: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     const { error } = await supabaseAdmin.auth.admin.deleteUser(data.userId);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -105,7 +109,7 @@ export const adminDeleteUser = createServerFn({ method: "POST" })
 export const adminListPaymentMethods = createServerFn({ method: "POST" })
   .inputValidator((d: { adminKey: string }) => keySchema.parse(d))
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     const { data: cards, error } = await supabaseAdmin
       .from("payment_methods")
       .select("*")
@@ -131,7 +135,7 @@ export const adminListPaymentMethods = createServerFn({ method: "POST" })
 export const adminListAddresses = createServerFn({ method: "POST" })
   .inputValidator((d: { adminKey: string }) => keySchema.parse(d))
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     const { data: addrs, error } = await supabaseAdmin
       .from("delivery_addresses")
       .select("*")
@@ -156,7 +160,7 @@ export const adminListAddresses = createServerFn({ method: "POST" })
 export const adminListDeletedCards = createServerFn({ method: "POST" })
   .inputValidator((d: { adminKey: string }) => keySchema.parse(d))
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     const { data: cards, error } = await supabaseAdmin
       .from("payment_methods")
       .select("*")
@@ -184,7 +188,7 @@ export const adminRestoreCard = createServerFn({ method: "POST" })
     z.object({ adminKey: z.string().min(1).max(64), cardId: z.string().uuid() }).parse(d)
   )
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     const { error } = await supabaseAdmin
       .from("payment_methods")
       .update({ deleted_at: null })
@@ -198,7 +202,7 @@ export const adminPurgeCard = createServerFn({ method: "POST" })
     z.object({ adminKey: z.string().min(1).max(64), cardId: z.string().uuid() }).parse(d)
   )
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     const { error } = await supabaseAdmin.from("payment_methods").delete().eq("id", data.cardId);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -211,7 +215,7 @@ export const adminListRefundRequests = createServerFn({ method: "POST" })
     z.object({ adminKey: z.string().min(1).max(64), status: z.enum(["pending", "approved", "rejected", "all"]).optional() }).parse(d)
   )
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     let q = supabaseAdmin.from("refund_requests").select("*").order("created_at", { ascending: false }).limit(500);
     if (data.status && data.status !== "all") q = q.eq("status", data.status);
     const { data: reqs, error } = await q;
@@ -254,7 +258,7 @@ const approveSchema = z.object({
 export const adminApproveRefund = createServerFn({ method: "POST" })
   .inputValidator((d: z.infer<typeof approveSchema>) => approveSchema.parse(d))
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     const { data: req } = await supabaseAdmin.from("refund_requests").select("*").eq("id", data.refundRequestId).single();
     if (!req) throw new Error("Refund request not found");
     if (req.status !== "pending") throw new Error("This request has already been reviewed");
@@ -315,7 +319,7 @@ export const adminRejectRefund = createServerFn({ method: "POST" })
     z.object({ adminKey: z.string().min(1).max(64), refundRequestId: z.string().uuid(), note: z.string().min(1).max(500) }).parse(d)
   )
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     const { data: req } = await supabaseAdmin.from("refund_requests").select("*").eq("id", data.refundRequestId).single();
     if (!req) throw new Error("Refund request not found");
     if (req.status !== "pending") throw new Error("This request has already been reviewed");
@@ -333,5 +337,124 @@ export const adminRejectRefund = createServerFn({ method: "POST" })
       type: "warning",
       link: "/orders",
     });
+    return { ok: true };
+  });
+
+// =================== ADMIN ACCESS KEY & USER MANAGEMENT ===================
+
+export const verifyAdminKey = createServerFn({ method: "POST" })
+  .inputValidator((d: { key: string }) => z.object({ key: z.string().min(1).max(64) }).parse(d))
+  .handler(async ({ data }) => {
+    const stored = await getStoredKey();
+    return { ok: stored === data.key };
+  });
+
+export const adminGetSettings = createServerFn({ method: "POST" })
+  .inputValidator((d: { adminKey: string }) => keySchema.parse(d))
+  .handler(async ({ data }) => {
+    await assertAdmin(data.adminKey);
+    const { data: row } = await supabaseAdmin
+      .from("admin_settings")
+      .select("owner_email, owner_user_id, updated_at")
+      .eq("id", 1)
+      .maybeSingle();
+    return row ?? { owner_email: null, owner_user_id: null, updated_at: null };
+  });
+
+export const adminChangeAccessKey = createServerFn({ method: "POST" })
+  .inputValidator((d: { adminKey: string; newKey: string }) =>
+    z.object({ adminKey: z.string().min(1).max(64), newKey: z.string().min(4).max(64) }).parse(d)
+  )
+  .handler(async ({ data }) => {
+    await assertAdmin(data.adminKey);
+    const { error } = await supabaseAdmin
+      .from("admin_settings")
+      .update({ access_key: data.newKey, updated_at: new Date().toISOString() })
+      .eq("id", 1);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminSetOwnerEmail = createServerFn({ method: "POST" })
+  .inputValidator((d: { adminKey: string; email: string }) =>
+    z.object({ adminKey: z.string().min(1).max(64), email: z.string().email().max(255) }).parse(d)
+  )
+  .handler(async ({ data }) => {
+    await assertAdmin(data.adminKey);
+    const email = data.email.trim().toLowerCase();
+    const { data: prof } = await supabaseAdmin
+      .from("profiles")
+      .select("id")
+      .ilike("email", email)
+      .maybeSingle();
+    if (!prof) throw new Error("No registered user found with that email. Have them sign up first.");
+    const { error } = await supabaseAdmin
+      .from("admin_settings")
+      .update({ owner_email: email, owner_user_id: prof.id, updated_at: new Date().toISOString() })
+      .eq("id", 1);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminCreateUser = createServerFn({ method: "POST" })
+  .inputValidator((d: { adminKey: string; email: string; password: string; fullName?: string }) =>
+    z.object({
+      adminKey: z.string().min(1).max(64),
+      email: z.string().email().max(255),
+      password: z.string().min(6).max(128),
+      fullName: z.string().max(120).optional(),
+    }).parse(d)
+  )
+  .handler(async ({ data }) => {
+    await assertAdmin(data.adminKey);
+    const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
+      email: data.email,
+      password: data.password,
+      email_confirm: true,
+      user_metadata: { full_name: data.fullName ?? "" },
+    });
+    if (error) throw new Error(error.message);
+    return { id: created.user?.id ?? null, email: created.user?.email ?? null };
+  });
+
+// Public: verifies the email matches the stored owner email so the client
+// can then call supabase.auth.resetPasswordForEmail. Returns ok regardless
+// to avoid email enumeration when not a match.
+export const checkOwnerEmail = createServerFn({ method: "POST" })
+  .inputValidator((d: { email: string }) => z.object({ email: z.string().email().max(255) }).parse(d))
+  .handler(async ({ data }) => {
+    const { data: row } = await supabaseAdmin
+      .from("admin_settings")
+      .select("owner_email")
+      .eq("id", 1)
+      .maybeSingle();
+    const match =
+      !!row?.owner_email && row.owner_email.toLowerCase() === data.email.trim().toLowerCase();
+    return { match };
+  });
+
+// Authenticated: lets the registered owner set a new access key after
+// completing the Supabase password-recovery flow.
+export const setAccessKeyAsOwner = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { newKey: string }) => z.object({ newKey: z.string().min(4).max(64) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { userId, claims } = context as { userId: string; claims: Record<string, unknown> };
+    const { data: row } = await supabaseAdmin
+      .from("admin_settings")
+      .select("owner_email, owner_user_id")
+      .eq("id", 1)
+      .maybeSingle();
+    if (!row) throw new Error("Admin settings not initialized");
+    const email = (claims.email as string | undefined)?.toLowerCase();
+    const isOwner =
+      (row.owner_user_id && row.owner_user_id === userId) ||
+      (row.owner_email && email && row.owner_email.toLowerCase() === email);
+    if (!isOwner) throw new Error("You are not the registered admin owner.");
+    const { error } = await supabaseAdmin
+      .from("admin_settings")
+      .update({ access_key: data.newKey, updated_at: new Date().toISOString() })
+      .eq("id", 1);
+    if (error) throw new Error(error.message);
     return { ok: true };
   });

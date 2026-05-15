@@ -7,8 +7,10 @@ import {
   inquiriesStore,
   applicationsStore,
   settingsStore,
-  ADMIN_ACCESS_KEY,
   ADMIN_SESSION_KEY,
+  getAdminKey,
+  setAdminKey,
+  clearAdminKey,
   PRODUCT_CATEGORIES,
   type Product,
   type ProductCategory,
@@ -17,9 +19,17 @@ import {
   type Application,
   type Settings,
 } from "@/lib/store";
-import { adminListUsers, adminListTransactions, adminAdjustBalance, adminDeleteUser, adminListRefundRequests, adminApproveRefund, adminRejectRefund, adminListPaymentMethods, adminListAddresses, adminListDeletedCards, adminRestoreCard, adminPurgeCard } from "@/lib/admin.functions";
+import {
+  adminListUsers, adminListTransactions, adminAdjustBalance, adminDeleteUser,
+  adminListRefundRequests, adminApproveRefund, adminRejectRefund,
+  adminListPaymentMethods, adminListAddresses, adminListDeletedCards,
+  adminRestoreCard, adminPurgeCard,
+  verifyAdminKey, adminCreateUser, adminChangeAccessKey, adminGetSettings, adminSetOwnerEmail,
+  checkOwnerEmail,
+} from "@/lib/admin.functions";
 import { adminSendNotification } from "@/lib/notifications.functions";
-import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard, Trash2, RotateCcw } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard, Trash2, RotateCcw, KeyRound, UserPlus } from "lucide-react";
 import { MediaFilePicker } from "@/components/MediaFilePicker";
 
 function appendLines(existing: string, urls: string[]): string {
@@ -60,28 +70,65 @@ function AdminPage() {
   const [error, setError] = useState("");
   const [tab, setTab] = useState<Tab>("settings");
   const [navOpen, setNavOpen] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const [showReset, setShowReset] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetMsg, setResetMsg] = useState<string | null>(null);
+  const [resetBusy, setResetBusy] = useState(false);
+
+  const verify = useServerFn(verifyAdminKey);
+  const checkOwner = useServerFn(checkOwnerEmail);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && sessionStorage.getItem(ADMIN_SESSION_KEY) === "1") {
+    if (typeof window !== "undefined" && sessionStorage.getItem(ADMIN_SESSION_KEY) === "1" && getAdminKey()) {
       setAuthed(true);
     }
   }, []);
 
-  const onLogin = (e: React.FormEvent) => {
+  const onLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (key.trim() === ADMIN_ACCESS_KEY) {
-      sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
-      setAuthed(true);
-      setError("");
-    } else {
-      setError("Invalid access key.");
+    setVerifying(true);
+    setError("");
+    try {
+      const r = await verify({ data: { key: key.trim() } });
+      if (r.ok) {
+        setAdminKey(key.trim());
+        setAuthed(true);
+      } else {
+        setError("Invalid access key.");
+      }
+    } catch {
+      setError("Could not verify the access key. Try again.");
+    } finally {
+      setVerifying(false);
     }
   };
 
   const onLogout = () => {
-    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    clearAdminKey();
     setAuthed(false);
     setKey("");
+  };
+
+  const onSendReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setResetBusy(true);
+    setResetMsg(null);
+    try {
+      const email = resetEmail.trim().toLowerCase();
+      const r = await checkOwner({ data: { email } });
+      if (r.match) {
+        await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/admin/reset-key`,
+        });
+      }
+      // Generic message — don't disclose whether the email matched.
+      setResetMsg("If that email is the registered admin owner, a reset link has been sent.");
+    } catch {
+      setResetMsg("Could not send reset link. Try again.");
+    } finally {
+      setResetBusy(false);
+    }
   };
 
   if (!authed) {
@@ -99,9 +146,40 @@ function AdminPage() {
             className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent mb-3"
           />
           {error && <p className="text-sm text-destructive mb-3">{error}</p>}
-          <button type="submit" className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90">
-            Enter
+          <button type="submit" disabled={verifying} className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-60">
+            {verifying ? "Checking…" : "Enter"}
           </button>
+          <button
+            type="button"
+            onClick={() => setShowReset((v) => !v)}
+            className="block mt-4 text-center text-xs font-semibold text-accent hover:underline w-full"
+          >
+            {showReset ? "Cancel" : "Forgot access key?"}
+          </button>
+          {showReset && (
+            <div className="mt-3 space-y-2 border-t border-border pt-3">
+              <p className="text-xs text-muted-foreground">
+                Enter the registered owner email. We'll send a reset link.
+              </p>
+              <input
+                type="email"
+                value={resetEmail}
+                onChange={(e) => setResetEmail(e.target.value)}
+                placeholder="owner@example.com"
+                className="w-full px-3 py-2 text-sm rounded-lg bg-background border border-border"
+                required
+              />
+              <button
+                type="button"
+                onClick={onSendReset}
+                disabled={resetBusy || !resetEmail}
+                className="w-full bg-secondary text-secondary-foreground py-2 rounded-lg text-sm font-semibold disabled:opacity-60"
+              >
+                {resetBusy ? "Sending…" : "Send reset link"}
+              </button>
+              {resetMsg && <p className="text-xs text-muted-foreground">{resetMsg}</p>}
+            </div>
+          )}
           <Link to="/" className="block mt-4 text-center text-xs text-muted-foreground hover:text-accent">
             ← Back home
           </Link>
@@ -175,16 +253,65 @@ function SectionHeader({ title, subtitle }: { title: string; subtitle?: string }
 // ============= SETTINGS =============
 function SettingsAdmin() {
   const [settings, setSettings] = useState<Settings>({ shopEnabled: true });
+  const getSettings = useServerFn(adminGetSettings);
+  const changeKey = useServerFn(adminChangeAccessKey);
+  const setOwner = useServerFn(adminSetOwnerEmail);
+
+  const [ownerEmail, setOwnerEmail] = useState<string | null>(null);
+  const [newOwner, setNewOwner] = useState("");
+  const [newKey, setNewKey] = useState("");
+  const [confirmKey, setConfirmKey] = useState("");
+  const [keyMsg, setKeyMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [ownerMsg, setOwnerMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const loadSettings = async () => {
+    try {
+      const r = await getSettings({ data: { adminKey: getAdminKey() } });
+      setOwnerEmail(r?.owner_email ?? null);
+    } catch { /* ignore */ }
+  };
 
   useEffect(() => {
     const sync = () => setSettings(settingsStore.get());
     sync();
+    void loadSettings();
     window.addEventListener("rpg:store-update", sync);
     return () => window.removeEventListener("rpg:store-update", sync);
   }, []);
 
+  const onChangeKey = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setKeyMsg(null);
+    if (newKey.length < 4) return setKeyMsg({ ok: false, text: "Key must be at least 4 characters." });
+    if (newKey !== confirmKey) return setKeyMsg({ ok: false, text: "Keys do not match." });
+    setBusy(true);
+    try {
+      await changeKey({ data: { adminKey: getAdminKey(), newKey } });
+      setAdminKey(newKey);
+      setKeyMsg({ ok: true, text: "Access key updated." });
+      setNewKey(""); setConfirmKey("");
+    } catch (e: any) {
+      setKeyMsg({ ok: false, text: e?.message ?? "Failed to update key." });
+    } finally { setBusy(false); }
+  };
+
+  const onSetOwner = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setOwnerMsg(null);
+    setBusy(true);
+    try {
+      await setOwner({ data: { adminKey: getAdminKey(), email: newOwner.trim() } });
+      setOwnerMsg({ ok: true, text: "Owner email saved." });
+      setNewOwner("");
+      await loadSettings();
+    } catch (e: any) {
+      setOwnerMsg({ ok: false, text: e?.message ?? "Failed to save owner email." });
+    } finally { setBusy(false); }
+  };
+
   return (
-    <section>
+    <section className="space-y-6">
       <SectionHeader title="Settings" />
       <div className="bg-surface border border-border rounded-2xl p-6 flex items-center justify-between gap-6">
         <div>
@@ -198,6 +325,36 @@ function SettingsAdmin() {
           {settings.shopEnabled ? "ON" : "OFF"}
         </button>
       </div>
+
+      <div className="bg-surface border border-border rounded-2xl p-6">
+        <div className="flex items-center gap-2 mb-4">
+          <KeyRound className="size-5 text-accent" />
+          <h3 className="font-bold">Admin access key</h3>
+        </div>
+        <form onSubmit={onChangeKey} className="grid sm:grid-cols-2 gap-3">
+          <input type="password" value={newKey} onChange={(e) => setNewKey(e.target.value)} placeholder="New key (min 4 chars)" className="px-4 py-2.5 rounded-xl bg-background border border-border" />
+          <input type="password" value={confirmKey} onChange={(e) => setConfirmKey(e.target.value)} placeholder="Confirm new key" className="px-4 py-2.5 rounded-xl bg-background border border-border" />
+          <div className="sm:col-span-2 flex items-center justify-between gap-3">
+            {keyMsg ? <p className={`text-sm ${keyMsg.ok ? "text-accent" : "text-destructive"}`}>{keyMsg.text}</p> : <span />}
+            <button type="submit" disabled={busy || !newKey} className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold disabled:opacity-60">Update key</button>
+          </div>
+        </form>
+      </div>
+
+      <div className="bg-surface border border-border rounded-2xl p-6">
+        <h3 className="font-bold mb-1">Owner email</h3>
+        <p className="text-sm text-muted-foreground mb-4">
+          Used to recover the access key from the login page. Must belong to a registered user.
+        </p>
+        <p className="text-sm mb-3">
+          Current owner: <span className="font-mono">{ownerEmail ?? "— not set —"}</span>
+        </p>
+        <form onSubmit={onSetOwner} className="flex flex-wrap gap-3">
+          <input type="email" value={newOwner} onChange={(e) => setNewOwner(e.target.value)} placeholder="owner@example.com" className="flex-1 min-w-[220px] px-4 py-2.5 rounded-xl bg-background border border-border" />
+          <button type="submit" disabled={busy || !newOwner} className="px-5 py-2.5 rounded-xl bg-secondary text-secondary-foreground font-bold disabled:opacity-60">Save</button>
+        </form>
+        {ownerMsg && <p className={`text-sm mt-3 ${ownerMsg.ok ? "text-accent" : "text-destructive"}`}>{ownerMsg.text}</p>}
+      </div>
     </section>
   );
 }
@@ -209,15 +366,19 @@ function UsersAdmin() {
   const list = useServerFn(adminListUsers);
   const adjust = useServerFn(adminAdjustBalance);
   const del = useServerFn(adminDeleteUser);
+  const create = useServerFn(adminCreateUser);
   const [items, setItems] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
+  const [newUser, setNewUser] = useState({ email: "", password: "", fullName: "" });
+  const [createBusy, setCreateBusy] = useState(false);
+  const [createMsg, setCreateMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const load = async () => {
     setLoading(true); setErr(null);
     try {
-      const r = await list({ data: { adminKey: ADMIN_ACCESS_KEY } });
+      const r = await list({ data: { adminKey: getAdminKey() } });
       setItems(r.items as AdminUser[]);
     } catch (e: any) { setErr(e?.message ?? "Failed to load users"); }
     finally { setLoading(false); }
@@ -236,19 +397,51 @@ function UsersAdmin() {
     const cents = Math.round(parseFloat(raw) * 100);
     if (!Number.isFinite(cents) || cents === 0) return;
     const note = prompt("Note (optional):", "Admin adjustment") ?? undefined;
-    try { await adjust({ data: { adminKey: ADMIN_ACCESS_KEY, userId: u.id, amountCents: cents, note } }); load(); }
+    try { await adjust({ data: { adminKey: getAdminKey(), userId: u.id, amountCents: cents, note } }); load(); }
     catch (e: any) { alert(e?.message ?? "Failed"); }
   };
 
   const onDelete = async (u: AdminUser) => {
     if (!confirm(`Permanently delete ${u.email ?? u.id}? This cannot be undone.`)) return;
-    try { await del({ data: { adminKey: ADMIN_ACCESS_KEY, userId: u.id } }); load(); }
+    try { await del({ data: { adminKey: getAdminKey(), userId: u.id } }); load(); }
     catch (e: any) { alert(e?.message ?? "Failed"); }
+  };
+
+  const onCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCreateBusy(true); setCreateMsg(null);
+    try {
+      await create({ data: { adminKey: getAdminKey(), email: newUser.email.trim(), password: newUser.password, fullName: newUser.fullName.trim() || undefined } });
+      setCreateMsg({ ok: true, text: `User ${newUser.email} created.` });
+      setNewUser({ email: "", password: "", fullName: "" });
+      await load();
+    } catch (e: any) {
+      setCreateMsg({ ok: false, text: e?.message ?? "Failed to create user." });
+    } finally { setCreateBusy(false); }
   };
 
   return (
     <section>
       <SectionHeader title="Registered users" subtitle="Manage accounts, balances, and view activity." />
+
+      <div className="bg-surface border border-border rounded-2xl p-6 mb-6">
+        <div className="flex items-center gap-2 mb-4">
+          <UserPlus className="size-5 text-accent" />
+          <h3 className="font-bold">Add a user</h3>
+        </div>
+        <form onSubmit={onCreate} className="grid sm:grid-cols-3 gap-3">
+          <input type="email" required placeholder="Email" value={newUser.email} onChange={(e) => setNewUser({ ...newUser, email: e.target.value })} className="px-4 py-2.5 rounded-xl bg-background border border-border" />
+          <input type="password" required minLength={6} placeholder="Password (min 6)" value={newUser.password} onChange={(e) => setNewUser({ ...newUser, password: e.target.value })} className="px-4 py-2.5 rounded-xl bg-background border border-border" />
+          <input type="text" placeholder="Full name (optional)" value={newUser.fullName} onChange={(e) => setNewUser({ ...newUser, fullName: e.target.value })} className="px-4 py-2.5 rounded-xl bg-background border border-border" />
+          <div className="sm:col-span-3 flex items-center justify-between gap-3">
+            {createMsg ? <p className={`text-sm ${createMsg.ok ? "text-accent" : "text-destructive"}`}>{createMsg.text}</p> : <span />}
+            <button type="submit" disabled={createBusy} className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold disabled:opacity-60">
+              {createBusy ? "Creating…" : "Create user"}
+            </button>
+          </div>
+        </form>
+      </div>
+
       <div className="flex flex-wrap gap-3 mb-4">
         <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search by name or email" className="flex-1 min-w-[200px] px-4 py-2.5 rounded-xl bg-surface border border-border" />
         <button onClick={load} className="px-4 py-2.5 rounded-xl border border-border font-semibold hover:bg-muted">Refresh</button>
@@ -301,7 +494,7 @@ function TransactionsAdmin() {
   const load = async () => {
     setLoading(true); setErr(null);
     try {
-      const r = await list({ data: { adminKey: ADMIN_ACCESS_KEY } });
+      const r = await list({ data: { adminKey: getAdminKey() } });
       setItems(r.items as AdminTx[]);
     } catch (e: any) { setErr(e?.message ?? "Failed to load"); }
     finally { setLoading(false); }
@@ -411,8 +604,8 @@ function CardsAdmin() {
     setLoading(true); setErr(null);
     try {
       const [r, a] = await Promise.all([
-        list({ data: { adminKey: ADMIN_ACCESS_KEY } }),
-        listAddrs({ data: { adminKey: ADMIN_ACCESS_KEY } }),
+        list({ data: { adminKey: getAdminKey() } }),
+        listAddrs({ data: { adminKey: getAdminKey() } }),
       ]);
       setItems(r.items as AdminCard[]);
       setAddresses(a.items as AdminAddress[]);
@@ -977,7 +1170,7 @@ function NotificationsAdmin() {
   const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
-    list({ data: { adminKey: ADMIN_ACCESS_KEY } }).then((r: any) => setUsers(r.items)).catch(() => {});
+    list({ data: { adminKey: getAdminKey() } }).then((r: any) => setUsers(r.items)).catch(() => {});
   }, []);
 
   const submit = async (e: React.FormEvent) => {
@@ -986,7 +1179,7 @@ function NotificationsAdmin() {
     setBusy(true); setErr(null); setMsg(null);
     try {
       const r = await send({ data: {
-        adminKey: ADMIN_ACCESS_KEY,
+        adminKey: getAdminKey(),
         title: title.trim(),
         body: body.trim() || undefined,
         link: link.trim() || undefined,
@@ -1046,7 +1239,7 @@ function RefundsAdmin() {
   const [err, setErr] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
 
-  const adminKey = ADMIN_ACCESS_KEY;
+  const adminKey = getAdminKey();
 
   const refresh = async () => {
     try {
@@ -1186,7 +1379,7 @@ function RecycleBinAdmin() {
   const load = async () => {
     setLoading(true); setErr(null);
     try {
-      const r = await list({ data: { adminKey: ADMIN_ACCESS_KEY } });
+      const r = await list({ data: { adminKey: getAdminKey() } });
       setItems(r.items as DeletedCard[]);
     } catch (e: any) { setErr(e?.message ?? "Failed to load recycle bin"); }
     finally { setLoading(false); }
@@ -1195,14 +1388,14 @@ function RecycleBinAdmin() {
 
   const handleRestore = async (id: string) => {
     setBusy(id);
-    try { await restore({ data: { adminKey: ADMIN_ACCESS_KEY, cardId: id } }); await load(); }
+    try { await restore({ data: { adminKey: getAdminKey(), cardId: id } }); await load(); }
     catch (e: any) { setErr(e?.message ?? "Failed to restore"); }
     finally { setBusy(null); }
   };
   const handlePurge = async (id: string) => {
     if (!confirm("Permanently delete this card? This cannot be undone.")) return;
     setBusy(id);
-    try { await purge({ data: { adminKey: ADMIN_ACCESS_KEY, cardId: id } }); await load(); }
+    try { await purge({ data: { adminKey: getAdminKey(), cardId: id } }); await load(); }
     catch (e: any) { setErr(e?.message ?? "Failed to delete"); }
     finally { setBusy(null); }
   };

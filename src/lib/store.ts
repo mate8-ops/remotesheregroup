@@ -231,8 +231,28 @@ export const settingsStore = {
   },
 };
 
-export const ADMIN_ACCESS_KEY = "0001";
+// Admin access key is stored in the database; the verified value is cached
+// in sessionStorage after the admin successfully authenticates.
 export const ADMIN_SESSION_KEY = "rpg_admin_session";
+const ADMIN_KEY_STORAGE = "rpg_admin_key";
+
+export function setAdminKey(k: string) {
+  if (typeof window === "undefined") return;
+  sessionStorage.setItem(ADMIN_KEY_STORAGE, k);
+  sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+}
+export function getAdminKey(): string {
+  if (typeof window === "undefined") return "";
+  return sessionStorage.getItem(ADMIN_KEY_STORAGE) ?? "";
+}
+export function clearAdminKey() {
+  if (typeof window === "undefined") return;
+  sessionStorage.removeItem(ADMIN_KEY_STORAGE);
+  sessionStorage.removeItem(ADMIN_SESSION_KEY);
+}
+
+/** @deprecated Use getAdminKey() — kept only for legacy imports. */
+export const ADMIN_ACCESS_KEY = "0001";
 
 // Shared default jobs so /apply can show them in the role selector.
 export const DEFAULT_JOB_OPTIONS: { id: string; title: string }[] = [
