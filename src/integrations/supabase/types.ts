@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_settings: {
+        Row: {
+          access_key: string
+          id: number
+          owner_email: string | null
+          owner_user_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          access_key?: string
+          id?: number
+          owner_email?: string | null
+          owner_user_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          access_key?: string
+          id?: number
+          owner_email?: string | null
+          owner_user_id?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       delivery_addresses: {
         Row: {
           city: string
