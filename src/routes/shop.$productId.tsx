@@ -133,11 +133,6 @@ function ProductPage() {
               >
                 Buy now →
               </a>
-            ) : !shopEnabled ? (
-              <div className="border border-border rounded-xl p-6 bg-surface">
-                <p className="font-semibold mb-1">Purchases are paused</p>
-                <p className="text-sm text-muted-foreground">This product is currently not available for purchase requests. Please check back later.</p>
-              </div>
             ) : submitted ? (
               <div className="border border-accent/30 bg-accent/5 rounded-xl p-6">
                 <p className="font-semibold mb-1">Request received</p>
