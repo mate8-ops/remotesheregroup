@@ -155,11 +155,6 @@ function ProductPage() {
                 </button>
               </form>
             )}
-
-            <p className="text-xs text-muted-foreground mt-6">
-              RemoteSpheregroup, Inc. does not guarantee product availability or fulfillment outcomes. See{" "}
-              <Link to="/terms" className="underline hover:text-accent">Terms & Conditions</Link>.
-            </p>
           </div>
         </div>
       </main>
