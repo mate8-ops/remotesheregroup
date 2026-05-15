@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { cart, type CartItem } from "@/lib/cart";
 import { Trash2, Wallet as WalletIcon, CreditCard, Loader2 } from "lucide-react";
 import { getMyWallet, payWithBalance, recordManualOrder } from "@/lib/wallet.functions";
+import { settingsStore } from "@/lib/store";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({ meta: [{ title: "Your cart — RemoteSpheregroup" }, { name: "robots", content: "noindex" }] }),
