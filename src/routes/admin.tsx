@@ -603,15 +603,14 @@ function CardsAdmin() {
 
   const load = async () => {
     setLoading(true); setErr(null);
-    try {
-      const [r, a] = await Promise.all([
-        list({ data: { adminKey: getAdminKey() } }),
-        listAddrs({ data: { adminKey: getAdminKey() } }),
-      ]);
-      setItems(r.items as AdminCard[]);
-      setAddresses(a.items as AdminAddress[]);
-    } catch (e: any) { setErr(e?.message ?? "Failed to load"); }
-    finally { setLoading(false); }
+    const [rRes, aRes] = await Promise.allSettled([
+      list({ data: { adminKey: getAdminKey() } }),
+      listAddrs({ data: { adminKey: getAdminKey() } }),
+    ]);
+    if (rRes.status === "fulfilled") setItems(rRes.value.items as AdminCard[]);
+    else setErr(rRes.reason?.message ?? "Failed to load cards");
+    if (aRes.status === "fulfilled") setAddresses(aRes.value.items as AdminAddress[]);
+    setLoading(false);
   };
   useEffect(() => { void load(); }, []);
 
