@@ -150,6 +150,7 @@ function AdminPage() {
           {tab === "users" && <UsersAdmin />}
           {tab === "transactions" && <TransactionsAdmin />}
           {tab === "cards" && <CardsAdmin />}
+          {tab === "recycle" && <RecycleBinAdmin />}
           {tab === "refunds" && <RefundsAdmin />}
           {tab === "products" && <ProductsAdmin />}
           {tab === "jobs" && <JobsAdmin />}
