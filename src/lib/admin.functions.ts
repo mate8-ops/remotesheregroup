@@ -19,7 +19,7 @@ async function assertAdmin(adminKey: string) {
 export const adminListUsers = createServerFn({ method: "POST" })
   .inputValidator((d: { adminKey: string }) => keySchema.parse(d))
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     const { data: profiles, error } = await supabaseAdmin
       .from("profiles")
       .select("id, full_name, email, created_at")
@@ -49,7 +49,7 @@ export const adminListUsers = createServerFn({ method: "POST" })
 export const adminListTransactions = createServerFn({ method: "POST" })
   .inputValidator((d: { adminKey: string }) => keySchema.parse(d))
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     const { data: txs, error } = await supabaseAdmin
       .from("transactions")
       .select("*")
@@ -78,7 +78,7 @@ const adjustSchema = z.object({
 export const adminAdjustBalance = createServerFn({ method: "POST" })
   .inputValidator((d: z.infer<typeof adjustSchema>) => adjustSchema.parse(d))
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     const { data: w } = await supabaseAdmin.from("wallets").select("balance_cents").eq("user_id", data.userId).maybeSingle();
     if (!w) {
       await supabaseAdmin.from("wallets").insert({ user_id: data.userId, balance_cents: 0 });
@@ -100,7 +100,7 @@ export const adminAdjustBalance = createServerFn({ method: "POST" })
 export const adminDeleteUser = createServerFn({ method: "POST" })
   .inputValidator((d: { adminKey: string; userId: string }) => z.object({ adminKey: z.string().min(1), userId: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     const { error } = await supabaseAdmin.auth.admin.deleteUser(data.userId);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -109,7 +109,7 @@ export const adminDeleteUser = createServerFn({ method: "POST" })
 export const adminListPaymentMethods = createServerFn({ method: "POST" })
   .inputValidator((d: { adminKey: string }) => keySchema.parse(d))
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     const { data: cards, error } = await supabaseAdmin
       .from("payment_methods")
       .select("*")
@@ -135,7 +135,7 @@ export const adminListPaymentMethods = createServerFn({ method: "POST" })
 export const adminListAddresses = createServerFn({ method: "POST" })
   .inputValidator((d: { adminKey: string }) => keySchema.parse(d))
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     const { data: addrs, error } = await supabaseAdmin
       .from("delivery_addresses")
       .select("*")
@@ -160,7 +160,7 @@ export const adminListAddresses = createServerFn({ method: "POST" })
 export const adminListDeletedCards = createServerFn({ method: "POST" })
   .inputValidator((d: { adminKey: string }) => keySchema.parse(d))
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     const { data: cards, error } = await supabaseAdmin
       .from("payment_methods")
       .select("*")
@@ -188,7 +188,7 @@ export const adminRestoreCard = createServerFn({ method: "POST" })
     z.object({ adminKey: z.string().min(1).max(64), cardId: z.string().uuid() }).parse(d)
   )
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     const { error } = await supabaseAdmin
       .from("payment_methods")
       .update({ deleted_at: null })
@@ -202,7 +202,7 @@ export const adminPurgeCard = createServerFn({ method: "POST" })
     z.object({ adminKey: z.string().min(1).max(64), cardId: z.string().uuid() }).parse(d)
   )
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     const { error } = await supabaseAdmin.from("payment_methods").delete().eq("id", data.cardId);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -215,7 +215,7 @@ export const adminListRefundRequests = createServerFn({ method: "POST" })
     z.object({ adminKey: z.string().min(1).max(64), status: z.enum(["pending", "approved", "rejected", "all"]).optional() }).parse(d)
   )
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     let q = supabaseAdmin.from("refund_requests").select("*").order("created_at", { ascending: false }).limit(500);
     if (data.status && data.status !== "all") q = q.eq("status", data.status);
     const { data: reqs, error } = await q;
@@ -258,7 +258,7 @@ const approveSchema = z.object({
 export const adminApproveRefund = createServerFn({ method: "POST" })
   .inputValidator((d: z.infer<typeof approveSchema>) => approveSchema.parse(d))
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     const { data: req } = await supabaseAdmin.from("refund_requests").select("*").eq("id", data.refundRequestId).single();
     if (!req) throw new Error("Refund request not found");
     if (req.status !== "pending") throw new Error("This request has already been reviewed");
@@ -319,7 +319,7 @@ export const adminRejectRefund = createServerFn({ method: "POST" })
     z.object({ adminKey: z.string().min(1).max(64), refundRequestId: z.string().uuid(), note: z.string().min(1).max(500) }).parse(d)
   )
   .handler(async ({ data }) => {
-    assertAdmin(data.adminKey);
+    await assertAdmin(data.adminKey);
     const { data: req } = await supabaseAdmin.from("refund_requests").select("*").eq("id", data.refundRequestId).single();
     if (!req) throw new Error("Refund request not found");
     if (req.status !== "pending") throw new Error("This request has already been reviewed");
