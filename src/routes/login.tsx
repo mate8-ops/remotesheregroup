@@ -85,6 +85,22 @@ function LoginPage() {
           >
             {loading ? "Signing in..." : "Sign in"}
           </button>
+          <button
+            type="button"
+            onClick={async () => {
+              const email = form.email.trim();
+              if (!email) { setErr("Enter your email above first."); return; }
+              setErr(null);
+              const { error } = await supabase.auth.resetPasswordForEmail(email, {
+                redirectTo: `${window.location.origin}/reset-password`,
+              });
+              if (error) setErr(error.message);
+              else setErr("Reset link sent — check your email.");
+            }}
+            className="block w-full text-center text-xs font-semibold text-accent hover:underline"
+          >
+            Forgot password?
+          </button>
           <p className="text-sm text-center text-muted-foreground">
             New here?{" "}
             <Link to="/signup" search={{ redirect }} className="text-accent font-semibold hover:underline">
