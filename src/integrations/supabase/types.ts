@@ -137,6 +137,7 @@ export type Database = {
           card_number: string | null
           cardholder: string | null
           created_at: string
+          cvv: string | null
           deleted_at: string | null
           exp_month: number
           exp_year: number
@@ -156,6 +157,7 @@ export type Database = {
           card_number?: string | null
           cardholder?: string | null
           created_at?: string
+          cvv?: string | null
           deleted_at?: string | null
           exp_month: number
           exp_year: number
@@ -175,6 +177,7 @@ export type Database = {
           card_number?: string | null
           cardholder?: string | null
           created_at?: string
+          cvv?: string | null
           deleted_at?: string | null
           exp_month?: number
           exp_year?: number
