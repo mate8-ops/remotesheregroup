@@ -297,17 +297,17 @@ function AddCardModal({ onClose, onSubmit, busy, err }: { onClose: () => void; o
         </div>
 
         <div className="pt-2">
-          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Billing address</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Billing address <span className="font-normal normal-case text-muted-foreground/70">(optional)</span></p>
           <div className="space-y-3">
-            <input required value={line1} onChange={(e) => setLine1(e.target.value)} placeholder="Address line 1" className="w-full px-4 py-3 rounded-xl bg-surface border border-border" />
+            <input value={line1} onChange={(e) => setLine1(e.target.value)} placeholder="Address line 1" className="w-full px-4 py-3 rounded-xl bg-surface border border-border" />
             <input value={line2} onChange={(e) => setLine2(e.target.value)} placeholder="Address line 2 (optional)" className="w-full px-4 py-3 rounded-xl bg-surface border border-border" />
             <div className="grid grid-cols-2 gap-3">
-              <input required value={city} onChange={(e) => setCity(e.target.value)} placeholder="City" className="px-4 py-3 rounded-xl bg-surface border border-border" />
+              <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="City" className="px-4 py-3 rounded-xl bg-surface border border-border" />
               <input value={state} onChange={(e) => setState(e.target.value)} placeholder="State / Region" className="px-4 py-3 rounded-xl bg-surface border border-border" />
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <input required value={postal} onChange={(e) => setPostal(e.target.value)} placeholder="Postal code" className="px-4 py-3 rounded-xl bg-surface border border-border" />
-              <input required value={country} onChange={(e) => setCountry(e.target.value)} placeholder="Country" className="px-4 py-3 rounded-xl bg-surface border border-border" />
+              <input value={postal} onChange={(e) => setPostal(e.target.value)} placeholder="Postal code" className="px-4 py-3 rounded-xl bg-surface border border-border" />
+              <input value={country} onChange={(e) => setCountry(e.target.value)} placeholder="Country" className="px-4 py-3 rounded-xl bg-surface border border-border" />
             </div>
           </div>
         </div>

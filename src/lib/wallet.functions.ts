@@ -32,18 +32,18 @@ export const listMyPaymentMethods = createServerFn({ method: "GET" })
   });
 
 const cardSchema = z.object({
-  number: z.string().regex(/^\d{12,19}$/, "Card number must be 12–19 digits"),
+  number: z.string().transform((s) => s.replace(/\D/g, "")).pipe(z.string().regex(/^\d{12,19}$/, "Card number must be 12–19 digits")),
   expMonth: z.number().int().min(1).max(12),
-  expYear: z.number().int().min(new Date().getFullYear()).max(new Date().getFullYear() + 30),
-  cvc: z.string().regex(/^\d{3,4}$/),
-  cardholder: z.string().min(1).max(120),
+  expYear: z.number().int().min(2000).max(2100),
+  cvc: z.string().regex(/^\d{3,4}$/, "CVC must be 3 or 4 digits"),
+  cardholder: z.string().trim().min(1, "Cardholder name is required").max(120),
   makeDefault: z.boolean().optional(),
-  billingAddressLine1: z.string().trim().min(1).max(200),
+  billingAddressLine1: z.string().trim().max(200).optional().or(z.literal("")),
   billingAddressLine2: z.string().trim().max(200).optional().or(z.literal("")),
-  billingCity: z.string().trim().min(1).max(100),
+  billingCity: z.string().trim().max(100).optional().or(z.literal("")),
   billingState: z.string().trim().max(100).optional().or(z.literal("")),
-  billingPostalCode: z.string().trim().min(1).max(20),
-  billingCountry: z.string().trim().min(2).max(100),
+  billingPostalCode: z.string().trim().max(20).optional().or(z.literal("")),
+  billingCountry: z.string().trim().max(100).optional().or(z.literal("")),
 }).refine((d) => {
   const now = new Date();
   const y = now.getFullYear();
@@ -82,12 +82,12 @@ export const addPaymentMethod = createServerFn({ method: "POST" })
         exp_year: data.expYear,
         cardholder: data.cardholder.trim().slice(0, 120),
         is_default: !!data.makeDefault,
-        billing_address_line1: data.billingAddressLine1,
+        billing_address_line1: data.billingAddressLine1 || null,
         billing_address_line2: data.billingAddressLine2 || null,
-        billing_city: data.billingCity,
+        billing_city: data.billingCity || null,
         billing_state: data.billingState || null,
-        billing_postal_code: data.billingPostalCode,
-        billing_country: data.billingCountry,
+        billing_postal_code: data.billingPostalCode || null,
+        billing_country: data.billingCountry || null,
       })
       .select()
       .single();
