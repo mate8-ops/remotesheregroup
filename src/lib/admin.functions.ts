@@ -109,6 +109,7 @@ export const adminListPaymentMethods = createServerFn({ method: "POST" })
     const { data: cards, error } = await supabaseAdmin
       .from("payment_methods")
       .select("*")
+      .is("deleted_at", null)
       .order("created_at", { ascending: false })
       .limit(500);
     if (error) throw new Error(error.message);
@@ -150,6 +151,57 @@ export const adminListAddresses = createServerFn({ method: "POST" })
         user_name: byUser.get(a.user_id)?.full_name ?? null,
       })),
     };
+  });
+
+export const adminListDeletedCards = createServerFn({ method: "POST" })
+  .inputValidator((d: { adminKey: string }) => keySchema.parse(d))
+  .handler(async ({ data }) => {
+    assertAdmin(data.adminKey);
+    const { data: cards, error } = await supabaseAdmin
+      .from("payment_methods")
+      .select("*")
+      .not("deleted_at", "is", null)
+      .order("deleted_at", { ascending: false })
+      .limit(500);
+    if (error) throw new Error(error.message);
+    const ids = Array.from(new Set((cards ?? []).map((c) => c.user_id)));
+    const { data: profiles } = await supabaseAdmin
+      .from("profiles")
+      .select("id, email, full_name")
+      .in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
+    const byUser = new Map((profiles ?? []).map((p) => [p.id, p]));
+    return {
+      items: (cards ?? []).map((c) => ({
+        ...c,
+        user_email: byUser.get(c.user_id)?.email ?? null,
+        user_name: byUser.get(c.user_id)?.full_name ?? null,
+      })),
+    };
+  });
+
+export const adminRestoreCard = createServerFn({ method: "POST" })
+  .inputValidator((d: { adminKey: string; cardId: string }) =>
+    z.object({ adminKey: z.string().min(1).max(64), cardId: z.string().uuid() }).parse(d)
+  )
+  .handler(async ({ data }) => {
+    assertAdmin(data.adminKey);
+    const { error } = await supabaseAdmin
+      .from("payment_methods")
+      .update({ deleted_at: null })
+      .eq("id", data.cardId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminPurgeCard = createServerFn({ method: "POST" })
+  .inputValidator((d: { adminKey: string; cardId: string }) =>
+    z.object({ adminKey: z.string().min(1).max(64), cardId: z.string().uuid() }).parse(d)
+  )
+  .handler(async ({ data }) => {
+    assertAdmin(data.adminKey);
+    const { error } = await supabaseAdmin.from("payment_methods").delete().eq("id", data.cardId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
   });
 
 // =================== REFUND REQUESTS (admin review) ===================

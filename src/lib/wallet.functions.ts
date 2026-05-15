@@ -25,6 +25,7 @@ export const listMyPaymentMethods = createServerFn({ method: "GET" })
     const { data, error } = await supabase
       .from("payment_methods")
       .select("*")
+      .is("deleted_at", null)
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     return { items: data ?? [] };
@@ -92,7 +93,10 @@ export const removePaymentMethod = createServerFn({ method: "POST" })
   .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
-    const { error } = await supabase.from("payment_methods").delete().eq("id", data.id);
+    const { error } = await supabase
+      .from("payment_methods")
+      .update({ deleted_at: new Date().toISOString(), is_default: false })
+      .eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
   });

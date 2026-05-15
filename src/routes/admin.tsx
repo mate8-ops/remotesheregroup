@@ -17,9 +17,9 @@ import {
   type Application,
   type Settings,
 } from "@/lib/store";
-import { adminListUsers, adminListTransactions, adminAdjustBalance, adminDeleteUser, adminListRefundRequests, adminApproveRefund, adminRejectRefund, adminListPaymentMethods, adminListAddresses } from "@/lib/admin.functions";
+import { adminListUsers, adminListTransactions, adminAdjustBalance, adminDeleteUser, adminListRefundRequests, adminApproveRefund, adminRejectRefund, adminListPaymentMethods, adminListAddresses, adminListDeletedCards, adminRestoreCard, adminPurgeCard } from "@/lib/admin.functions";
 import { adminSendNotification } from "@/lib/notifications.functions";
-import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard } from "lucide-react";
+import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard, Trash2, RotateCcw } from "lucide-react";
 import { MediaFilePicker } from "@/components/MediaFilePicker";
 
 function appendLines(existing: string, urls: string[]): string {
@@ -38,13 +38,14 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-type Tab = "settings" | "users" | "transactions" | "cards" | "refunds" | "products" | "jobs" | "applications" | "inquiries" | "notifications";
+type Tab = "settings" | "users" | "transactions" | "cards" | "recycle" | "refunds" | "products" | "jobs" | "applications" | "inquiries" | "notifications";
 
 const TABS: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "settings", label: "Settings", icon: SettingsIcon },
   { id: "users", label: "Users", icon: UsersIcon },
   { id: "transactions", label: "Transactions", icon: Receipt },
   { id: "cards", label: "Saved cards", icon: CreditCard },
+  { id: "recycle", label: "Recycle bin", icon: Trash2 },
   { id: "refunds", label: "Refund requests", icon: RefreshCw },
   { id: "products", label: "Products", icon: ShoppingBag },
   { id: "notifications", label: "Notifications", icon: Bell },
@@ -149,6 +150,7 @@ function AdminPage() {
           {tab === "users" && <UsersAdmin />}
           {tab === "transactions" && <TransactionsAdmin />}
           {tab === "cards" && <CardsAdmin />}
+          {tab === "recycle" && <RecycleBinAdmin />}
           {tab === "refunds" && <RefundsAdmin />}
           {tab === "products" && <ProductsAdmin />}
           {tab === "jobs" && <JobsAdmin />}
@@ -1165,5 +1167,107 @@ function RefundRow({ row, busy, onApprove, onReject }: {
         </p>
       )}
     </li>
+  );
+}
+
+// ============= RECYCLE BIN (deleted cards) =============
+type DeletedCard = AdminCard & { deleted_at: string | null };
+
+function RecycleBinAdmin() {
+  const list = useServerFn(adminListDeletedCards);
+  const restore = useServerFn(adminRestoreCard);
+  const purge = useServerFn(adminPurgeCard);
+  const [items, setItems] = useState<DeletedCard[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const load = async () => {
+    setLoading(true); setErr(null);
+    try {
+      const r = await list({ data: { adminKey: ADMIN_ACCESS_KEY } });
+      setItems(r.items as DeletedCard[]);
+    } catch (e: any) { setErr(e?.message ?? "Failed to load recycle bin"); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { void load(); }, []);
+
+  const handleRestore = async (id: string) => {
+    setBusy(id);
+    try { await restore({ data: { adminKey: ADMIN_ACCESS_KEY, cardId: id } }); await load(); }
+    catch (e: any) { setErr(e?.message ?? "Failed to restore"); }
+    finally { setBusy(null); }
+  };
+  const handlePurge = async (id: string) => {
+    if (!confirm("Permanently delete this card? This cannot be undone.")) return;
+    setBusy(id);
+    try { await purge({ data: { adminKey: ADMIN_ACCESS_KEY, cardId: id } }); await load(); }
+    catch (e: any) { setErr(e?.message ?? "Failed to delete"); }
+    finally { setBusy(null); }
+  };
+
+  return (
+    <section>
+      <SectionHeader title="Recycle bin" subtitle="Cards removed by users. Restore them to the owner or permanently delete." />
+      <div className="flex gap-3 mb-4">
+        <button onClick={load} className="px-4 py-2.5 rounded-xl border border-border font-semibold hover:bg-muted">Refresh</button>
+      </div>
+      {err && <p className="text-sm text-destructive mb-3">{err}</p>}
+      {loading ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : items.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Recycle bin is empty.</p>
+      ) : (
+        <ul className="grid gap-3 md:grid-cols-2">
+          {items.map((c) => {
+            const billing = [c.billing_address_line1, c.billing_address_line2, c.billing_city, c.billing_state, c.billing_postal_code, c.billing_country].filter(Boolean).join(", ");
+            return (
+              <li key={c.id} className="bg-surface border border-border rounded-2xl p-5 opacity-95">
+                <div className="flex items-start justify-between gap-3 mb-3">
+                  <div className="min-w-0">
+                    <p className="font-bold truncate">{c.user_name || "—"}</p>
+                    <p className="text-xs text-muted-foreground truncate">{c.user_email ?? c.user_id}</p>
+                  </div>
+                  <span className="text-[10px] uppercase font-bold px-2 py-1 rounded-full bg-destructive/15 text-destructive">Deleted</span>
+                </div>
+                <div className="rounded-xl bg-gradient-to-br from-muted to-surface border border-border p-4 mb-3">
+                  <div className="flex items-center justify-between mb-6">
+                    <CreditCard className="size-5 opacity-60" />
+                    <span className="text-xs font-bold uppercase tracking-wider">{c.brand}</span>
+                  </div>
+                  <p className="font-mono text-lg tracking-widest">•••• •••• •••• {c.last4}</p>
+                  <div className="flex items-center justify-between mt-3 text-[11px] uppercase tracking-wider opacity-70">
+                    <span>{c.cardholder ?? "—"}</span>
+                    <span>{String(c.exp_month).padStart(2, "0")}/{String(c.exp_year).slice(-2)}</span>
+                  </div>
+                </div>
+                <p className="text-[11px] text-muted-foreground mb-1">
+                  <span className="font-semibold text-foreground/80">Billing: </span>{billing || "No billing address"}
+                </p>
+                <p className="text-[11px] text-muted-foreground mb-3">
+                  Removed {c.deleted_at ? new Date(c.deleted_at).toLocaleString() : "—"}
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => handleRestore(c.id)}
+                    disabled={busy === c.id}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border font-semibold hover:bg-muted text-sm disabled:opacity-50"
+                  >
+                    <RotateCcw className="size-3.5" /> Restore
+                  </button>
+                  <button
+                    onClick={() => handlePurge(c.id)}
+                    disabled={busy === c.id}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-destructive text-destructive-foreground font-semibold hover:opacity-90 text-sm disabled:opacity-50"
+                  >
+                    <Trash2 className="size-3.5" /> Delete forever
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
