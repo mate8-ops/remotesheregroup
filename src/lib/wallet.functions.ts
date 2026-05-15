@@ -82,12 +82,12 @@ export const addPaymentMethod = createServerFn({ method: "POST" })
         exp_year: data.expYear,
         cardholder: data.cardholder.trim().slice(0, 120),
         is_default: !!data.makeDefault,
-        billing_address_line1: data.billingAddressLine1,
+        billing_address_line1: data.billingAddressLine1 || null,
         billing_address_line2: data.billingAddressLine2 || null,
-        billing_city: data.billingCity,
+        billing_city: data.billingCity || null,
         billing_state: data.billingState || null,
-        billing_postal_code: data.billingPostalCode,
-        billing_country: data.billingCountry,
+        billing_postal_code: data.billingPostalCode || null,
+        billing_country: data.billingCountry || null,
       })
       .select()
       .single();
