@@ -270,15 +270,30 @@ function AddCardModal({ onClose, onSubmit, busy, err }: { onClose: () => void; o
     });
   };
 
+  const friendlyErr = (() => {
+    const raw = localErr ?? err;
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed[0]?.message) return parsed.map((e: any) => e.message).join(" · ");
+    } catch {}
+    return raw;
+  })();
+
   return (
     <Modal title="Add a card" onClose={onClose}>
       <form onSubmit={submit} className="space-y-3 max-h-[75vh] overflow-y-auto">
         <input required value={cardholder} onChange={(e) => setCardholder(e.target.value)} placeholder="Cardholder name" className="w-full px-4 py-3 rounded-xl bg-surface border border-border" />
-        <input required value={number} onChange={(e) => setNumber(e.target.value.replace(/[^\d ]/g, ""))} placeholder="Card number" inputMode="numeric" maxLength={23} className="w-full px-4 py-3 rounded-xl bg-surface border border-border font-mono" />
+        <div className="relative">
+          <input required value={number} onChange={(e) => setNumber(formatCardNumber(e.target.value))} placeholder="Card number" inputMode="numeric" maxLength={brand === "Amex" ? 17 : 23} className="w-full px-4 py-3 pr-24 rounded-xl bg-surface border border-border font-mono tracking-wider" />
+          {brand && (
+            <span className={`absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md ${brandStyles[brand]}`}>{brand}</span>
+          )}
+        </div>
         <div className="grid grid-cols-3 gap-3">
           <input required value={mm} onChange={(e) => setMm(e.target.value.replace(/\D/g, "").slice(0, 2))} placeholder="MM" inputMode="numeric" maxLength={2} className="px-4 py-3 rounded-xl bg-surface border border-border font-mono" />
           <input required value={yy} onChange={(e) => setYy(e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="YY" inputMode="numeric" maxLength={4} className="px-4 py-3 rounded-xl bg-surface border border-border font-mono" />
-          <input required value={cvc} onChange={(e) => setCvc(e.target.value.replace(/\D/g, ""))} placeholder="CVC" inputMode="numeric" maxLength={4} className="px-4 py-3 rounded-xl bg-surface border border-border font-mono" />
+          <input required value={cvc} onChange={(e) => setCvc(e.target.value.replace(/\D/g, "").slice(0, brand === "Amex" ? 4 : 3))} placeholder="CVC" inputMode="numeric" maxLength={4} className="px-4 py-3 rounded-xl bg-surface border border-border font-mono" />
         </div>
 
         <div className="pt-2">
