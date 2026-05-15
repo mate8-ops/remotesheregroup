@@ -17,7 +17,7 @@ import {
   type Application,
   type Settings,
 } from "@/lib/store";
-import { adminListUsers, adminListTransactions, adminAdjustBalance, adminDeleteUser, adminListRefundRequests, adminApproveRefund, adminRejectRefund, adminListPaymentMethods, adminListAddresses } from "@/lib/admin.functions";
+import { adminListUsers, adminListTransactions, adminAdjustBalance, adminDeleteUser, adminListRefundRequests, adminApproveRefund, adminRejectRefund, adminListPaymentMethods, adminListAddresses, adminListDeletedCards, adminRestoreCard, adminPurgeCard } from "@/lib/admin.functions";
 import { adminSendNotification } from "@/lib/notifications.functions";
 import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard, Trash2, RotateCcw } from "lucide-react";
 import { MediaFilePicker } from "@/components/MediaFilePicker";
