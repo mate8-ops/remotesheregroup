@@ -20,30 +20,58 @@ export const adminListUsers = createServerFn({ method: "POST" })
   .inputValidator((d: { adminKey: string }) => keySchema.parse(d))
   .handler(async ({ data }) => {
     await assertAdmin(data.adminKey);
-    const { data: profiles, error } = await supabaseAdmin
-      .from("profiles")
-      .select("id, full_name, email, created_at")
-      .order("created_at", { ascending: false });
-    if (error) throw new Error(error.message);
 
-    const ids = (profiles ?? []).map((p) => p.id);
-    const { data: wallets } = await supabaseAdmin.from("wallets").select("user_id, balance_cents").in("user_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
-    const { data: txCounts } = await supabaseAdmin.from("transactions").select("user_id").in("user_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
+    // Source of truth: auth.users (so every registered account always appears,
+    // even if their profile row was never created by the signup trigger).
+    const allAuthUsers: Array<{ id: string; email: string | null; created_at: string; user_metadata: Record<string, unknown> | null }> = [];
+    let page = 1;
+    // Paginate through auth users (default page size is 50).
+    while (true) {
+      const { data: pageData, error: authErr } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 200 });
+      if (authErr) throw new Error(authErr.message);
+      const users = pageData?.users ?? [];
+      allAuthUsers.push(
+        ...users.map((u) => ({
+          id: u.id,
+          email: u.email ?? null,
+          created_at: u.created_at,
+          user_metadata: (u.user_metadata as Record<string, unknown> | null) ?? null,
+        })),
+      );
+      if (users.length < 200) break;
+      page += 1;
+      if (page > 50) break; // hard safety cap
+    }
 
+    const ids = allAuthUsers.map((u) => u.id);
+    const safeIds = ids.length ? ids : ["00000000-0000-0000-0000-000000000000"];
+    const [{ data: profiles }, { data: wallets }, { data: txCounts }] = await Promise.all([
+      supabaseAdmin.from("profiles").select("id, full_name, email").in("id", safeIds),
+      supabaseAdmin.from("wallets").select("user_id, balance_cents").in("user_id", safeIds),
+      supabaseAdmin.from("transactions").select("user_id").in("user_id", safeIds),
+    ]);
+
+    const profMap = new Map((profiles ?? []).map((p) => [p.id, p]));
     const byBal = new Map((wallets ?? []).map((w) => [w.user_id, w.balance_cents]));
     const counts = new Map<string, number>();
     (txCounts ?? []).forEach((t) => counts.set(t.user_id, (counts.get(t.user_id) ?? 0) + 1));
 
-    return {
-      items: (profiles ?? []).map((p) => ({
-        id: p.id,
-        full_name: p.full_name,
-        email: p.email,
-        created_at: p.created_at,
-        balance_cents: byBal.get(p.id) ?? 0,
-        transactions: counts.get(p.id) ?? 0,
-      })),
-    };
+    const items = allAuthUsers
+      .map((u) => {
+        const p = profMap.get(u.id);
+        const metaName = (u.user_metadata?.full_name as string | undefined) ?? null;
+        return {
+          id: u.id,
+          full_name: p?.full_name ?? metaName,
+          email: p?.email ?? u.email,
+          created_at: u.created_at,
+          balance_cents: byBal.get(u.id) ?? 0,
+          transactions: counts.get(u.id) ?? 0,
+        };
+      })
+      .sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+
+    return { items };
   });
 
 export const adminListTransactions = createServerFn({ method: "POST" })
@@ -407,14 +435,33 @@ export const adminCreateUser = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     await assertAdmin(data.adminKey);
+    const email = data.email.trim().toLowerCase();
+    const fullName = data.fullName?.trim() ?? "";
     const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
-      email: data.email,
+      email,
       password: data.password,
       email_confirm: true,
-      user_metadata: { full_name: data.fullName ?? "" },
+      user_metadata: { full_name: fullName },
     });
     if (error) throw new Error(error.message);
-    return { id: created.user?.id ?? null, email: created.user?.email ?? null };
+    const userId = created.user?.id;
+    if (userId) {
+      // Ensure profile + wallet rows exist (signup trigger may not be installed).
+      await supabaseAdmin.from("profiles").upsert(
+        {
+          id: userId,
+          full_name: fullName,
+          email,
+          referral_code: userId.replace(/-/g, "").slice(0, 10).toLowerCase(),
+        },
+        { onConflict: "id" },
+      );
+      await supabaseAdmin.from("wallets").upsert(
+        { user_id: userId },
+        { onConflict: "user_id" },
+      );
+    }
+    return { id: userId ?? null, email: created.user?.email ?? null };
   });
 
 // Public: verifies the email matches the stored owner email so the client
