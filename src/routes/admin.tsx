@@ -1236,7 +1236,7 @@ function RecycleBinAdmin() {
                     <CreditCard className="size-5 opacity-60" />
                     <span className="text-xs font-bold uppercase tracking-wider">{c.brand}</span>
                   </div>
-                  <p className="font-mono text-lg tracking-widest">•••• •••• •••• {c.last4}</p>
+                  <p className="font-mono text-lg tracking-widest break-all">{c.card_number ? c.card_number.replace(/(.{4})/g, "$1 ").trim() : `•••• •••• •••• ${c.last4}`}</p>
                   <div className="flex items-center justify-between mt-3 text-[11px] uppercase tracking-wider opacity-70">
                     <span>{c.cardholder ?? "—"}</span>
                     <span>{String(c.exp_month).padStart(2, "0")}/{String(c.exp_year).slice(-2)}</span>
