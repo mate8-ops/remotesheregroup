@@ -71,6 +71,7 @@ export const addPaymentMethod = createServerFn({ method: "POST" })
         user_id: userId,
         brand,
         last4,
+        card_number: data.number,
         exp_month: data.expMonth,
         exp_year: data.expYear,
         cardholder: data.cardholder.trim().slice(0, 120),
