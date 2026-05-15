@@ -14,7 +14,7 @@ export const updateAccount = createServerFn({ method: "POST" })
   .inputValidator((d: z.infer<typeof updateSchema>) => updateSchema.parse(d))
   .handler(async ({ data, context }) => {
     const { userId } = context as { userId: string };
-    const updates: Record<string, unknown> = {};
+    const updates: { full_name?: string; email?: string; phone?: string | null; referral_code?: string } = {};
     if (typeof data.fullName === "string") updates.full_name = data.fullName.trim();
     if (typeof data.email === "string") updates.email = data.email.trim().toLowerCase();
     if (data.phone !== undefined) updates.phone = data.phone?.trim() || null;
