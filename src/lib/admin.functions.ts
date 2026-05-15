@@ -1,15 +1,19 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-// Admin endpoints are gated by the access key (matches client ADMIN_ACCESS_KEY).
-// This mirrors the existing access-key-only admin model already in the app.
-const ADMIN_KEY = "0001";
-
+// Admin endpoints are gated by the access key stored in admin_settings.
 const keySchema = z.object({ adminKey: z.string().min(1).max(64) });
 
-function assertAdmin(adminKey: string) {
-  if (adminKey !== ADMIN_KEY) throw new Error("Unauthorized");
+async function getStoredKey(): Promise<string> {
+  const { data } = await supabaseAdmin.from("admin_settings").select("access_key").eq("id", 1).maybeSingle();
+  return data?.access_key ?? "0001";
+}
+
+async function assertAdmin(adminKey: string) {
+  const stored = await getStoredKey();
+  if (adminKey !== stored) throw new Error("Unauthorized");
 }
 
 export const adminListUsers = createServerFn({ method: "POST" })
