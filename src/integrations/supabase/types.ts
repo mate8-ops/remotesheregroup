@@ -112,6 +112,7 @@ export type Database = {
           brand: string
           cardholder: string | null
           created_at: string
+          deleted_at: string | null
           exp_month: number
           exp_year: number
           id: string
@@ -129,6 +130,7 @@ export type Database = {
           brand: string
           cardholder?: string | null
           created_at?: string
+          deleted_at?: string | null
           exp_month: number
           exp_year: number
           id?: string
@@ -146,6 +148,7 @@ export type Database = {
           brand?: string
           cardholder?: string | null
           created_at?: string
+          deleted_at?: string | null
           exp_month?: number
           exp_year?: number
           id?: string
