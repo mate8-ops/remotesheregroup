@@ -70,28 +70,65 @@ function AdminPage() {
   const [error, setError] = useState("");
   const [tab, setTab] = useState<Tab>("settings");
   const [navOpen, setNavOpen] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const [showReset, setShowReset] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetMsg, setResetMsg] = useState<string | null>(null);
+  const [resetBusy, setResetBusy] = useState(false);
+
+  const verify = useServerFn(verifyAdminKey);
+  const checkOwner = useServerFn(checkOwnerEmail);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && sessionStorage.getItem(ADMIN_SESSION_KEY) === "1") {
+    if (typeof window !== "undefined" && sessionStorage.getItem(ADMIN_SESSION_KEY) === "1" && getAdminKey()) {
       setAuthed(true);
     }
   }, []);
 
-  const onLogin = (e: React.FormEvent) => {
+  const onLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (key.trim() === getAdminKey()) {
-      sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
-      setAuthed(true);
-      setError("");
-    } else {
-      setError("Invalid access key.");
+    setVerifying(true);
+    setError("");
+    try {
+      const r = await verify({ data: { key: key.trim() } });
+      if (r.ok) {
+        setAdminKey(key.trim());
+        setAuthed(true);
+      } else {
+        setError("Invalid access key.");
+      }
+    } catch {
+      setError("Could not verify the access key. Try again.");
+    } finally {
+      setVerifying(false);
     }
   };
 
   const onLogout = () => {
-    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    clearAdminKey();
     setAuthed(false);
     setKey("");
+  };
+
+  const onSendReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setResetBusy(true);
+    setResetMsg(null);
+    try {
+      const email = resetEmail.trim().toLowerCase();
+      const r = await checkOwner({ data: { email } });
+      if (r.match) {
+        await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/admin/reset-key`,
+        });
+      }
+      // Generic message — don't disclose whether the email matched.
+      setResetMsg("If that email is the registered admin owner, a reset link has been sent.");
+    } catch {
+      setResetMsg("Could not send reset link. Try again.");
+    } finally {
+      setResetBusy(false);
+    }
   };
 
   if (!authed) {
@@ -109,9 +146,40 @@ function AdminPage() {
             className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent mb-3"
           />
           {error && <p className="text-sm text-destructive mb-3">{error}</p>}
-          <button type="submit" className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90">
-            Enter
+          <button type="submit" disabled={verifying} className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-60">
+            {verifying ? "Checking…" : "Enter"}
           </button>
+          <button
+            type="button"
+            onClick={() => setShowReset((v) => !v)}
+            className="block mt-4 text-center text-xs font-semibold text-accent hover:underline w-full"
+          >
+            {showReset ? "Cancel" : "Forgot access key?"}
+          </button>
+          {showReset && (
+            <div className="mt-3 space-y-2 border-t border-border pt-3">
+              <p className="text-xs text-muted-foreground">
+                Enter the registered owner email. We'll send a reset link.
+              </p>
+              <input
+                type="email"
+                value={resetEmail}
+                onChange={(e) => setResetEmail(e.target.value)}
+                placeholder="owner@example.com"
+                className="w-full px-3 py-2 text-sm rounded-lg bg-background border border-border"
+                required
+              />
+              <button
+                type="button"
+                onClick={onSendReset}
+                disabled={resetBusy || !resetEmail}
+                className="w-full bg-secondary text-secondary-foreground py-2 rounded-lg text-sm font-semibold disabled:opacity-60"
+              >
+                {resetBusy ? "Sending…" : "Send reset link"}
+              </button>
+              {resetMsg && <p className="text-xs text-muted-foreground">{resetMsg}</p>}
+            </div>
+          )}
           <Link to="/" className="block mt-4 text-center text-xs text-muted-foreground hover:text-accent">
             ← Back home
           </Link>
