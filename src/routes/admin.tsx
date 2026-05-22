@@ -29,6 +29,7 @@ import {
 } from "@/lib/admin.functions";
 import { adminSendNotification } from "@/lib/notifications.functions";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard, Trash2, RotateCcw, KeyRound, UserPlus } from "lucide-react";
 import { MediaFilePicker } from "@/components/MediaFilePicker";
 import logoMark from "@/assets/logo-remotesphere.png";
@@ -91,23 +92,34 @@ function AdminPage() {
     setVerifying(true);
     setError("");
     try {
+      // Require a signed-in account so we can grant the admin role.
+      // Without it, RLS will silently block product/application writes.
+      const { data: sess } = await supabase.auth.getSession();
+      if (!sess.session?.user) {
+        setError("Sign in to your account first (top-right → Sign in), then enter the access key.");
+        return;
+      }
       const trimmed = key.trim();
       const r = await verify({ data: { key: trimmed } });
-      if (r.ok) {
-        setAdminKey(trimmed);
-        // Grant admin role to the signed-in user (no-op if not signed in or already admin).
-        try {
-          const { data: sess } = await supabase.auth.getSession();
-          if (sess.session?.user) {
-            await supabase.rpc("promote_self_to_admin", { _access_key: trimmed });
-          }
-        } catch (err) {
-          console.warn("[admin] promote_self_to_admin", err);
-        }
-        setAuthed(true);
-      } else {
+      if (!r.ok) {
         setError("Invalid access key.");
+        return;
       }
+      setAdminKey(trimmed);
+      try {
+        const { data: ok, error: rpcErr } = await supabase.rpc("promote_self_to_admin", { _access_key: trimmed });
+        if (rpcErr || !ok) {
+          setError("Could not grant admin role. Please try again.");
+          return;
+        }
+      } catch (err) {
+        console.warn("[admin] promote_self_to_admin", err);
+        setError("Could not grant admin role. Please try again.");
+        return;
+      }
+      // Refresh caches now that we have the admin role attached to RLS.
+      await Promise.all([productsStore.refresh(), applicationsStore.refresh()]);
+      setAuthed(true);
     } catch {
       setError("Could not verify the access key. Try again.");
     } finally {
@@ -994,11 +1006,16 @@ function ProductsAdmin() {
     };
   };
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) return;
-    productsStore.add(buildPatch(form));
-    setForm(EMPTY_FORM);
+    try {
+      await productsStore.add(buildPatch(form));
+      setForm(EMPTY_FORM);
+      toast.success("Product added");
+    } catch (err: any) {
+      toast.error(err?.message ?? "Could not add product. Make sure you are signed in as the admin owner.");
+    }
   };
 
   const startEdit = (p: Product) =>
@@ -1021,11 +1038,16 @@ function ProductsAdmin() {
       const { [id]: _omit, ...rest } = e;
       return rest;
     });
-  const saveEdit = (id: string) => {
+  const saveEdit = async (id: string) => {
     const v = editing[id];
     if (!v?.name.trim()) return;
-    productsStore.update(id, buildPatch(v));
-    cancelEdit(id);
+    try {
+      await productsStore.update(id, buildPatch(v));
+      cancelEdit(id);
+      toast.success("Product updated");
+    } catch (err: any) {
+      toast.error(err?.message ?? "Could not update product.");
+    }
   };
 
   const grouped = useMemo(() => {
