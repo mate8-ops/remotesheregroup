@@ -352,9 +352,8 @@ function Footer() {
       <div className="max-w-7xl mx-auto px-6">
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
           <div>
-            <div className="flex items-center gap-2.5 mb-5">
-              <img src={logoMark} alt="Remote Sphere Group logo" width={36} height={36} className="size-9 object-contain" />
-              <span className="font-display text-2xl font-bold italic">REMOTE SPHERE GROUP</span>
+            <div className="flex items-center mb-5">
+              <img src={logoMark} alt="Remote Sphere Group logo" width={72} height={72} className="size-20 object-contain" />
             </div>
             <p className="text-primary-foreground/60 text-sm leading-relaxed">
               Empowering professionals to find freedom through verified remote work opportunities.
