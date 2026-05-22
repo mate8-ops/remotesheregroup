@@ -416,7 +416,7 @@ export const adminSetOwnerEmail = createServerFn({ method: "POST" })
     const { data: prof } = await supabaseAdmin
       .from("profiles")
       .select("id")
-      .ilike(\"email\", email)
+      .ilike("email", email)
       .maybeSingle();
     const { error } = await supabaseAdmin
       .from("admin_settings")
