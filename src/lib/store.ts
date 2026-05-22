@@ -2,6 +2,7 @@
 // Persists to localStorage so the admin panel can manage content without a backend.
 
 export const PRODUCT_CATEGORIES = [
+  "Motorcycles",
   "Apparel",
   "Accessories",
   "Tech & Gadgets",
