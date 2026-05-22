@@ -1053,14 +1053,17 @@ function ProductsAdmin() {
                             <span className="absolute top-2 right-2 text-[10px] font-bold bg-black/60 text-white px-2 py-0.5 rounded-full">+{galleryCount - 1}</span>
                           )}
                         </div>
-                        <p className="font-bold text-sm leading-tight line-clamp-2">{p.name}</p>
+                        <p className="font-bold text-sm leading-tight break-words">{p.name}</p>
                         <p className="text-accent font-bold text-sm mt-1">${(p.price ?? 0).toFixed(2)} {p.url && <span className="ml-1 text-[9px] text-muted-foreground uppercase">link</span>}</p>
                         <p className="text-[10px] text-muted-foreground mt-1">
                           Stock: {p.stock == null ? "Unlimited" : p.stock === 0 ? <span className="text-destructive font-bold">Out of stock</span> : p.stock}
                         </p>
+                        <p className="text-[10px] font-bold text-accent mt-0.5">
+                          Sales: {salesByProduct[p.id] ?? 0}
+                        </p>
                         <div className="mt-3 pt-3 border-t border-border flex gap-2 justify-end">
                           <button onClick={() => startEdit(p)} className="text-xs font-bold text-accent hover:underline">Edit</button>
-                          <button onClick={() => productsStore.remove(p.id)} className="text-xs font-bold text-destructive hover:underline">Delete</button>
+                          <button onClick={() => { if (confirm(`Delete "${p.name}"? This cannot be undone.`)) productsStore.remove(p.id); }} className="text-xs font-bold text-destructive hover:underline">Delete</button>
                         </div>
                       </div>
                     );
