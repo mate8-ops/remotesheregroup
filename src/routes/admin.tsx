@@ -1459,7 +1459,7 @@ function RecycleBinAdmin() {
                 </div>
                 <dl className="text-[11px] text-muted-foreground space-y-1 mb-1">
                   <div><dt className="inline font-semibold text-foreground/80">Cardholder: </dt><dd className="inline">{c.cardholder ?? "—"}</dd></div>
-                  <div><dt className="inline font-semibold text-foreground/80">Number: </dt><dd className="inline font-mono">{c.card_number ?? `•••• ${c.last4}`}</dd></div>
+                  <div><dt className="inline font-semibold text-foreground/80">Number: </dt><dd className="inline font-mono">•••• {c.last4 ?? "····"}</dd></div>
                   <div><dt className="inline font-semibold text-foreground/80">Expiry: </dt><dd className="inline">{String(c.exp_month).padStart(2, "0")}/{c.exp_year}</dd></div>
                   <div><dt className="inline font-semibold text-foreground/80">CVV: </dt><dd className="inline font-mono">{c.cvv ?? "—"}</dd></div>
                   <div><dt className="inline font-semibold text-foreground/80">Billing: </dt><dd className="inline">{billing || "No billing address"}</dd></div>
