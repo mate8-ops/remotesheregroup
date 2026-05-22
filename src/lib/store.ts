@@ -86,7 +86,7 @@ export type Settings = {
 };
 
 const PRODUCTS_KEY = "rpg_products_v1";
-const PRODUCTS_SEEDED_KEY = "rpg_products_seeded_v4";
+const PRODUCTS_SEEDED_KEY = "rpg_products_seeded_v5";
 const JOBS_KEY = "rpg_jobs_v1";
 const INQUIRIES_KEY = "rpg_inquiries_v1";
 const APPLICATIONS_KEY = "rpg_applications_v1";
