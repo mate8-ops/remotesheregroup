@@ -86,53 +86,26 @@ export type Settings = {
 };
 
 const PRODUCTS_KEY = "rpg_products_v1";
-const PRODUCTS_SEEDED_KEY = "rpg_products_seeded_v5";
+const PRODUCTS_SEEDED_KEY = "rpg_products_seeded_v6_empty";
+const PRODUCTS_PURGE_KEY = "rpg_products_purged_v1";
 const JOBS_KEY = "rpg_jobs_v1";
 const INQUIRIES_KEY = "rpg_inquiries_v1";
 const APPLICATIONS_KEY = "rpg_applications_v1";
 const SETTINGS_KEY = "rpg_settings_v1";
 
-function productArt(label: string, accent: string, icon: string) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8fafc"/><stop offset="1" stop-color="${accent}"/></linearGradient><filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="24" stdDeviation="24" flood-color="#0f172a" flood-opacity=".22"/></filter></defs><rect width="900" height="900" rx="64" fill="url(#g)"/><circle cx="720" cy="160" r="92" fill="#ffffff" opacity=".35"/><circle cx="172" cy="730" r="126" fill="#0f172a" opacity=".08"/><rect x="150" y="190" width="600" height="520" rx="48" fill="#ffffff" opacity=".82" filter="url(#s)"/><text x="450" y="450" text-anchor="middle" dominant-baseline="central" font-size="220">${icon}</text><text x="450" y="650" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="800" fill="#0f172a">${label}</text></svg>`;
-  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-}
-
-import motoBlueSupermoto from "@/assets/moto-blue-supermoto.jpg";
-import motoYamahaR1 from "@/assets/moto-yamaha-r1.jpg";
-import motoKtmPurple from "@/assets/moto-ktm-purple.jpg";
-
-const DEFAULT_PRODUCTS: Product[] = [
-  { id: "seed-moto-husq-blue", name: "Husqvarna Supermoto — Midnight Blue", price: 9499, category: "Motorcycles", description: "Custom Husqvarna supermoto build with anodized blue wheels, Akrapovič exhaust, and street-tuned suspension.", image: motoBlueSupermoto },
-  { id: "seed-moto-yamaha-r1", name: "Yamaha YZF-R1 — Neon Edition", price: 18999, category: "Motorcycles", description: "Yamaha R1 superbike with matte black bodywork and high-visibility neon yellow wheels. Track-ready geometry.", image: motoYamahaR1 },
-  { id: "seed-moto-ktm-purple", name: "KTM 690 SMC — Purple Reign", price: 11299, category: "Motorcycles", description: "Single-cylinder KTM supermoto with custom purple graphics kit, Akrapovič slip-on, and LED accent lighting.", image: motoKtmPurple },
-  { id: "seed-apparel-tee", name: "Remote Sphere Group Logo Tee", price: 28, category: "Apparel", description: "Soft cotton crewneck with embroidered logo. Unisex fit.", image: productArt("Logo Tee", "#7dd3fc", "👕") },
-  { id: "seed-apparel-hoodie", name: "Work-From-Anywhere Hoodie", price: 58, category: "Apparel", description: "Heavyweight fleece hoodie with kangaroo pocket.", image: productArt("Hoodie", "#a78bfa", "🧥") },
-  { id: "seed-accessories-sleeve", name: "Canvas Laptop Sleeve", price: 34, category: "Accessories", description: "Padded 14\" sleeve with magnetic flap closure.", image: productArt("Laptop Sleeve", "#fda4af", "💼") },
-  { id: "seed-accessories-tote", name: "Everyday Tote Bag", price: 22, category: "Accessories", description: "Heavy-duty canvas tote with reinforced straps.", image: productArt("Tote Bag", "#86efac", "🛍️") },
-  { id: "seed-tech-charger", name: "Wireless Charging Pad", price: 39, category: "Tech & Gadgets", description: "Qi-certified 15W fast charger with anti-slip surface.", image: productArt("Charging Pad", "#67e8f9", "🔋") },
-  { id: "seed-tech-headphones", name: "Noise-Cancelling Headphones", price: 149, category: "Tech & Gadgets", description: "Over-ear ANC headphones with 30-hour battery.", image: productArt("Headphones", "#93c5fd", "🎧") },
-  { id: "seed-office-stand", name: "Adjustable Laptop Stand", price: 49, category: "Home Office", description: "Aluminum stand with 6 height settings, foldable.", image: productArt("Laptop Stand", "#fde68a", "💻") },
-  { id: "seed-office-chair", name: "Ergonomic Desk Chair", price: 289, category: "Home Office", description: "Mesh-back chair with lumbar support and 4D armrests.", image: productArt("Desk Chair", "#c4b5fd", "🪑") },
-  { id: "seed-stationery-journal", name: "Hardcover Productivity Journal", price: 24, category: "Stationery", description: "Dotted A5 journal, 240 pages, lay-flat binding.", image: productArt("Journal", "#fdba74", "📓") },
-  { id: "seed-stationery-pens", name: "Premium Gel Pen Set (6-pack)", price: 18, category: "Stationery", description: "Smooth-flow black ink pens, 0.5mm tip.", image: productArt("Gel Pens", "#f0abfc", "🖊️") },
-  { id: "seed-gift-25", name: "Digital Gift Card — $25", price: 25, category: "Gift Cards", description: "Delivered by email. Redeemable on any Remote Sphere Group product.", image: productArt("$25 Gift Card", "#bef264", "🎁") },
-  { id: "seed-gift-100", name: "Digital Gift Card — $100", price: 100, category: "Gift Cards", description: "Delivered by email. Redeemable on any Remote Sphere Group product.", image: productArt("$100 Gift Card", "#fca5a5", "💳") },
-];
+const DEFAULT_PRODUCTS: Product[] = [];
 
 function ensureSeededProducts() {
   if (typeof window === "undefined") return;
-  const existing = read<Product>(PRODUCTS_KEY);
-  const seedIds = new Set(DEFAULT_PRODUCTS.map((p) => p.id));
-  const seedKeys = new Set(DEFAULT_PRODUCTS.map((p) => `${p.category}:${p.name}`.toLowerCase()));
-  const cleaned = existing.filter((p) => !seedIds.has(p.id) && !seedKeys.has(`${p.category}:${p.name}`.toLowerCase()));
-  const hasEveryCategory = PRODUCT_CATEGORIES.every((category) => existing.some((p) => p.category === category));
-  const hasVisibleImages = existing.some((p) => Boolean(p.image));
-
-  if (localStorage.getItem(PRODUCTS_SEEDED_KEY) && existing.length > 0 && hasEveryCategory && hasVisibleImages) return;
-
-  localStorage.setItem(PRODUCTS_KEY, JSON.stringify([...DEFAULT_PRODUCTS, ...cleaned]));
-  localStorage.setItem(PRODUCTS_SEEDED_KEY, "1");
-  window.dispatchEvent(new Event("rpg:store-update"));
+  // One-time purge of legacy demo/seed products.
+  if (!localStorage.getItem(PRODUCTS_PURGE_KEY)) {
+    const existing = read<Product>(PRODUCTS_KEY);
+    const cleaned = existing.filter((p) => !p.id.startsWith("seed-"));
+    localStorage.setItem(PRODUCTS_KEY, JSON.stringify(cleaned));
+    localStorage.setItem(PRODUCTS_PURGE_KEY, "1");
+    localStorage.setItem(PRODUCTS_SEEDED_KEY, "1");
+    window.dispatchEvent(new Event("rpg:store-update"));
+  }
 }
 
 function read<T>(key: string): T[] {

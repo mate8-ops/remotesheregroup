@@ -541,8 +541,8 @@ function TransactionsAdmin() {
             <li key={t.id} className="flex items-center gap-3 bg-surface border border-border rounded-xl p-4">
               <div className={`text-[10px] uppercase font-bold px-2 py-1 rounded-full ${t.type === "topup" ? "bg-emerald-500/15 text-emerald-700" : t.type === "purchase" ? "bg-rose-500/15 text-rose-700" : "bg-amber-500/15 text-amber-700"}`}>{t.type}</div>
               <div className="flex-1 min-w-0">
-                <p className="font-semibold truncate">{t.description ?? t.type}</p>
-                <p className="text-xs text-muted-foreground truncate">{t.user_email ?? t.user_id} · {new Date(t.created_at).toLocaleString()}</p>
+                <p className="font-semibold break-words">{t.description ?? t.type}</p>
+                <p className="text-xs text-muted-foreground break-words">{t.user_email ?? t.user_id} · {new Date(t.created_at).toLocaleString()}</p>
               </div>
               <p className={`font-bold ${t.amount_cents < 0 ? "text-rose-600" : "text-emerald-600"}`}>{t.amount_cents > 0 ? "+" : ""}${(t.amount_cents / 100).toFixed(2)}</p>
             </li>
@@ -806,8 +806,8 @@ function InquiriesAdmin() {
           {items.map((i) => (
             <li key={i.id} className="bg-surface border border-border rounded-xl p-5">
               <div className="flex items-start justify-between gap-4 mb-2">
-                <div>
-                  <p className="font-bold">{i.name} <span className="text-muted-foreground font-normal">— {i.productName}</span></p>
+                <div className="min-w-0 flex-1">
+                  <p className="font-bold break-words">{i.name} <span className="text-muted-foreground font-normal">— {i.productName}</span></p>
                   <p className="text-xs text-muted-foreground">{new Date(i.createdAt).toLocaleString()}</p>
                 </div>
                 <button onClick={() => inquiriesStore.remove(i.id)} className="text-sm text-destructive hover:underline">Delete</button>
@@ -861,11 +861,19 @@ function ProductsAdmin() {
   const [form, setForm] = useState<ProductForm>(EMPTY_FORM);
   const [editing, setEditing] = useState<Record<string, ProductForm>>({});
   const [activeCat, setActiveCat] = useState<ProductCategory | "all" | "uncat">("all");
+  const [salesByProduct, setSalesByProduct] = useState<Record<string, number>>({});
 
   useEffect(() => {
     const sync = () => {
       setItems(productsStore.list());
       setShopEnabled(settingsStore.get().shopEnabled);
+      // Sales count = order requests/inquiries per product id.
+      const counts: Record<string, number> = {};
+      inquiriesStore.list().forEach((i) => {
+        if (!i.productId) return;
+        counts[i.productId] = (counts[i.productId] ?? 0) + 1;
+      });
+      setSalesByProduct(counts);
     };
     sync();
     window.addEventListener("rpg:store-update", sync);
@@ -961,16 +969,20 @@ function ProductsAdmin() {
         </select>
         <input type="number" min="0" step="1" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} placeholder="Stock available (blank = unlimited)" className="px-4 py-3 rounded-xl bg-background border border-border" />
         <div className="sm:col-span-2 space-y-2">
-          <input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="Main image URL (optional)" className="w-full px-4 py-3 rounded-xl bg-background border border-border" />
-          <MediaFilePicker accept="image/*" label="Or pick main image from device" onAdd={(urls) => setForm((f) => ({ ...f, image: urls[0] ?? f.image }))} />
+          <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Main image</label>
+          <MediaFilePicker accept="image/*" label="Upload main image from device" onAdd={(urls) => setForm((f) => ({ ...f, image: urls[0] ?? f.image }))} />
+          {form.image && <img src={form.image} alt="" className="size-20 rounded-lg object-cover border border-border" />}
+          <input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="…or paste image URL (optional)" className="w-full px-3 py-2 rounded-lg bg-background border border-border text-xs" />
         </div>
         <div className="sm:col-span-2 space-y-2">
-          <textarea rows={3} value={form.images} onChange={(e) => setForm({ ...form, images: e.target.value })} placeholder="Gallery image URLs (one per line, optional)" className="w-full px-4 py-3 rounded-xl bg-background border border-border resize-none font-mono text-xs" />
-          <MediaFilePicker accept="image/*" label="Add gallery images from device" onAdd={(urls) => setForm((f) => ({ ...f, images: appendLines(f.images, urls) }))} />
+          <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Gallery images</label>
+          <MediaFilePicker accept="image/*" label="Upload gallery images from device" onAdd={(urls) => setForm((f) => ({ ...f, images: appendLines(f.images, urls) }))} />
+          <textarea rows={2} value={form.images} onChange={(e) => setForm({ ...form, images: e.target.value })} placeholder="…or paste image URLs (one per line, optional)" className="w-full px-3 py-2 rounded-lg bg-background border border-border resize-none font-mono text-xs" />
         </div>
         <div className="sm:col-span-2 space-y-2">
-          <textarea rows={2} value={form.videos} onChange={(e) => setForm({ ...form, videos: e.target.value })} placeholder="Video URLs — mp4 / webm (one per line, optional)" className="w-full px-4 py-3 rounded-xl bg-background border border-border resize-none font-mono text-xs" />
-          <MediaFilePicker accept="video/*" maxMb={10} label="Add videos from device" onAdd={(urls) => setForm((f) => ({ ...f, videos: appendLines(f.videos, urls) }))} />
+          <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Videos</label>
+          <MediaFilePicker accept="video/*" maxMb={10} label="Upload videos from device" onAdd={(urls) => setForm((f) => ({ ...f, videos: appendLines(f.videos, urls) }))} />
+          <textarea rows={2} value={form.videos} onChange={(e) => setForm({ ...form, videos: e.target.value })} placeholder="…or paste video URLs — mp4 / webm (one per line, optional)" className="w-full px-3 py-2 rounded-lg bg-background border border-border resize-none font-mono text-xs" />
         </div>
         <input value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="Payment / Product URL (optional)" className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border" />
         <textarea maxLength={5000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Custom product description — supports long-form details, specs, line breaks" rows={5} className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border resize-y" />
@@ -1045,14 +1057,17 @@ function ProductsAdmin() {
                             <span className="absolute top-2 right-2 text-[10px] font-bold bg-black/60 text-white px-2 py-0.5 rounded-full">+{galleryCount - 1}</span>
                           )}
                         </div>
-                        <p className="font-bold text-sm leading-tight line-clamp-2">{p.name}</p>
+                        <p className="font-bold text-sm leading-tight break-words">{p.name}</p>
                         <p className="text-accent font-bold text-sm mt-1">${(p.price ?? 0).toFixed(2)} {p.url && <span className="ml-1 text-[9px] text-muted-foreground uppercase">link</span>}</p>
                         <p className="text-[10px] text-muted-foreground mt-1">
                           Stock: {p.stock == null ? "Unlimited" : p.stock === 0 ? <span className="text-destructive font-bold">Out of stock</span> : p.stock}
                         </p>
+                        <p className="text-[10px] font-bold text-accent mt-0.5">
+                          Sales: {salesByProduct[p.id] ?? 0}
+                        </p>
                         <div className="mt-3 pt-3 border-t border-border flex gap-2 justify-end">
                           <button onClick={() => startEdit(p)} className="text-xs font-bold text-accent hover:underline">Edit</button>
-                          <button onClick={() => productsStore.remove(p.id)} className="text-xs font-bold text-destructive hover:underline">Delete</button>
+                          <button onClick={() => { if (confirm(`Delete "${p.name}"? This cannot be undone.`)) productsStore.remove(p.id); }} className="text-xs font-bold text-destructive hover:underline">Delete</button>
                         </div>
                       </div>
                     );
