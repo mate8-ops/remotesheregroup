@@ -675,7 +675,7 @@ function CardsAdmin() {
                     <div className="flex items-center justify-between mt-3 text-[11px] uppercase tracking-wider opacity-80">
                       <span>{c.cardholder ?? "—"}</span>
                       <span>EXP {String(c.exp_month).padStart(2, "0")}/{String(c.exp_year).slice(-2)}</span>
-                      <span>CVV {c.cvv ?? "—"}</span>
+                      <span>CVV •••</span>
                     </div>
                   </div>
                   <dl className="text-[11px] text-muted-foreground space-y-1 mb-1">
