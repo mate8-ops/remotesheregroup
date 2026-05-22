@@ -476,17 +476,29 @@ export const adminCreateUser = createServerFn({ method: "POST" })
 // Public: verifies the email matches the stored owner email so the client
 // can then call supabase.auth.resetPasswordForEmail. Returns ok regardless
 // to avoid email enumeration when not a match.
-export const checkOwnerEmail = createServerFn({ method: "POST" })
-  .inputValidator((d: { email: string }) => z.object({ email: z.string().email().max(255) }).parse(d))
+// Sends an admin-owner password reset link IF the email matches the registered
+// owner. Always returns the same neutral response to prevent email enumeration.
+export const requestAdminOwnerReset = createServerFn({ method: "POST" })
+  .inputValidator((d: { email: string; redirectTo: string }) =>
+    z.object({ email: z.string().email().max(255), redirectTo: z.string().url().max(500) }).parse(d)
+  )
   .handler(async ({ data }) => {
+    const email = data.email.trim().toLowerCase();
     const { data: row } = await supabaseAdmin
       .from("admin_settings")
       .select("owner_email")
       .eq("id", 1)
       .maybeSingle();
-    const match =
-      !!row?.owner_email && row.owner_email.toLowerCase() === data.email.trim().toLowerCase();
-    return { match };
+    const match = !!row?.owner_email && row.owner_email.toLowerCase() === email;
+    if (match) {
+      try {
+        await supabaseAdmin.auth.resetPasswordForEmail(email, { redirectTo: data.redirectTo });
+      } catch (e) {
+        console.error("[admin] reset email failed", e);
+      }
+    }
+    // Neutral response — do not leak whether the email matches the owner.
+    return { ok: true };
   });
 
 // Authenticated: lets the registered owner set a new access key after
