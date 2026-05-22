@@ -139,7 +139,7 @@ function ApplyPage() {
       hasInternetAndComputer: form.hasInternetAndComputer,
       legallyAuthorized: form.legallyAuthorized,
       resumeName: form.resumeName.slice(0, 200),
-      idName: form.idName.slice(0, 200),
+      idName: [form.idType, form.idFrontName && `front: ${form.idFrontName}`, form.idBackName && `back: ${form.idBackName}`].filter(Boolean).join(" — ").slice(0, 300),
       agreedNoGuarantee: form.agreedNoGuarantee,
       agreedAccurate: form.agreedAccurate,
     });
