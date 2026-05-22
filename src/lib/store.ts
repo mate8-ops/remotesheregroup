@@ -291,7 +291,7 @@ export const applicationsStore = {
   updateStatus: async (id: string, status: ApplicationStatus, adminNote?: string | null) => {
     const patch: Record<string, any> = { status };
     if (adminNote !== undefined) patch.admin_note = adminNote;
-    const { error } = await supabase.from("applications").update(patch).eq("id", id);
+    const { error } = await supabase.from("applications").update(patch as any).eq("id", id);
     if (error) { console.error("[applications] updateStatus", error); throw error; }
     await refreshApplications();
   },
