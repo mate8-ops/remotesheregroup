@@ -27,6 +27,15 @@ function money(cents: number) {
   return `$${(cents / 100).toFixed(2)}`;
 }
 
+function escHtml(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function buildHtml(opts: {
   title: string;
   intro: string;
@@ -38,7 +47,7 @@ function buildHtml(opts: {
     .map(
       (i) => `
       <tr>
-        <td style="padding:8px;border-bottom:1px solid #eee">${i.name}</td>
+        <td style="padding:8px;border-bottom:1px solid #eee">${escHtml(i.name)}</td>
         <td style="padding:8px;border-bottom:1px solid #eee;text-align:center">${i.qty}</td>
         <td style="padding:8px;border-bottom:1px solid #eee;text-align:right">${money(Math.round(i.price * 100))}</td>
         <td style="padding:8px;border-bottom:1px solid #eee;text-align:right">${money(Math.round(i.price * 100) * i.qty)}</td>
@@ -47,15 +56,15 @@ function buildHtml(opts: {
     .join("");
 
   return `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#111">
-    <h2 style="margin:0 0 8px">${opts.title}</h2>
-    <p style="color:#555;margin:0 0 16px">${opts.intro}</p>
-    <p style="margin:0 0 4px"><b>Request ID:</b> ${opts.reqId}</p>
+    <h2 style="margin:0 0 8px">${escHtml(opts.title)}</h2>
+    <p style="color:#555;margin:0 0 16px">${escHtml(opts.intro)}</p>
+    <p style="margin:0 0 4px"><b>Request ID:</b> ${escHtml(opts.reqId)}</p>
     <h3 style="margin:20px 0 6px">Customer</h3>
-    <p style="margin:2px 0"><b>Name:</b> ${opts.data.fullName}</p>
-    <p style="margin:2px 0"><b>Email:</b> ${opts.data.email}</p>
-    <p style="margin:2px 0"><b>Phone:</b> ${opts.data.phone}</p>
-    <p style="margin:2px 0"><b>Delivery address:</b><br/>${opts.data.address.replace(/\n/g, "<br/>")}</p>
-    ${opts.data.notes ? `<p style="margin:8px 0"><b>Notes:</b><br/>${opts.data.notes.replace(/\n/g, "<br/>")}</p>` : ""}
+    <p style="margin:2px 0"><b>Name:</b> ${escHtml(opts.data.fullName)}</p>
+    <p style="margin:2px 0"><b>Email:</b> ${escHtml(opts.data.email)}</p>
+    <p style="margin:2px 0"><b>Phone:</b> ${escHtml(opts.data.phone)}</p>
+    <p style="margin:2px 0"><b>Delivery address:</b><br/>${escHtml(opts.data.address).replace(/\n/g, "<br/>")}</p>
+    ${opts.data.notes ? `<p style="margin:8px 0"><b>Notes:</b><br/>${escHtml(opts.data.notes).replace(/\n/g, "<br/>")}</p>` : ""}
     <h3 style="margin:20px 0 6px">Items</h3>
     <table style="width:100%;border-collapse:collapse;font-size:14px">
       <thead>
