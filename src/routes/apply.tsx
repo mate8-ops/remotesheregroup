@@ -399,7 +399,7 @@ function ApplyPage() {
                     <Row k="Schedule" v={form.workSchedule} />
                     <Row k="Start date" v={form.startDate} />
                     <Row k="Years experience" v={form.yearsExperience} />
-                    <Row k="Resume" v={form.resumeName || "—"} />
+                    <Row k="Documents" v={docs.length ? `${docs.length} file${docs.length === 1 ? "" : "s"} attached` : "—"} />
                   </ul>
 
                   <label className="flex items-start gap-3 cursor-pointer">
