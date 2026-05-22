@@ -219,12 +219,9 @@ function AdminPage() {
     setResetMsg(null);
     try {
       const email = resetEmail.trim().toLowerCase();
-      const r = await checkOwner({ data: { email } });
-      if (r.match) {
-        await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/admin/reset-key`,
-        });
-      }
+      await requestOwnerReset({
+        data: { email, redirectTo: `${window.location.origin}/admin/reset-key` },
+      });
       setResetMsg("If that email is the registered admin owner, a reset link has been sent.");
     } catch {
       setResetMsg("Could not send reset link. Try again.");
