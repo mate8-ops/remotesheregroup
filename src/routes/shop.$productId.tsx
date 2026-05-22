@@ -78,6 +78,17 @@ function ProductPage() {
     );
   }
 
+  const galleryImages = [product.image, ...(product.images ?? [])].filter(Boolean) as string[];
+  const galleryVideos = product.videos ?? [];
+  const [activeMedia, setActiveMediaFn] = [
+    // inline display index — derived
+    0,
+    (_: number) => {},
+  ];
+
+  return null as any;
+}
+
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <ShopHeader />
