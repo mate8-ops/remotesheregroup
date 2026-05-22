@@ -1245,6 +1245,7 @@ function joinLines(arr?: string[]): string {
 }
 
 function ProductsAdmin() {
+  const { isSeller, loading: rolesLoading } = useIsSeller();
   const [items, setItems] = useState<Product[]>([]);
   const [shopEnabled, setShopEnabled] = useState(true);
   const [form, setForm] = useState<ProductForm>(EMPTY_FORM);
