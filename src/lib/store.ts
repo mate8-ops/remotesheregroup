@@ -333,9 +333,20 @@ export const applicationsStore = {
     await refreshApplications();
   },
   remove: async (id: string) => {
-    const { error } = await supabase.from("applications").delete().eq("id", id);
+    // Soft-delete to recycle bin.
+    const { error } = await supabase.from("applications").update({ deleted_at: new Date().toISOString() } as any).eq("id", id);
     if (error) { console.error("[applications] remove", error); throw error; }
     await refreshApplications();
+  },
+  listDeleted: () => listDeletedApplicationsImpl(),
+  restore: async (id: string) => {
+    const { error } = await supabase.from("applications").update({ deleted_at: null } as any).eq("id", id);
+    if (error) { console.error("[applications] restore", error); throw error; }
+    await refreshApplications();
+  },
+  purge: async (id: string) => {
+    const { error } = await supabase.from("applications").delete().eq("id", id);
+    if (error) { console.error("[applications] purge", error); throw error; }
   },
 };
 
