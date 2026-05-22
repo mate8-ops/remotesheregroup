@@ -30,7 +30,9 @@ import {
 import { adminSendNotification } from "@/lib/notifications.functions";
 import { adminListSellers, adminGrantSeller, adminRevokeSeller, adminListSellersDetailed } from "@/lib/sellers.functions";
 import { supabase } from "@/integrations/supabase/client";
-import { useIsSeller } from "@/lib/useUserRoles";
+import { useIsSeller, useUserRoles } from "@/lib/useUserRoles";
+import { useAuth } from "@/lib/auth";
+
 import { toast } from "sonner";
 import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard, Trash2, RotateCcw, KeyRound, UserPlus, Eye, EyeOff, Store } from "lucide-react";
 import { MediaFilePicker } from "@/components/MediaFilePicker";
