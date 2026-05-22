@@ -806,8 +806,8 @@ function InquiriesAdmin() {
           {items.map((i) => (
             <li key={i.id} className="bg-surface border border-border rounded-xl p-5">
               <div className="flex items-start justify-between gap-4 mb-2">
-                <div>
-                  <p className="font-bold">{i.name} <span className="text-muted-foreground font-normal">— {i.productName}</span></p>
+                <div className="min-w-0 flex-1">
+                  <p className="font-bold break-words">{i.name} <span className="text-muted-foreground font-normal">— {i.productName}</span></p>
                   <p className="text-xs text-muted-foreground">{new Date(i.createdAt).toLocaleString()}</p>
                 </div>
                 <button onClick={() => inquiriesStore.remove(i.id)} className="text-sm text-destructive hover:underline">Delete</button>
