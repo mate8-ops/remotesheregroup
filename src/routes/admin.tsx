@@ -298,6 +298,7 @@ function SettingsAdmin() {
   const getSettings = useServerFn(adminGetSettings);
   const changeKey = useServerFn(adminChangeAccessKey);
   const setOwner = useServerFn(adminSetOwnerEmail);
+  const updateCreds = useServerFn(adminUpdateOwnerCredentials);
 
   const [ownerEmail, setOwnerEmail] = useState<string | null>(null);
   const [newOwner, setNewOwner] = useState("");
@@ -305,7 +306,31 @@ function SettingsAdmin() {
   const [confirmKey, setConfirmKey] = useState("");
   const [keyMsg, setKeyMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [ownerMsg, setOwnerMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [credsEmail, setCredsEmail] = useState("");
+  const [credsPassword, setCredsPassword] = useState("");
+  const [credsMsg, setCredsMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const onUpdateCreds = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCredsMsg(null);
+    if (!credsEmail && !credsPassword) {
+      return setCredsMsg({ ok: false, text: "Enter a new email or password." });
+    }
+    setBusy(true);
+    try {
+      await updateCreds({ data: {
+        adminKey: getAdminKey(),
+        newEmail: credsEmail.trim() || undefined,
+        newPassword: credsPassword || undefined,
+      } });
+      setCredsMsg({ ok: true, text: "Admin login updated. Use the new credentials next time." });
+      setCredsEmail(""); setCredsPassword("");
+      await loadSettings();
+    } catch (e: any) {
+      setCredsMsg({ ok: false, text: e?.message ?? "Failed to update credentials." });
+    } finally { setBusy(false); }
+  };
 
   const loadSettings = async () => {
     try {
