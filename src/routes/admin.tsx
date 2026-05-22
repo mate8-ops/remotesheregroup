@@ -422,6 +422,25 @@ function SettingsAdmin() {
         </form>
         {ownerMsg && <p className={`text-sm mt-3 ${ownerMsg.ok ? "text-accent" : "text-destructive"}`}>{ownerMsg.text}</p>}
       </div>
+
+      <div className="bg-surface border border-border rounded-2xl p-6">
+        <div className="flex items-center gap-2 mb-1">
+          <KeyRound className="size-5 text-accent" />
+          <h3 className="font-bold">Admin login email & password</h3>
+        </div>
+        <p className="text-sm text-muted-foreground mb-4">
+          Updates the sign-in credentials for the registered owner account ({ownerEmail ?? "no owner set"}).
+          Leave a field blank to keep it unchanged.
+        </p>
+        <form onSubmit={onUpdateCreds} className="grid sm:grid-cols-2 gap-3">
+          <input type="email" value={credsEmail} onChange={(e) => setCredsEmail(e.target.value)} placeholder="New email (optional)" className="px-4 py-2.5 rounded-xl bg-background border border-border" />
+          <input type="password" value={credsPassword} onChange={(e) => setCredsPassword(e.target.value)} placeholder="New password (min 6, optional)" className="px-4 py-2.5 rounded-xl bg-background border border-border" />
+          <div className="sm:col-span-2 flex items-center justify-between gap-3">
+            {credsMsg ? <p className={`text-sm ${credsMsg.ok ? "text-accent" : "text-destructive"}`}>{credsMsg.text}</p> : <span />}
+            <button type="submit" disabled={busy || (!credsEmail && !credsPassword)} className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold disabled:opacity-60">Update login</button>
+          </div>
+        </form>
+      </div>
     </section>
   );
 }
