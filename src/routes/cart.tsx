@@ -206,25 +206,6 @@ function CartPage() {
 
 
 
-      {stripeStatus !== "idle" && (
-        <div className="fixed inset-0 z-50 bg-background/90 backdrop-blur-sm flex items-center justify-center p-6">
-          <div className="bg-surface border border-border rounded-2xl p-10 max-w-md w-full text-center">
-            {stripeStatus === "loading" ? (
-              <>
-                <Loader2 className="size-10 mx-auto mb-4 animate-spin text-primary" />
-                <h2 className="text-xl font-bold mb-2">Connecting to Stripe…</h2>
-                <p className="text-sm text-muted-foreground">Securely redirecting you to the payment page. Please don't close this window.</p>
-              </>
-            ) : (
-              <>
-                <div className="size-12 mx-auto mb-4 rounded-full bg-destructive/10 text-destructive flex items-center justify-center text-2xl font-bold">!</div>
-                <h2 className="text-xl font-bold mb-2">Payment failed</h2>
-                <p className="text-sm text-muted-foreground">We couldn't reach the Stripe payment service. You haven't been charged. Returning you to your cart…</p>
-              </>
-            )}
-          </div>
-        </div>
-      )}
       {showRequest && (
         <RequestModal
           onClose={() => setShowRequest(false)}
