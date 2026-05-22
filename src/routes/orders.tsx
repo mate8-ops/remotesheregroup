@@ -37,8 +37,10 @@ type RefundReq = {
 
 function OrdersPage() {
   const fetchPurchases = useServerFn(listMyPurchases);
+  const fetchRequests = useServerFn(listMyPurchaseRequests);
   const [items, setItems] = useState<Tx[]>([]);
   const [reqs, setReqs] = useState<RefundReq[]>([]);
+  const [pReqs, setPReqs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [err] = useState<string | null>(null);
   const [msg] = useState<string | null>(null);
@@ -46,9 +48,10 @@ function OrdersPage() {
   const load = async () => {
     setLoading(true);
     try {
-      const r = await fetchPurchases();
+      const [r, pr] = await Promise.all([fetchPurchases(), fetchRequests().catch(() => [])]);
       setItems(r.items as Tx[]);
       setReqs((r.refundRequests ?? []) as RefundReq[]);
+      setPReqs(pr as any[]);
     } finally {
       setLoading(false);
     }
