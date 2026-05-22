@@ -28,10 +28,10 @@ import {
   checkOwnerEmail, getAccessKeyIfAdmin, adminUpdateOwnerCredentials,
 } from "@/lib/admin.functions";
 import { adminSendNotification } from "@/lib/notifications.functions";
-import { adminListSellers, adminGrantSeller, adminRevokeSeller } from "@/lib/sellers.functions";
+import { adminListSellers, adminGrantSeller, adminRevokeSeller, adminListSellersDetailed } from "@/lib/sellers.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard, Trash2, RotateCcw, KeyRound, UserPlus, Eye, EyeOff } from "lucide-react";
+import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard, Trash2, RotateCcw, KeyRound, UserPlus, Eye, EyeOff, Store } from "lucide-react";
 import { MediaFilePicker } from "@/components/MediaFilePicker";
 import logoMark from "@/assets/logo-remotesphere.png";
 
@@ -94,11 +94,12 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-type Tab = "settings" | "users" | "transactions" | "cards" | "recycle" | "refunds" | "products" | "jobs" | "applications" | "inquiries" | "notifications";
+type Tab = "settings" | "users" | "sellers" | "transactions" | "cards" | "recycle" | "refunds" | "products" | "jobs" | "applications" | "inquiries" | "notifications";
 
 const TABS: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "settings", label: "Settings", icon: SettingsIcon },
   { id: "users", label: "Users", icon: UsersIcon },
+  { id: "sellers", label: "Sellers", icon: Store },
   { id: "transactions", label: "Transactions", icon: Receipt },
   { id: "cards", label: "Saved cards", icon: CreditCard },
   { id: "recycle", label: "Recycle bin", icon: Trash2 },
@@ -380,6 +381,7 @@ function AdminPage() {
         <main className={`flex-1 min-w-0 transition ${navOpen ? "blur-sm lg:blur-none pointer-events-none select-none" : ""}`}>
           {tab === "settings" && <SettingsAdmin />}
           {tab === "users" && <UsersAdmin />}
+          {tab === "sellers" && <SellersAdmin />}
           {tab === "transactions" && <TransactionsAdmin />}
           {tab === "cards" && <CardsAdmin />}
           {tab === "recycle" && <RecycleBinAdmin />}
@@ -696,6 +698,81 @@ function UsersAdmin() {
                   <button onClick={() => onAdjust(u)} className="text-xs font-bold px-3 py-2 rounded-lg border border-border hover:bg-muted">Adjust</button>
                   <button onClick={() => onDelete(u)} className="text-xs font-bold px-3 py-2 rounded-lg border border-destructive/40 text-destructive hover:bg-destructive/10">Delete</button>
                 </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
+// ============= SELLERS =============
+type SellerRow = { id: string; email: string | null; full_name: string | null; granted_at: string; product_count: number };
+
+function SellersAdmin() {
+  const list = useServerFn(adminListSellersDetailed);
+  const revoke = useServerFn(adminRevokeSeller);
+  const [items, setItems] = useState<SellerRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState<string | null>(null);
+  const [filter, setFilter] = useState("");
+
+  const load = async () => {
+    setLoading(true); setErr(null);
+    try {
+      const r = await list({ data: { adminKey: getAdminKey() } });
+      setItems(r.items as SellerRow[]);
+    } catch (e: any) { setErr(e?.message ?? "Failed to load sellers"); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { void load(); }, []);
+
+  const filtered = useMemo(() => {
+    const q = filter.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter((u) => (u.email ?? "").toLowerCase().includes(q) || (u.full_name ?? "").toLowerCase().includes(q));
+  }, [items, filter]);
+
+  const onRevoke = async (u: SellerRow) => {
+    if (!confirm(`Revoke seller access for ${u.email ?? u.id}?`)) return;
+    try {
+      await revoke({ data: { adminKey: getAdminKey(), userId: u.id } });
+      toast.success("Seller access revoked");
+      await load();
+    } catch (e: any) { toast.error(e?.message ?? "Failed"); }
+  };
+
+  return (
+    <section>
+      <SectionHeader title="Approved sellers" subtitle="Users who can add products to the store." />
+      <div className="flex flex-wrap gap-3 mb-4">
+        <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search by name or email" className="flex-1 min-w-[200px] px-4 py-2.5 rounded-xl bg-surface border border-border" />
+        <button onClick={load} className="px-4 py-2.5 rounded-xl border border-border font-semibold hover:bg-muted">Refresh</button>
+      </div>
+      {err && <p className="text-sm text-destructive mb-3">{err}</p>}
+      {loading ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : filtered.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No approved sellers yet. Approve users from the Users tab.</p>
+      ) : (
+        <div className="bg-surface border border-border rounded-2xl overflow-hidden">
+          <ul className="divide-y divide-border">
+            {filtered.map((u) => (
+              <li key={u.id} className="p-4 flex items-center gap-4 flex-wrap">
+                <div className="size-10 rounded-full bg-accent/15 text-accent font-bold inline-flex items-center justify-center">
+                  {(u.full_name || u.email || "?").charAt(0).toUpperCase()}
+                </div>
+                <div className="flex-1 min-w-[180px]">
+                  <p className="font-bold truncate">{u.full_name || "—"}</p>
+                  <p className="text-xs text-muted-foreground truncate">{u.email ?? u.id}</p>
+                  <p className="text-[10px] text-muted-foreground mt-0.5">Approved {new Date(u.granted_at).toLocaleDateString()}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs text-muted-foreground">Products</p>
+                  <p className="font-bold">{u.product_count}</p>
+                </div>
+                <button onClick={() => onRevoke(u)} className="text-xs font-bold px-3 py-2 rounded-lg border border-destructive/40 text-destructive hover:bg-destructive/10">Revoke seller</button>
               </li>
             ))}
           </ul>
