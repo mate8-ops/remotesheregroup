@@ -44,7 +44,9 @@ type FormState = {
   legallyAuthorized: string;
   // Documents
   resumeName: string;
-  idName: string;
+  idType: string;
+  idFrontName: string;
+  idBackName: string;
   // Agreements
   agreedNoGuarantee: boolean;
   agreedAccurate: boolean;
