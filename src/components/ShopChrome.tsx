@@ -128,8 +128,7 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
             </SheetTrigger>
             <SheetContent side="right" className="w-full sm:max-w-sm bg-surface border-l border-border overflow-y-auto p-0">
               <div className="p-6 border-b border-border flex items-center gap-2.5">
-                <img src={logoMark} alt="RemoteSphere logo" width={32} height={32} className="size-8 object-contain" />
-                <span className="font-display text-xl font-bold italic">REMOTESPHERE</span>
+                <img src={logoMark} alt="Remote Sphere Group logo" width={32} height={32} className="size-8 object-contain" />
               </div>
               <div className="p-6 space-y-8">
                 <div>
@@ -138,26 +137,33 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                     <li><Link to="/" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Home</Link></li>
                     <li><Link to="/" hash="jobs" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Remote Jobs</Link></li>
                     <li><Link to="/shop" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Shop</Link></li>
-                    <li><Link to="/apply" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Apply</Link></li>
-                    <li><Link to="/cart" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Cart{cartCount > 0 ? ` (${cartCount})` : ""}</Link></li>
-                    {user ? (
-                      <>
-                        <li><Link to="/orders" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Orders</Link></li>
-                        <li><Link to="/wallet" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Wallet</Link></li>
-                       <li><Link to="/profile" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Profile</Link></li>
-                       <li><Link to="/addresses" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Delivery addresses</Link></li>
-                        <li><button onClick={() => { setOpen(false); signOut(); }} className="block py-2 text-lg font-semibold hover:text-accent text-left w-full">Sign out</button></li>
-                      </>
-                    ) : (
-                      <>
-                        <li><Link to="/login" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Sign in</Link></li>
-                        <li><Link to="/signup" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Sign up</Link></li>
-                      </>
-                    )}
                     <li><Link to="/" hash="about" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">About</Link></li>
                     <li><Link to="/" hash="contact" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Contact</Link></li>
                   </ul>
                 </div>
+                {user && (
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Account</h3>
+                    <ul className="space-y-1">
+                      <li><Link to="/cart" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Cart{cartCount > 0 ? ` (${cartCount})` : ""}</Link></li>
+                      <li><Link to="/orders" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Orders</Link></li>
+                      <li><Link to="/wallet" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Wallet</Link></li>
+                      <li><Link to="/profile" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Profile</Link></li>
+                      <li><Link to="/addresses" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Delivery addresses</Link></li>
+                      <li><button onClick={() => { setOpen(false); signOut(); }} className="block py-2 text-base font-semibold hover:text-accent text-left w-full">Sign out</button></li>
+                    </ul>
+                  </div>
+                )}
+                {!user && (
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Account</h3>
+                    <ul className="space-y-1">
+                      <li><Link to="/login" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Sign in</Link></li>
+                      <li><Link to="/signup" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Sign up</Link></li>
+                    </ul>
+                  </div>
+                )}
+
 
                 <div>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Catalogs</h3>
