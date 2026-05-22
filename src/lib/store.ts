@@ -204,9 +204,20 @@ export const productsStore = {
     await refreshProducts();
   },
   remove: async (id: string) => {
-    const { error } = await supabase.from("products").delete().eq("id", id);
+    // Soft-delete to recycle bin.
+    const { error } = await supabase.from("products").update({ deleted_at: new Date().toISOString() } as any).eq("id", id);
     if (error) { console.error("[products] remove", error); throw error; }
     await refreshProducts();
+  },
+  listDeleted: () => listDeletedProductsImpl(),
+  restore: async (id: string) => {
+    const { error } = await supabase.from("products").update({ deleted_at: null } as any).eq("id", id);
+    if (error) { console.error("[products] restore", error); throw error; }
+    await refreshProducts();
+  },
+  purge: async (id: string) => {
+    const { error } = await supabase.from("products").delete().eq("id", id);
+    if (error) { console.error("[products] purge", error); throw error; }
   },
 };
 
