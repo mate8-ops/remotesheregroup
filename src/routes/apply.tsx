@@ -375,52 +375,18 @@ function ApplyPage() {
               )}
 
               {step === 5 && (
-                <Section title="Document Uploads" desc="Attach your resume and (optionally) ID.">
-                  <Field label="Resume / CV" required>
-                    <FileInput
-                      accept=".pdf,.doc,.docx"
-                      value={form.resumeName}
-                      onChange={(name) => update("resumeName", name)}
-                      hint="PDF, DOC or DOCX"
-                    />
-                  </Field>
-                  <Field label="Government-issued ID Type (Optional)">
-                    <select
-                      className="apply-input"
-                      value={form.idType}
-                      onChange={(e) => update("idType", e.target.value)}
-                    >
-                      <option value="">Select document type…</option>
-                      <option value="Passport">Passport</option>
-                      <option value="Driver's License">Driver's License</option>
-                      <option value="National ID Card">National ID Card</option>
-                      <option value="Residence Permit">Residence Permit</option>
-                      <option value="Other">Other government-issued ID</option>
-                    </select>
-                  </Field>
-                  <div className="grid sm:grid-cols-2 gap-5">
-                    <Field label="ID — Front">
-                      <FileInput
-                        accept="image/*,.pdf"
-                        value={form.idFrontName}
-                        onChange={(name) => update("idFrontName", name)}
-                        hint="Image or PDF"
-                      />
-                    </Field>
-                    <Field label="ID — Back">
-                      <FileInput
-                        accept="image/*,.pdf"
-                        value={form.idBackName}
-                        onChange={(name) => update("idBackName", name)}
-                        hint="Image or PDF"
-                      />
-                    </Field>
-                  </div>
+                <Section title="Document Uploads" desc="Attach your resume, government ID (front + back), and any additional documents — you can select multiple files at once.">
+                  <MultiDocPicker
+                    folder={user?.id ?? "anon"}
+                    value={docs}
+                    onChange={setDocs}
+                  />
                   <p className="text-xs text-muted-foreground bg-background border border-border rounded-xl p-3">
-                    Note: file metadata is recorded with your application. Our team will follow up by email to collect the full document securely.
+                    Files are uploaded securely to your application record. You can add more or remove uploads before submitting.
                   </p>
                 </Section>
               )}
+
 
               {step === 6 && (
                 <Section title="Review & Agreement" desc="Confirm and submit.">
@@ -433,7 +399,7 @@ function ApplyPage() {
                     <Row k="Schedule" v={form.workSchedule} />
                     <Row k="Start date" v={form.startDate} />
                     <Row k="Years experience" v={form.yearsExperience} />
-                    <Row k="Resume" v={form.resumeName || "—"} />
+                    <Row k="Documents" v={docs.length ? `${docs.length} file${docs.length === 1 ? "" : "s"} attached` : "—"} />
                   </ul>
 
                   <label className="flex items-start gap-3 cursor-pointer">

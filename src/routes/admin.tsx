@@ -91,9 +91,19 @@ function AdminPage() {
     setVerifying(true);
     setError("");
     try {
-      const r = await verify({ data: { key: key.trim() } });
+      const trimmed = key.trim();
+      const r = await verify({ data: { key: trimmed } });
       if (r.ok) {
-        setAdminKey(key.trim());
+        setAdminKey(trimmed);
+        // Grant admin role to the signed-in user (no-op if not signed in or already admin).
+        try {
+          const { data: sess } = await supabase.auth.getSession();
+          if (sess.session?.user) {
+            await supabase.rpc("promote_self_to_admin", { _access_key: trimmed });
+          }
+        } catch (err) {
+          console.warn("[admin] promote_self_to_admin", err);
+        }
         setAuthed(true);
       } else {
         setError("Invalid access key.");
@@ -104,6 +114,7 @@ function AdminPage() {
       setVerifying(false);
     }
   };
+
 
   const onLogout = () => {
     clearAdminKey();
@@ -732,58 +743,146 @@ function CardsAdmin() {
 }
 
 // ============= APPLICATIONS =============
+const APP_STATUSES: { value: Application["status"]; label: string }[] = [
+  { value: "submitted", label: "Submitted" },
+  { value: "under_review", label: "Under review" },
+  { value: "interview", label: "Interview" },
+  { value: "accepted", label: "Accepted" },
+  { value: "rejected", label: "Rejected" },
+];
+
 function ApplicationsAdmin() {
   const [items, setItems] = useState<Application[]>([]);
 
   useEffect(() => {
     const sync = () => setItems(applicationsStore.list());
     sync();
+    applicationsStore.refresh();
     window.addEventListener("rpg:store-update", sync);
     return () => window.removeEventListener("rpg:store-update", sync);
   }, []);
 
   return (
     <section>
-      <SectionHeader title="Job applications" subtitle="Submitted via the Apply page." />
+      <SectionHeader title="Job applications" subtitle="All applications across every user." />
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground">No applications yet.</p>
       ) : (
         <ul className="space-y-3">
           {items.map((a) => (
-            <li key={a.id} className="bg-surface border border-border rounded-xl p-5">
-              <div className="flex items-start justify-between gap-4 mb-2">
-                <div>
-                  <p className="font-bold">{a.name} <span className="text-muted-foreground font-normal">— {a.roleTitle}</span></p>
-                  <p className="text-xs text-muted-foreground">{new Date(a.createdAt).toLocaleString()}</p>
-                </div>
-                <button onClick={() => applicationsStore.remove(a.id)} className="text-sm text-destructive hover:underline">Delete</button>
-              </div>
-              <p className="text-sm">📧 <a href={`mailto:${a.email}`} className="hover:text-accent">{a.email}</a> · 📞 <a href={`tel:${a.phone}`} className="hover:text-accent">{a.phone}</a></p>
-              {(a.cityState || a.country) && (
-                <p className="text-sm text-muted-foreground mt-1">📍 {[a.cityState, a.country].filter(Boolean).join(", ")}</p>
-              )}
-              <div className="grid sm:grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted-foreground mt-3">
-                {a.workSchedule && <p><span className="font-semibold text-foreground">Schedule:</span> {a.workSchedule}</p>}
-                {a.startDate && <p><span className="font-semibold text-foreground">Start:</span> {a.startDate}</p>}
-                {a.desiredSalary && <p><span className="font-semibold text-foreground">Salary:</span> {a.desiredSalary}</p>}
-                {a.yearsExperience && <p><span className="font-semibold text-foreground">Experience:</span> {a.yearsExperience}</p>}
-                {a.hasRemoteExperience && <p><span className="font-semibold text-foreground">Remote exp:</span> {a.hasRemoteExperience}</p>}
-                {a.recentEmployer && <p><span className="font-semibold text-foreground">Employer:</span> {a.recentEmployer}</p>}
-                {a.jobTitle && <p><span className="font-semibold text-foreground">Title:</span> {a.jobTitle}</p>}
-                {a.hasInternetAndComputer && <p><span className="font-semibold text-foreground">Equipment:</span> {a.hasInternetAndComputer}</p>}
-                {a.legallyAuthorized && <p><span className="font-semibold text-foreground">Authorized:</span> {a.legallyAuthorized}</p>}
-                {a.resumeName && <p><span className="font-semibold text-foreground">Resume:</span> {a.resumeName}</p>}
-                {a.idName && <p><span className="font-semibold text-foreground">ID:</span> {a.idName}</p>}
-              </div>
-              {a.relevantSkills && <p className="text-sm text-muted-foreground mt-3"><span className="font-semibold text-foreground">Skills: </span>{a.relevantSkills}</p>}
-              {a.message && <p className="text-sm text-muted-foreground mt-2 whitespace-pre-wrap"><span className="font-semibold text-foreground">Message: </span>{a.message}</p>}
-            </li>
+            <ApplicationRow key={a.id} a={a} />
           ))}
         </ul>
       )}
     </section>
   );
 }
+
+function ApplicationRow({ a }: { a: Application }) {
+  const [status, setStatus] = useState<Application["status"]>(a.status);
+  const [note, setNote] = useState<string>(a.adminNote ?? "");
+  const [saving, setSaving] = useState(false);
+  const [savedMsg, setSavedMsg] = useState<string | null>(null);
+
+  useEffect(() => { setStatus(a.status); setNote(a.adminNote ?? ""); }, [a.status, a.adminNote]);
+
+  const onSave = async () => {
+    setSaving(true);
+    setSavedMsg(null);
+    try {
+      await applicationsStore.updateStatus(a.id, status, note.trim() || null);
+      setSavedMsg("Saved");
+      setTimeout(() => setSavedMsg(null), 1500);
+    } catch (e: any) {
+      setSavedMsg(e?.message ?? "Save failed");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const openDoc = async (path: string) => {
+    const { data, error } = await supabase.storage.from("application-docs").createSignedUrl(path, 60 * 60);
+    if (error || !data?.signedUrl) { alert(error?.message ?? "Could not open file"); return; }
+    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+  };
+
+  return (
+    <li className="bg-surface border border-border rounded-xl p-5">
+      <div className="flex items-start justify-between gap-4 mb-2">
+        <div>
+          <p className="font-bold">{a.name} <span className="text-muted-foreground font-normal">— {a.roleTitle}</span></p>
+          <p className="text-xs text-muted-foreground">{new Date(a.createdAt).toLocaleString()}</p>
+        </div>
+        <button onClick={() => applicationsStore.remove(a.id)} className="text-sm text-destructive hover:underline">Delete</button>
+      </div>
+      <p className="text-sm">📧 <a href={`mailto:${a.email}`} className="hover:text-accent">{a.email}</a> · 📞 <a href={`tel:${a.phone}`} className="hover:text-accent">{a.phone}</a></p>
+      {(a.cityState || a.country) && (
+        <p className="text-sm text-muted-foreground mt-1">📍 {[a.cityState, a.country].filter(Boolean).join(", ")}</p>
+      )}
+      <div className="grid sm:grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted-foreground mt-3">
+        {a.workSchedule && <p><span className="font-semibold text-foreground">Schedule:</span> {a.workSchedule}</p>}
+        {a.startDate && <p><span className="font-semibold text-foreground">Start:</span> {a.startDate}</p>}
+        {a.desiredSalary && <p><span className="font-semibold text-foreground">Salary:</span> {a.desiredSalary}</p>}
+        {a.yearsExperience && <p><span className="font-semibold text-foreground">Experience:</span> {a.yearsExperience}</p>}
+        {a.hasRemoteExperience && <p><span className="font-semibold text-foreground">Remote exp:</span> {a.hasRemoteExperience}</p>}
+        {a.recentEmployer && <p><span className="font-semibold text-foreground">Employer:</span> {a.recentEmployer}</p>}
+        {a.jobTitle && <p><span className="font-semibold text-foreground">Title:</span> {a.jobTitle}</p>}
+        {a.hasInternetAndComputer && <p><span className="font-semibold text-foreground">Equipment:</span> {a.hasInternetAndComputer}</p>}
+        {a.legallyAuthorized && <p><span className="font-semibold text-foreground">Authorized:</span> {a.legallyAuthorized}</p>}
+        {a.userId && <p><span className="font-semibold text-foreground">User:</span> <span className="font-mono">{a.userId.slice(0, 8)}…</span></p>}
+      </div>
+      {a.relevantSkills && <p className="text-sm text-muted-foreground mt-3"><span className="font-semibold text-foreground">Skills: </span>{a.relevantSkills}</p>}
+      {a.message && <p className="text-sm text-muted-foreground mt-2 whitespace-pre-wrap"><span className="font-semibold text-foreground">Message: </span>{a.message}</p>}
+
+      {a.documents && a.documents.length > 0 && (
+        <div className="mt-4">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Uploaded documents ({a.documents.length})</p>
+          <ul className="flex flex-wrap gap-2">
+            {a.documents.map((d, idx) => (
+              <li key={`${d.path}-${idx}`}>
+                <button
+                  type="button"
+                  onClick={() => openDoc(d.path)}
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-semibold hover:border-accent hover:text-accent"
+                >
+                  <FileText className="size-3.5" />
+                  <span className="max-w-[220px] truncate">{d.name}</span>
+                  <span className="uppercase text-[10px] opacity-70">{d.kind}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="mt-4 pt-4 border-t border-border grid sm:grid-cols-[200px_1fr_auto] gap-3 items-start">
+        <select
+          value={status}
+          onChange={(e) => setStatus(e.target.value as Application["status"])}
+          className="px-3 py-2 rounded-lg bg-background border border-border text-sm font-semibold"
+        >
+          {APP_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+        </select>
+        <textarea
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Admin note (visible to applicant)…"
+          rows={2}
+          className="px-3 py-2 rounded-lg bg-background border border-border text-sm resize-none"
+          maxLength={1000}
+        />
+        <button
+          onClick={onSave}
+          disabled={saving}
+          className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 disabled:opacity-60"
+        >
+          {saving ? "Saving…" : savedMsg ?? "Save"}
+        </button>
+      </div>
+    </li>
+  );
+}
+
 
 // ============= INQUIRIES =============
 function InquiriesAdmin() {
