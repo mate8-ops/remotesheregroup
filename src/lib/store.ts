@@ -158,11 +158,24 @@ async function refreshProducts() {
   const { data, error } = await supabase
     .from("products")
     .select("*")
+    .is("deleted_at", null)
     .order("created_at", { ascending: false });
   if (error) { console.error("[products] refresh", error); return; }
   productsCache = (data ?? []).map(rowToProduct);
   productsLoaded = true;
   emit();
+}
+
+export type DeletedProduct = Product & { deletedAt: string };
+
+async function listDeletedProductsImpl(): Promise<DeletedProduct[]> {
+  const { data, error } = await supabase
+    .from("products")
+    .select("*")
+    .not("deleted_at", "is", null)
+    .order("deleted_at", { ascending: false });
+  if (error) { console.error("[products] listDeleted", error); return []; }
+  return (data ?? []).map((r: any) => ({ ...rowToProduct(r), deletedAt: r.deleted_at as string }));
 }
 
 function ensureProductsLoaded() {
