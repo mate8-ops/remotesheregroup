@@ -540,23 +540,78 @@ export const adminUpdateOwnerCredentials = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await assertAdmin(data.adminKey);
     if (!data.newEmail && !data.newPassword) throw new Error("Provide a new email or password.");
+
     const { data: row } = await supabaseAdmin
       .from("admin_settings")
-      .select("owner_user_id")
+      .select("owner_user_id, owner_email")
       .eq("id", 1)
       .maybeSingle();
-    if (!row?.owner_user_id) throw new Error("No registered owner. Set an owner email first.");
-    const patch: { email?: string; password?: string } = {};
-    if (data.newEmail) patch.email = data.newEmail.trim().toLowerCase();
-    if (data.newPassword) patch.password = data.newPassword;
-    const { error } = await supabaseAdmin.auth.admin.updateUserById(row.owner_user_id, patch);
-    if (error) throw new Error(error.message);
-    if (patch.email) {
-      await supabaseAdmin.from("admin_settings").update({
-        owner_email: patch.email,
-        updated_at: new Date().toISOString(),
-      }).eq("id", 1);
-      await supabaseAdmin.from("profiles").update({ email: patch.email }).eq("id", row.owner_user_id);
+
+    let ownerId = row?.owner_user_id ?? null;
+    const newEmailLower = data.newEmail?.trim().toLowerCase();
+
+    // If no owner yet, find or create an auth user using the new email so the
+    // owner can be set up directly here — no separate owner-email step required.
+    if (!ownerId) {
+      const lookupEmail = newEmailLower ?? row?.owner_email?.toLowerCase();
+      if (!lookupEmail) throw new Error("Enter a new email to register the admin owner.");
+
+      let page = 1;
+      while (!ownerId && page <= 50) {
+        const { data: pageData, error: listErr } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 200 });
+        if (listErr) throw new Error(listErr.message);
+        const match = (pageData?.users ?? []).find((u) => (u.email ?? "").toLowerCase() === lookupEmail);
+        if (match) ownerId = match.id;
+        if ((pageData?.users ?? []).length < 200) break;
+        page += 1;
+      }
+
+      if (!ownerId) {
+        if (!data.newPassword) throw new Error("Enter both a new email and password to register the admin owner.");
+        const { data: created, error: createErr } = await supabaseAdmin.auth.admin.createUser({
+          email: lookupEmail,
+          password: data.newPassword,
+          email_confirm: true,
+        });
+        if (createErr) throw new Error(createErr.message);
+        ownerId = created.user?.id ?? null;
+        if (!ownerId) throw new Error("Failed to create owner account.");
+        await supabaseAdmin.from("profiles").upsert(
+          {
+            id: ownerId,
+            email: lookupEmail,
+            full_name: "",
+            referral_code: ownerId.replace(/-/g, "").slice(0, 10).toLowerCase(),
+          },
+          { onConflict: "id" },
+        );
+        await supabaseAdmin.from("wallets").upsert({ user_id: ownerId }, { onConflict: "user_id" });
+      }
     }
+
+    const patch: { email?: string; password?: string } = {};
+    if (newEmailLower) patch.email = newEmailLower;
+    if (data.newPassword) patch.password = data.newPassword;
+    if (Object.keys(patch).length > 0) {
+      const { error } = await supabaseAdmin.auth.admin.updateUserById(ownerId, patch);
+      if (error) throw new Error(error.message);
+    }
+
+    await supabaseAdmin
+      .from("admin_settings")
+      .update({
+        owner_user_id: ownerId,
+        owner_email: patch.email ?? row?.owner_email ?? newEmailLower ?? null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", 1);
+    if (patch.email) {
+      await supabaseAdmin.from("profiles").update({ email: patch.email }).eq("id", ownerId);
+    }
+
+    await supabaseAdmin
+      .from("user_roles")
+      .upsert({ user_id: ownerId, role: "admin" as const }, { onConflict: "user_id,role" });
+
     return { ok: true };
   });
