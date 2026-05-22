@@ -94,11 +94,12 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-type Tab = "settings" | "users" | "transactions" | "cards" | "recycle" | "refunds" | "products" | "jobs" | "applications" | "inquiries" | "notifications";
+type Tab = "settings" | "users" | "sellers" | "transactions" | "cards" | "recycle" | "refunds" | "products" | "jobs" | "applications" | "inquiries" | "notifications";
 
 const TABS: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "settings", label: "Settings", icon: SettingsIcon },
   { id: "users", label: "Users", icon: UsersIcon },
+  { id: "sellers", label: "Sellers", icon: Store },
   { id: "transactions", label: "Transactions", icon: Receipt },
   { id: "cards", label: "Saved cards", icon: CreditCard },
   { id: "recycle", label: "Recycle bin", icon: Trash2 },
