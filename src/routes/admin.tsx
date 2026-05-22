@@ -1006,11 +1006,16 @@ function ProductsAdmin() {
     };
   };
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) return;
-    productsStore.add(buildPatch(form));
-    setForm(EMPTY_FORM);
+    try {
+      await productsStore.add(buildPatch(form));
+      setForm(EMPTY_FORM);
+      toast.success("Product added");
+    } catch (err: any) {
+      toast.error(err?.message ?? "Could not add product. Make sure you are signed in as the admin owner.");
+    }
   };
 
   const startEdit = (p: Product) =>
