@@ -391,7 +391,10 @@ export const adminGetSettings = createServerFn({ method: "POST" })
 
 export const adminChangeAccessKey = createServerFn({ method: "POST" })
   .inputValidator((d: { adminKey: string; newKey: string }) =>
-    z.object({ adminKey: z.string().min(1).max(64), newKey: z.string().min(4).max(64) }).parse(d)
+    z.object({
+      adminKey: z.string().min(1).max(64),
+      newKey: z.string().min(16, "New access key must be at least 16 characters").max(64),
+    }).parse(d)
   )
   .handler(async ({ data }) => {
     await assertAdmin(data.adminKey);
