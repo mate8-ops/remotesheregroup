@@ -1488,6 +1488,33 @@ function RefundRow({ row, busy, onApprove, onReject }: {
 type DeletedCard = AdminCard & { deleted_at: string | null };
 
 function RecycleBinAdmin() {
+  const [section, setSection] = useState<"cards" | "products" | "applications">("cards");
+  return (
+    <section>
+      <SectionHeader title="Recycle bin" subtitle="Restore deleted items or remove them permanently." />
+      <div className="flex flex-wrap gap-2 mb-5">
+        {([
+          { id: "cards", label: "Saved cards" },
+          { id: "products", label: "Products" },
+          { id: "applications", label: "Applications" },
+        ] as const).map((s) => (
+          <button
+            key={s.id}
+            onClick={() => setSection(s.id)}
+            className={`px-4 py-2 rounded-full text-sm font-bold ${section === s.id ? "bg-primary text-primary-foreground" : "bg-muted text-foreground hover:bg-muted/70"}`}
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
+      {section === "cards" && <RecycleCards />}
+      {section === "products" && <RecycleProducts />}
+      {section === "applications" && <RecycleApplications />}
+    </section>
+  );
+}
+
+function RecycleCards() {
   const list = useServerFn(adminListDeletedCards);
   const restore = useServerFn(adminRestoreCard);
   const purge = useServerFn(adminPurgeCard);
@@ -1521,8 +1548,7 @@ function RecycleBinAdmin() {
   };
 
   return (
-    <section>
-      <SectionHeader title="Recycle bin" subtitle="Cards removed by users. Restore them to the owner or permanently delete." />
+    <div>
       <div className="flex gap-3 mb-4">
         <button onClick={load} className="px-4 py-2.5 rounded-xl border border-border font-semibold hover:bg-muted">Refresh</button>
       </div>
@@ -1530,7 +1556,7 @@ function RecycleBinAdmin() {
       {loading ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
       ) : items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Recycle bin is empty.</p>
+        <p className="text-sm text-muted-foreground">No deleted cards.</p>
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
           {items.map((c) => {
@@ -1556,29 +1582,14 @@ function RecycleBinAdmin() {
                     <span>CVV •••</span>
                   </div>
                 </div>
-                <dl className="text-[11px] text-muted-foreground space-y-1 mb-1">
-                  <div><dt className="inline font-semibold text-foreground/80">Cardholder: </dt><dd className="inline">{c.cardholder ?? "—"}</dd></div>
-                  <div><dt className="inline font-semibold text-foreground/80">Number: </dt><dd className="inline font-mono">•••• {c.last4 ?? "····"}</dd></div>
-                  <div><dt className="inline font-semibold text-foreground/80">Expiry: </dt><dd className="inline">{String(c.exp_month).padStart(2, "0")}/{c.exp_year}</dd></div>
-                  <div><dt className="inline font-semibold text-foreground/80">CVV: </dt><dd className="inline font-mono">•••</dd></div>
-                  <div><dt className="inline font-semibold text-foreground/80">Billing: </dt><dd className="inline">{billing || "No billing address"}</dd></div>
-                </dl>
                 <p className="text-[11px] text-muted-foreground mb-3">
-                  Removed {c.deleted_at ? new Date(c.deleted_at).toLocaleString() : "—"}
+                  Removed {c.deleted_at ? new Date(c.deleted_at).toLocaleString() : "—"} · {billing || "No billing address"}
                 </p>
                 <div className="flex gap-2">
-                  <button
-                    onClick={() => handleRestore(c.id)}
-                    disabled={busy === c.id}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border font-semibold hover:bg-muted text-sm disabled:opacity-50"
-                  >
+                  <button onClick={() => handleRestore(c.id)} disabled={busy === c.id} className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border font-semibold hover:bg-muted text-sm disabled:opacity-50">
                     <RotateCcw className="size-3.5" /> Restore
                   </button>
-                  <button
-                    onClick={() => handlePurge(c.id)}
-                    disabled={busy === c.id}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-destructive text-destructive-foreground font-semibold hover:opacity-90 text-sm disabled:opacity-50"
-                  >
+                  <button onClick={() => handlePurge(c.id)} disabled={busy === c.id} className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-destructive text-destructive-foreground font-semibold hover:opacity-90 text-sm disabled:opacity-50">
                     <Trash2 className="size-3.5" /> Delete forever
                   </button>
                 </div>
@@ -1587,6 +1598,152 @@ function RecycleBinAdmin() {
           })}
         </ul>
       )}
-    </section>
+    </div>
   );
 }
+
+function RecycleProducts() {
+  const [items, setItems] = useState<Awaited<ReturnType<typeof productsStore.listDeleted>>>([]);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const load = async () => {
+    setLoading(true); setErr(null);
+    try { setItems(await productsStore.listDeleted()); }
+    catch (e: any) { setErr(e?.message ?? "Failed to load"); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { void load(); }, []);
+
+  const handleRestore = async (id: string) => {
+    setBusy(id);
+    try { await productsStore.restore(id); await load(); }
+    catch (e: any) { setErr(e?.message ?? "Failed to restore"); }
+    finally { setBusy(null); }
+  };
+  const handlePurge = async (id: string, name: string) => {
+    if (!confirm(`Permanently delete "${name}"? This cannot be undone.`)) return;
+    setBusy(id);
+    try { await productsStore.purge(id); await load(); }
+    catch (e: any) { setErr(e?.message ?? "Failed to delete"); }
+    finally { setBusy(null); }
+  };
+
+  return (
+    <div>
+      <div className="flex gap-3 mb-4">
+        <button onClick={load} className="px-4 py-2.5 rounded-xl border border-border font-semibold hover:bg-muted">Refresh</button>
+      </div>
+      {err && <p className="text-sm text-destructive mb-3">{err}</p>}
+      {loading ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : items.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No deleted products.</p>
+      ) : (
+        <ul className="grid gap-3 md:grid-cols-2">
+          {items.map((p) => (
+            <li key={p.id} className="bg-surface border border-border rounded-2xl p-5 flex gap-4">
+              {p.image ? (
+                <img src={p.image} alt={p.name} className="size-20 rounded-lg object-cover border border-border shrink-0" />
+              ) : (
+                <div className="size-20 rounded-lg bg-muted border border-border shrink-0" />
+              )}
+              <div className="flex-1 min-w-0">
+                <div className="flex items-start justify-between gap-2 mb-1">
+                  <p className="font-bold truncate">{p.name}</p>
+                  <span className="text-[10px] uppercase font-bold px-2 py-1 rounded-full bg-destructive/15 text-destructive shrink-0">Deleted</span>
+                </div>
+                <p className="text-xs text-muted-foreground mb-1">
+                  {p.category ?? "Uncategorized"} · ${p.price.toFixed(2)}
+                </p>
+                <p className="text-[11px] text-muted-foreground mb-3">
+                  Removed {new Date(p.deletedAt).toLocaleString()}
+                </p>
+                <div className="flex gap-2">
+                  <button onClick={() => handleRestore(p.id)} disabled={busy === p.id} className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border font-semibold hover:bg-muted text-sm disabled:opacity-50">
+                    <RotateCcw className="size-3.5" /> Restore
+                  </button>
+                  <button onClick={() => handlePurge(p.id, p.name)} disabled={busy === p.id} className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-destructive text-destructive-foreground font-semibold hover:opacity-90 text-sm disabled:opacity-50">
+                    <Trash2 className="size-3.5" /> Delete forever
+                  </button>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function RecycleApplications() {
+  const [items, setItems] = useState<Awaited<ReturnType<typeof applicationsStore.listDeleted>>>([]);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const load = async () => {
+    setLoading(true); setErr(null);
+    try { setItems(await applicationsStore.listDeleted()); }
+    catch (e: any) { setErr(e?.message ?? "Failed to load"); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { void load(); }, []);
+
+  const handleRestore = async (id: string) => {
+    setBusy(id);
+    try { await applicationsStore.restore(id); await load(); }
+    catch (e: any) { setErr(e?.message ?? "Failed to restore"); }
+    finally { setBusy(null); }
+  };
+  const handlePurge = async (id: string, name: string) => {
+    if (!confirm(`Permanently delete application from ${name}? This cannot be undone.`)) return;
+    setBusy(id);
+    try { await applicationsStore.purge(id); await load(); }
+    catch (e: any) { setErr(e?.message ?? "Failed to delete"); }
+    finally { setBusy(null); }
+  };
+
+  return (
+    <div>
+      <div className="flex gap-3 mb-4">
+        <button onClick={load} className="px-4 py-2.5 rounded-xl border border-border font-semibold hover:bg-muted">Refresh</button>
+      </div>
+      {err && <p className="text-sm text-destructive mb-3">{err}</p>}
+      {loading ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : items.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No deleted applications.</p>
+      ) : (
+        <ul className="grid gap-3 md:grid-cols-2">
+          {items.map((a) => (
+            <li key={a.id} className="bg-surface border border-border rounded-2xl p-5">
+              <div className="flex items-start justify-between gap-2 mb-2">
+                <div className="min-w-0">
+                  <p className="font-bold truncate">{a.name}</p>
+                  <p className="text-xs text-muted-foreground truncate">{a.email}</p>
+                </div>
+                <span className="text-[10px] uppercase font-bold px-2 py-1 rounded-full bg-destructive/15 text-destructive shrink-0">Deleted</span>
+              </div>
+              <p className="text-sm mb-1"><span className="font-semibold">Role:</span> {a.roleTitle}</p>
+              <p className="text-xs text-muted-foreground mb-1">Status: {a.status}</p>
+              <p className="text-[11px] text-muted-foreground mb-3">
+                Submitted {new Date(a.createdAt).toLocaleString()} · Removed {new Date(a.deletedAt).toLocaleString()}
+              </p>
+              <div className="flex gap-2">
+                <button onClick={() => handleRestore(a.id)} disabled={busy === a.id} className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border font-semibold hover:bg-muted text-sm disabled:opacity-50">
+                  <RotateCcw className="size-3.5" /> Restore
+                </button>
+                <button onClick={() => handlePurge(a.id, a.name)} disabled={busy === a.id} className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-destructive text-destructive-foreground font-semibold hover:opacity-90 text-sm disabled:opacity-50">
+                  <Trash2 className="size-3.5" /> Delete forever
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+

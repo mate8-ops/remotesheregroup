@@ -158,11 +158,24 @@ async function refreshProducts() {
   const { data, error } = await supabase
     .from("products")
     .select("*")
+    .is("deleted_at", null)
     .order("created_at", { ascending: false });
   if (error) { console.error("[products] refresh", error); return; }
   productsCache = (data ?? []).map(rowToProduct);
   productsLoaded = true;
   emit();
+}
+
+export type DeletedProduct = Product & { deletedAt: string };
+
+async function listDeletedProductsImpl(): Promise<DeletedProduct[]> {
+  const { data, error } = await supabase
+    .from("products")
+    .select("*")
+    .not("deleted_at", "is", null)
+    .order("deleted_at", { ascending: false });
+  if (error) { console.error("[products] listDeleted", error); return []; }
+  return (data ?? []).map((r: any) => ({ ...rowToProduct(r), deletedAt: r.deleted_at as string }));
 }
 
 function ensureProductsLoaded() {
@@ -191,9 +204,20 @@ export const productsStore = {
     await refreshProducts();
   },
   remove: async (id: string) => {
-    const { error } = await supabase.from("products").delete().eq("id", id);
+    // Soft-delete to recycle bin.
+    const { error } = await supabase.from("products").update({ deleted_at: new Date().toISOString() } as any).eq("id", id);
     if (error) { console.error("[products] remove", error); throw error; }
     await refreshProducts();
+  },
+  listDeleted: () => listDeletedProductsImpl(),
+  restore: async (id: string) => {
+    const { error } = await supabase.from("products").update({ deleted_at: null } as any).eq("id", id);
+    if (error) { console.error("[products] restore", error); throw error; }
+    await refreshProducts();
+  },
+  purge: async (id: string) => {
+    const { error } = await supabase.from("products").delete().eq("id", id);
+    if (error) { console.error("[products] purge", error); throw error; }
   },
 };
 
@@ -237,11 +261,24 @@ async function refreshApplications() {
   const { data, error } = await supabase
     .from("applications")
     .select("*")
+    .is("deleted_at", null)
     .order("created_at", { ascending: false });
   if (error) { console.error("[applications] refresh", error); return; }
   appsCache = (data ?? []).map(rowToApp);
   appsLoaded = true;
   emit();
+}
+
+export type DeletedApplication = Application & { deletedAt: string };
+
+async function listDeletedApplicationsImpl(): Promise<DeletedApplication[]> {
+  const { data, error } = await supabase
+    .from("applications")
+    .select("*")
+    .not("deleted_at", "is", null)
+    .order("deleted_at", { ascending: false });
+  if (error) { console.error("[applications] listDeleted", error); return []; }
+  return (data ?? []).map((r: any) => ({ ...rowToApp(r), deletedAt: r.deleted_at as string }));
 }
 function ensureAppsLoaded() {
   if (appsLoaded || appsLoading || typeof window === "undefined") return;
@@ -296,9 +333,20 @@ export const applicationsStore = {
     await refreshApplications();
   },
   remove: async (id: string) => {
-    const { error } = await supabase.from("applications").delete().eq("id", id);
+    // Soft-delete to recycle bin.
+    const { error } = await supabase.from("applications").update({ deleted_at: new Date().toISOString() } as any).eq("id", id);
     if (error) { console.error("[applications] remove", error); throw error; }
     await refreshApplications();
+  },
+  listDeleted: () => listDeletedApplicationsImpl(),
+  restore: async (id: string) => {
+    const { error } = await supabase.from("applications").update({ deleted_at: null } as any).eq("id", id);
+    if (error) { console.error("[applications] restore", error); throw error; }
+    await refreshApplications();
+  },
+  purge: async (id: string) => {
+    const { error } = await supabase.from("applications").delete().eq("id", id);
+    if (error) { console.error("[applications] purge", error); throw error; }
   },
 };
 

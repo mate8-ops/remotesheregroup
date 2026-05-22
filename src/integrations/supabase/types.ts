@@ -46,6 +46,7 @@ export type Database = {
           city_state: string | null
           country: string | null
           created_at: string
+          deleted_at: string | null
           desired_salary: string | null
           documents: Json
           email: string
@@ -75,6 +76,7 @@ export type Database = {
           city_state?: string | null
           country?: string | null
           created_at?: string
+          deleted_at?: string | null
           desired_salary?: string | null
           documents?: Json
           email: string
@@ -104,6 +106,7 @@ export type Database = {
           city_state?: string | null
           country?: string | null
           created_at?: string
+          deleted_at?: string | null
           desired_salary?: string | null
           documents?: Json
           email?: string
@@ -283,6 +286,7 @@ export type Database = {
           category: string | null
           created_at: string
           created_by: string | null
+          deleted_at: string | null
           description: string | null
           id: string
           image: string | null
@@ -298,6 +302,7 @@ export type Database = {
           category?: string | null
           created_at?: string
           created_by?: string | null
+          deleted_at?: string | null
           description?: string | null
           id?: string
           image?: string | null
@@ -313,6 +318,7 @@ export type Database = {
           category?: string | null
           created_at?: string
           created_by?: string | null
+          deleted_at?: string | null
           description?: string | null
           id?: string
           image?: string | null
