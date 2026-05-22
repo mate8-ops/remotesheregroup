@@ -57,7 +57,7 @@ const INITIAL: FormState = {
   roleId: "", workSchedule: "", startDate: "", desiredSalary: "",
   hasRemoteExperience: "", recentEmployer: "", jobTitle: "", yearsExperience: "", relevantSkills: "",
   message: "", hasInternetAndComputer: "", legallyAuthorized: "",
-  resumeName: "", idName: "",
+  resumeName: "", idType: "", idFrontName: "", idBackName: "",
   agreedNoGuarantee: false, agreedAccurate: false,
 };
 
