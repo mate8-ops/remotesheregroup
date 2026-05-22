@@ -114,13 +114,13 @@ function ProductPage() {
               )}
             </div>
             {media.length > 1 && (
-              <div className="grid grid-cols-5 gap-2">
+              <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x snap-mandatory">
                 {media.map((m, i) => (
                   <button
                     key={i}
                     type="button"
                     onClick={() => setActiveIdx(i)}
-                    className={`relative aspect-square rounded-lg overflow-hidden border-2 ${i === activeIdx ? "border-accent" : "border-border hover:border-accent/40"}`}
+                    className={`relative shrink-0 size-20 sm:size-24 snap-start rounded-lg overflow-hidden border-2 ${i === activeIdx ? "border-accent" : "border-border hover:border-accent/40"}`}
                     aria-label={m.kind === "video" ? `Play video ${i + 1}` : `View image ${i + 1}`}
                   >
                     {m.kind === "video" ? (
@@ -200,7 +200,7 @@ function ProductPage() {
               </Link>
             </div>
 
-            {product.url && shopEnabled && (
+            {product.url && (
               <div className="space-y-2 mb-6">
                 <div className="flex items-center gap-3 text-xs uppercase tracking-widest text-muted-foreground">
                   <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
@@ -287,7 +287,6 @@ export function RequestModal({
             name: i.name,
             price: i.price,
             qty: i.qty,
-            image: i.image ?? null,
           })),
           source,
           userId: userId ?? undefined,
@@ -313,10 +312,7 @@ export function RequestModal({
         {done ? (
           <div className="p-6 space-y-3">
             <p className="text-sm">
-              Thanks — your request <span className="font-mono text-accent">{done.id.slice(0, 8).toUpperCase()}</span> has been sent to our team.
-              {done.emailed
-                ? " A copy of your receipt has been emailed to you."
-                : " We've saved your request; our team will follow up by email shortly."}
+              Thanks — your request <span className="font-mono text-accent">{done.id.slice(0, 8).toUpperCase()}</span> has been received. You can track it under <Link to="/orders" className="text-accent underline">Your orders</Link>; our team will follow up shortly.
             </p>
             <button onClick={() => { onClose(); onSuccess?.(); }} className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90">
               Done

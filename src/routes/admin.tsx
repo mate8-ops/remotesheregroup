@@ -28,6 +28,7 @@ import {
   requestAdminOwnerReset, getAccessKeyIfAdmin, adminUpdateOwnerCredentials,
 } from "@/lib/admin.functions";
 import { adminSendNotification } from "@/lib/notifications.functions";
+import { listAllPurchaseRequests, updatePurchaseRequestStatus, deletePurchaseRequest } from "@/lib/purchase-requests.functions";
 import { adminListSellers, adminGrantSeller, adminRevokeSeller, adminListSellersDetailed } from "@/lib/sellers.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useIsSeller, useUserRoles } from "@/lib/useUserRoles";
@@ -1172,20 +1173,70 @@ function ApplicationRow({ a }: { a: Application }) {
 
 
 // ============= INQUIRIES =============
-function InquiriesAdmin() {
-  const [items, setItems] = useState<Inquiry[]>([]);
+type PReq = {
+  id: string;
+  created_at: string;
+  status: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  address: string;
+  notes: string | null;
+  items: { productId: string; name: string; price: number; qty: number }[];
+  subtotal_cents: number;
+  source: string;
+  user_id: string | null;
+};
 
-  useEffect(() => {
-    const sync = () => setItems(inquiriesStore.list());
-    sync();
-    window.addEventListener("rpg:store-update", sync);
-    return () => window.removeEventListener("rpg:store-update", sync);
-  }, []);
+const PR_STATUSES = ["new", "in_progress", "completed", "cancelled"];
+
+function InquiriesAdmin() {
+  const fetchAll = useServerFn(listAllPurchaseRequests);
+  const setStatus = useServerFn(updatePurchaseRequestStatus);
+  const removeReq = useServerFn(deletePurchaseRequest);
+  const [items, setItems] = useState<PReq[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const r = await fetchAll();
+      setItems(r as any);
+    } catch (e: any) {
+      toast.error(e?.message ?? "Could not load purchase requests");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const onStatus = async (id: string, status: string) => {
+    try {
+      await setStatus({ data: { id, status: status as any } });
+      setItems((prev) => prev.map((p) => (p.id === id ? { ...p, status } : p)));
+    } catch (e: any) {
+      toast.error(e?.message ?? "Could not update status");
+    }
+  };
+
+  const onDelete = async (id: string) => {
+    if (!confirm("Delete this purchase request?")) return;
+    try {
+      await removeReq({ data: { id } });
+      setItems((prev) => prev.filter((p) => p.id !== id));
+      toast.success("Deleted");
+    } catch (e: any) {
+      toast.error(e?.message ?? "Could not delete");
+    }
+  };
 
   return (
     <section>
-      <SectionHeader title="Purchase requests" subtitle="Inquiries submitted from product pages. No payment data is collected." />
-      {items.length === 0 ? (
+      <SectionHeader title="Purchase requests" subtitle="Submissions from the storefront. No payment data is collected." />
+      {loading ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : items.length === 0 ? (
         <p className="text-sm text-muted-foreground">No purchase requests yet.</p>
       ) : (
         <ul className="space-y-3">
@@ -1193,13 +1244,35 @@ function InquiriesAdmin() {
             <li key={i.id} className="bg-surface border border-border rounded-xl p-5">
               <div className="flex items-start justify-between gap-4 mb-2">
                 <div className="min-w-0 flex-1">
-                  <p className="font-bold break-words">{i.name} <span className="text-muted-foreground font-normal">— {i.productName}</span></p>
-                  <p className="text-xs text-muted-foreground">{new Date(i.createdAt).toLocaleString()}</p>
+                  <p className="font-bold break-words">{i.full_name} <span className="text-muted-foreground font-normal">— ${(i.subtotal_cents / 100).toFixed(2)} · {i.source}</span></p>
+                  <p className="text-xs text-muted-foreground font-mono">{i.id.slice(0, 8).toUpperCase()} · {new Date(i.created_at).toLocaleString()}</p>
                 </div>
-                <button onClick={() => inquiriesStore.remove(i.id)} className="text-sm text-destructive hover:underline">Delete</button>
+                <button onClick={() => onDelete(i.id)} className="text-sm text-destructive hover:underline">Delete</button>
               </div>
-              <p className="text-sm">📧 <a href={`mailto:${i.email}`} className="hover:text-accent">{i.email}</a></p>
-              {i.message && <p className="text-sm text-muted-foreground mt-2 whitespace-pre-wrap">{i.message}</p>}
+              <div className="text-sm space-y-1 mb-3">
+                <p>📧 <a href={`mailto:${i.email}`} className="hover:text-accent">{i.email}</a></p>
+                <p>📞 <a href={`tel:${i.phone}`} className="hover:text-accent">{i.phone}</a></p>
+                <p className="text-muted-foreground whitespace-pre-wrap"><strong className="text-foreground">Address:</strong> {i.address}</p>
+                {i.notes && <p className="text-muted-foreground whitespace-pre-wrap"><strong className="text-foreground">Notes:</strong> {i.notes}</p>}
+              </div>
+              <ul className="text-sm border-t border-border pt-2 mb-3 space-y-0.5">
+                {i.items.map((it, k) => (
+                  <li key={k} className="flex justify-between gap-2">
+                    <span className="truncate">{it.name} × {it.qty}</span>
+                    <span className="font-semibold">${(it.price * it.qty).toFixed(2)}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex items-center gap-2">
+                <label className="text-xs text-muted-foreground">Status</label>
+                <select
+                  value={i.status}
+                  onChange={(e) => onStatus(i.id, e.target.value)}
+                  className="px-3 py-1.5 rounded-lg bg-background border border-border text-sm"
+                >
+                  {PR_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                </select>
+              </div>
             </li>
           ))}
         </ul>

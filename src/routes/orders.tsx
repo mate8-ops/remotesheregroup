@@ -4,8 +4,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 import { supabase } from "@/integrations/supabase/client";
 import { listMyPurchases, REFUND_WINDOW_DAYS, REFUND_WINDOW_LABEL } from "@/lib/wallet.functions";
+import { listMyPurchaseRequests } from "@/lib/purchase-requests.functions";
 import { productsStore } from "@/lib/store";
-import { PackageOpen, RefreshCw, ImageIcon } from "lucide-react";
+import { PackageOpen, RefreshCw, ImageIcon, Inbox } from "lucide-react";
 
 export const Route = createFileRoute("/orders")({
   head: () => ({ meta: [{ title: "Your orders — Remote Sphere Group" }, { name: "robots", content: "noindex" }] }),
@@ -36,8 +37,10 @@ type RefundReq = {
 
 function OrdersPage() {
   const fetchPurchases = useServerFn(listMyPurchases);
+  const fetchRequests = useServerFn(listMyPurchaseRequests);
   const [items, setItems] = useState<Tx[]>([]);
   const [reqs, setReqs] = useState<RefundReq[]>([]);
+  const [pReqs, setPReqs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [err] = useState<string | null>(null);
   const [msg] = useState<string | null>(null);
@@ -45,9 +48,10 @@ function OrdersPage() {
   const load = async () => {
     setLoading(true);
     try {
-      const r = await fetchPurchases();
+      const [r, pr] = await Promise.all([fetchPurchases(), fetchRequests().catch(() => [])]);
       setItems(r.items as Tx[]);
       setReqs((r.refundRequests ?? []) as RefundReq[]);
+      setPReqs(pr as any[]);
     } finally {
       setLoading(false);
     }
@@ -169,6 +173,41 @@ function OrdersPage() {
                 </li>
               );
             })}
+          </ul>
+        )}
+
+        <h2 className="text-2xl font-bold mt-12 mb-2">Purchase requests</h2>
+        <p className="text-sm text-muted-foreground mb-4">
+          "Request to buy now" submissions. Our team will follow up with availability and secure checkout details.
+        </p>
+        {loading ? null : pReqs.length === 0 ? (
+          <div className="border border-dashed border-border rounded-2xl p-8 text-center bg-surface">
+            <Inbox className="size-8 mx-auto mb-2 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">No purchase requests yet.</p>
+          </div>
+        ) : (
+          <ul className="space-y-3">
+            {pReqs.map((r) => (
+              <li key={r.id} className="bg-surface border border-border rounded-2xl p-5">
+                <div className="flex items-start justify-between gap-3 mb-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-bold font-mono text-sm text-accent">{r.id.slice(0, 8).toUpperCase()}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {new Date(r.created_at).toLocaleString()} · Status: <span className="font-semibold uppercase">{r.status}</span>
+                    </p>
+                  </div>
+                  <p className="text-lg font-bold">${(r.subtotal_cents / 100).toFixed(2)}</p>
+                </div>
+                <ul className="text-sm text-muted-foreground space-y-0.5">
+                  {(r.items as any[]).map((it, i) => (
+                    <li key={i} className="flex justify-between gap-2">
+                      <span className="truncate">{it.name} × {it.qty}</span>
+                      <span>${(it.price * it.qty).toFixed(2)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
           </ul>
         )}
       </main>
