@@ -270,6 +270,17 @@ function CartPage() {
           </div>
         </div>
       )}
+      {showRequest && (
+        <RequestModal
+          onClose={() => setShowRequest(false)}
+          items={items.map((i) => ({ productId: i.productId, name: i.name, price: i.price, qty: i.qty, image: i.image }))}
+          source="cart"
+          userEmail={user?.email ?? ""}
+          userName={(user as any)?.user_metadata?.full_name ?? ""}
+          userId={user?.id ?? null}
+          clearCartOnSuccess={() => cart.clear(uid)}
+        />
+      )}
       <ShopFooter />
     </div>
   );
