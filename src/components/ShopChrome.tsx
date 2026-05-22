@@ -45,14 +45,9 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
   return (
     <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-6">
-        <Link to="/" className="flex items-center gap-2.5">
-          <img src={logoMark} alt="RemoteSphere logo" width={36} height={36} className="size-9 object-contain" />
-          <span className="font-display text-2xl font-bold italic tracking-tight">REMOTESPHERE</span>
+        <Link to="/" className="flex items-center gap-2.5" aria-label="Remote Sphere Group home">
+          <img src={logoMark} alt="Remote Sphere Group logo" width={36} height={36} className="size-9 object-contain" />
         </Link>
-        <div className="hidden md:flex items-center gap-6 text-sm font-medium">
-          <Link to="/shop" className="hover:text-accent">Shop</Link>
-          <Link to="/apply" className="hover:text-accent">Apply</Link>
-        </div>
         <div className="flex items-center gap-2">
           {rightSlot}
 
