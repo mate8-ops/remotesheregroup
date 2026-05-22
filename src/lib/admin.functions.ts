@@ -6,14 +6,14 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 // Admin endpoints are gated by the access key stored in admin_settings.
 const keySchema = z.object({ adminKey: z.string().min(1).max(64) });
 
-async function getStoredKey(): Promise<string> {
+async function getStoredKey(): Promise<string | null> {
   const { data } = await supabaseAdmin.from("admin_settings").select("access_key").eq("id", 1).maybeSingle();
-  return data?.access_key ?? "0001";
+  return data?.access_key ?? null;
 }
 
 async function assertAdmin(adminKey: string) {
   const stored = await getStoredKey();
-  if (adminKey !== stored) throw new Error("Unauthorized");
+  if (!stored || adminKey !== stored) throw new Error("Unauthorized");
 }
 
 export const adminListUsers = createServerFn({ method: "POST" })
