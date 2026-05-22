@@ -45,8 +45,9 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
   return (
     <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-6">
-        <Link to="/" className="flex items-center gap-2.5" aria-label="Remote Sphere Group home">
+        <Link to="/" className="flex items-center gap-3" aria-label="Sphere Store home">
           <img src={logoMark} alt="Remote Sphere Group logo" width={64} height={64} className="size-16 object-contain" />
+          <span className="font-display text-xl sm:text-2xl font-bold italic tracking-tight">SPHERE STORE</span>
         </Link>
         <div className="flex items-center gap-2">
           {rightSlot}
@@ -129,6 +130,7 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
             <SheetContent side="right" className="w-full sm:max-w-sm bg-surface border-l border-border overflow-y-auto p-0">
               <div className="p-6 border-b border-border flex items-center gap-2.5">
                 <img src={logoMark} alt="Remote Sphere Group logo" width={56} height={56} className="size-14 object-contain" />
+                <span className="font-display text-lg font-bold italic tracking-tight">REMOTE SPHERE GROUP</span>
               </div>
               <div className="p-6 space-y-8">
                 <div>
