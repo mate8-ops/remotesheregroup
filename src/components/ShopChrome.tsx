@@ -6,6 +6,7 @@ import { PRODUCT_CATEGORIES } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import { cart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
+import { useIsSeller } from "@/lib/useUserRoles";
 import logoMark from "@/assets/logo-remotesphere.png";
 
 export const SHOP_LEGAL_LINKS = [
@@ -21,6 +22,7 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
   const { user, signOut } = useAuth();
   const [cartCount, setCartCount] = useState(0);
   const [profile, setProfile] = useState<{ full_name: string | null; avatar_url: string | null } | null>(null);
+  const { isSeller } = useIsSeller();
 
   useEffect(() => {
     const uid = user?.id ?? "guest";
@@ -153,6 +155,9 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                       <li><Link to="/profile" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Profile</Link></li>
                       <li><Link to="/applications" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">My applications</Link></li>
                       <li><Link to="/addresses" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Delivery addresses</Link></li>
+                      {isSeller && (
+                        <li><Link to="/sell" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold text-accent hover:opacity-80">Add products</Link></li>
+                      )}
 
                       <li><button onClick={() => { setOpen(false); signOut(); }} className="block py-2 text-base font-semibold hover:text-accent text-left w-full">Sign out</button></li>
                     </ul>

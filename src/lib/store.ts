@@ -194,7 +194,9 @@ export const productsStore = {
   },
   refresh: () => refreshProducts(),
   add: async (p: Omit<Product, "id">) => {
-    const { error } = await supabase.from("products").insert(productToRow(p));
+    const { data: u } = await supabase.auth.getUser();
+    const row = { ...productToRow(p), created_by: u.user?.id ?? null };
+    const { error } = await supabase.from("products").insert(row as any);
     if (error) { console.error("[products] add", error); throw error; }
     await refreshProducts();
   },
@@ -358,6 +360,18 @@ if (typeof window !== "undefined") {
     ensureProductsLoaded();
     ensureAppsLoaded();
   });
+
+  // Silent background refresh — keeps data fresh without unmounting the page.
+  const silentRefresh = () => {
+    if (document.hidden) return;
+    void refreshProducts();
+    void refreshApplications();
+  };
+  // Refresh when the tab regains focus / becomes visible.
+  window.addEventListener("focus", silentRefresh);
+  document.addEventListener("visibilitychange", silentRefresh);
+  // And every 30s while the tab is open & visible.
+  setInterval(silentRefresh, 30_000);
 }
 
 // ============= JOBS (local) =============

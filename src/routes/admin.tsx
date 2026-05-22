@@ -28,6 +28,7 @@ import {
   checkOwnerEmail,
 } from "@/lib/admin.functions";
 import { adminSendNotification } from "@/lib/notifications.functions";
+import { adminListSellers, adminGrantSeller, adminRevokeSeller } from "@/lib/sellers.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard, Trash2, RotateCcw, KeyRound, UserPlus } from "lucide-react";
@@ -391,7 +392,11 @@ function UsersAdmin() {
   const adjust = useServerFn(adminAdjustBalance);
   const del = useServerFn(adminDeleteUser);
   const create = useServerFn(adminCreateUser);
+  const listSellers = useServerFn(adminListSellers);
+  const grantSeller = useServerFn(adminGrantSeller);
+  const revokeSeller = useServerFn(adminRevokeSeller);
   const [items, setItems] = useState<AdminUser[]>([]);
+  const [sellerIds, setSellerIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
@@ -402,8 +407,12 @@ function UsersAdmin() {
   const load = async () => {
     setLoading(true); setErr(null);
     try {
-      const r = await list({ data: { adminKey: getAdminKey() } });
+      const [r, s] = await Promise.all([
+        list({ data: { adminKey: getAdminKey() } }),
+        listSellers({ data: { adminKey: getAdminKey() } }),
+      ]);
       setItems(r.items as AdminUser[]);
+      setSellerIds(new Set(s.ids));
     } catch (e: any) { setErr(e?.message ?? "Failed to load users"); }
     finally { setLoading(false); }
   };
@@ -429,6 +438,20 @@ function UsersAdmin() {
     if (!confirm(`Permanently delete ${u.email ?? u.id}? This cannot be undone.`)) return;
     try { await del({ data: { adminKey: getAdminKey(), userId: u.id } }); load(); }
     catch (e: any) { alert(e?.message ?? "Failed"); }
+  };
+
+  const onToggleSeller = async (u: AdminUser) => {
+    const isSeller = sellerIds.has(u.id);
+    try {
+      if (isSeller) {
+        await revokeSeller({ data: { adminKey: getAdminKey(), userId: u.id } });
+        toast.success(`${u.email ?? "User"} can no longer add products`);
+      } else {
+        await grantSeller({ data: { adminKey: getAdminKey(), userId: u.id } });
+        toast.success(`${u.email ?? "User"} approved to add products`);
+      }
+      await load();
+    } catch (e: any) { toast.error(e?.message ?? "Failed"); }
   };
 
   const onCreate = async (e: React.FormEvent) => {
@@ -493,6 +516,9 @@ function UsersAdmin() {
                   <p className="font-bold">${(u.balance_cents / 100).toFixed(2)}</p>
                 </div>
                 <div className="flex gap-2">
+                  <button onClick={() => onToggleSeller(u)} className={`text-xs font-bold px-3 py-2 rounded-lg border ${sellerIds.has(u.id) ? "border-accent text-accent hover:bg-accent/10" : "border-border hover:bg-muted"}`}>
+                    {sellerIds.has(u.id) ? "Revoke seller" : "Approve seller"}
+                  </button>
                   <button onClick={() => onAdjust(u)} className="text-xs font-bold px-3 py-2 rounded-lg border border-border hover:bg-muted">Adjust</button>
                   <button onClick={() => onDelete(u)} className="text-xs font-bold px-3 py-2 rounded-lg border border-destructive/40 text-destructive hover:bg-destructive/10">Delete</button>
                 </div>
