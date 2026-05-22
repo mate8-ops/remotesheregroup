@@ -130,6 +130,7 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
             <SheetContent side="right" className="w-full sm:max-w-sm bg-surface border-l border-border overflow-y-auto p-0">
               <div className="p-6 border-b border-border flex items-center gap-2.5">
                 <img src={logoMark} alt="Remote Sphere Group logo" width={56} height={56} className="size-14 object-contain" />
+                <span className="font-display text-lg font-bold italic tracking-tight">REMOTE SPHERE GROUP</span>
               </div>
               <div className="p-6 space-y-8">
                 <div>
