@@ -186,7 +186,7 @@ export const productsStore = {
     await refreshProducts();
   },
   update: async (id: string, patch: Partial<Omit<Product, "id">>) => {
-    const { error } = await supabase.from("products").update(productToRow(patch)).eq("id", id);
+    const { error } = await supabase.from("products").update(productToRow(patch) as any).eq("id", id);
     if (error) { console.error("[products] update", error); throw error; }
     await refreshProducts();
   },
