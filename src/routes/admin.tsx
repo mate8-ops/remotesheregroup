@@ -78,10 +78,28 @@ function AdminPage() {
   const [resetEmail, setResetEmail] = useState("");
   const [resetMsg, setResetMsg] = useState<string | null>(null);
   const [resetBusy, setResetBusy] = useState(false);
+  const [mode, setMode] = useState<"password" | "key">("password");
+  const [pwEmail, setPwEmail] = useState("");
+  const [pwPassword, setPwPassword] = useState("");
+  const [pwBusy, setPwBusy] = useState(false);
+  const [pwError, setPwError] = useState("");
 
   const verify = useServerFn(verifyAdminKey);
   const checkOwner = useServerFn(checkOwnerEmail);
   const fetchKeyIfAdmin = useServerFn(getAccessKeyIfAdmin);
+
+  const tryAutoAdmit = async () => {
+    const { data: sess } = await supabase.auth.getSession();
+    if (!sess.session?.user) return false;
+    const r = await fetchKeyIfAdmin({ data: {} as never });
+    if (r?.key) {
+      setAdminKey(r.key);
+      await Promise.all([productsStore.refresh(), applicationsStore.refresh()]);
+      setAuthed(true);
+      return true;
+    }
+    return false;
+  };
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -89,53 +107,49 @@ function AdminPage() {
       setAuthed(true);
       return;
     }
-    // Auto-admit anyone already signed in who has the admin role —
-    // works for any sign-in method (email/password, Google, etc).
-    (async () => {
-      try {
-        const { data: sess } = await supabase.auth.getSession();
-        if (!sess.session?.user) return;
-        const r = await fetchKeyIfAdmin({ data: {} as never });
-        if (r?.key) {
-          setAdminKey(r.key);
-          await Promise.all([productsStore.refresh(), applicationsStore.refresh()]);
-          setAuthed(true);
-        }
-      } catch { /* ignore */ }
-    })();
-  }, [fetchKeyIfAdmin]);
+    (async () => { try { await tryAutoAdmit(); } catch { /* ignore */ } })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const onPasswordLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPwError("");
+    setPwBusy(true);
+    try {
+      const { error: signErr } = await supabase.auth.signInWithPassword({
+        email: pwEmail.trim().toLowerCase(),
+        password: pwPassword,
+      });
+      if (signErr) { setPwError(signErr.message); return; }
+      const ok = await tryAutoAdmit();
+      if (!ok) setPwError("Signed in, but this account is not an admin. Use the access key tab to promote it.");
+    } catch (err: any) {
+      setPwError(err?.message ?? "Could not sign in.");
+    } finally { setPwBusy(false); }
+  };
 
   const onLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setVerifying(true);
     setError("");
     try {
-      // Require a signed-in account so we can grant the admin role.
-      // Without it, RLS will silently block product/application writes.
       const { data: sess } = await supabase.auth.getSession();
       if (!sess.session?.user) {
-        setError("Sign in to your account first (top-right → Sign in), then enter the access key.");
+        setError("Sign in with email & password first (use the other tab), then enter the access key.");
         return;
       }
       const trimmed = key.trim();
       const r = await verify({ data: { key: trimmed } });
-      if (!r.ok) {
-        setError("Invalid access key.");
-        return;
-      }
+      if (!r.ok) { setError("Invalid access key."); return; }
       setAdminKey(trimmed);
       try {
         const { data: ok, error: rpcErr } = await supabase.rpc("promote_self_to_admin", { _access_key: trimmed });
-        if (rpcErr || !ok) {
-          setError("Could not grant admin role. Please try again.");
-          return;
-        }
+        if (rpcErr || !ok) { setError("Could not grant admin role. Please try again."); return; }
       } catch (err) {
         console.warn("[admin] promote_self_to_admin", err);
         setError("Could not grant admin role. Please try again.");
         return;
       }
-      // Refresh caches now that we have the admin role attached to RLS.
       await Promise.all([productsStore.refresh(), applicationsStore.refresh()]);
       setAuthed(true);
     } catch {
@@ -164,7 +178,6 @@ function AdminPage() {
           redirectTo: `${window.location.origin}/admin/reset-key`,
         });
       }
-      // Generic message — don't disclose whether the email matched.
       setResetMsg("If that email is the registered admin owner, a reset link has been sent.");
     } catch {
       setResetMsg("Could not send reset link. Try again.");
@@ -176,21 +189,65 @@ function AdminPage() {
   if (!authed) {
     return (
       <div className="min-h-screen bg-background text-foreground flex items-center justify-center px-6">
-        <form onSubmit={onLogin} className="bg-surface border border-border rounded-2xl p-8 w-full max-w-sm shadow-sm">
+        <div className="bg-surface border border-border rounded-2xl p-8 w-full max-w-sm shadow-sm">
           <h1 className="text-2xl font-bold mb-2">Admin Access</h1>
-          <p className="text-sm text-muted-foreground mb-6">Enter the access key to continue.</p>
-          <input
-            type="password"
-            value={key}
-            onChange={(e) => setKey(e.target.value)}
-            placeholder="Access key"
-            autoFocus
-            className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent mb-3"
-          />
-          {error && <p className="text-sm text-destructive mb-3">{error}</p>}
-          <button type="submit" disabled={verifying} className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-60">
-            {verifying ? "Checking…" : "Enter"}
-          </button>
+          <p className="text-sm text-muted-foreground mb-5">Sign in to continue.</p>
+
+          <div className="flex gap-1 p-1 bg-muted rounded-xl mb-5">
+            <button
+              type="button"
+              onClick={() => setMode("password")}
+              className={`flex-1 text-xs font-bold py-2 rounded-lg transition ${mode === "password" ? "bg-background shadow-sm" : "text-muted-foreground"}`}
+            >Email & password</button>
+            <button
+              type="button"
+              onClick={() => setMode("key")}
+              className={`flex-1 text-xs font-bold py-2 rounded-lg transition ${mode === "key" ? "bg-background shadow-sm" : "text-muted-foreground"}`}
+            >Access key</button>
+          </div>
+
+          {mode === "password" ? (
+            <form onSubmit={onPasswordLogin} className="space-y-3">
+              <input
+                type="email"
+                autoComplete="email"
+                value={pwEmail}
+                onChange={(e) => setPwEmail(e.target.value)}
+                placeholder="Email"
+                required
+                className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
+              />
+              <input
+                type="password"
+                autoComplete="current-password"
+                value={pwPassword}
+                onChange={(e) => setPwPassword(e.target.value)}
+                placeholder="Password"
+                required
+                className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
+              />
+              {pwError && <p className="text-sm text-destructive">{pwError}</p>}
+              <button type="submit" disabled={pwBusy} className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-60">
+                {pwBusy ? "Signing in…" : "Sign in"}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={onLogin} className="space-y-3">
+              <input
+                type="password"
+                value={key}
+                onChange={(e) => setKey(e.target.value)}
+                placeholder="Access key"
+                autoFocus
+                className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
+              />
+              {error && <p className="text-sm text-destructive">{error}</p>}
+              <button type="submit" disabled={verifying} className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-60">
+                {verifying ? "Checking…" : "Enter"}
+              </button>
+            </form>
+          )}
+
           <button
             type="button"
             onClick={() => setShowReset((v) => !v)}
@@ -225,7 +282,7 @@ function AdminPage() {
           <Link to="/" className="block mt-4 text-center text-xs text-muted-foreground hover:text-accent">
             ← Back home
           </Link>
-        </form>
+        </div>
       </div>
     );
   }
