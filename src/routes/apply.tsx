@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Country, State } from "country-state-city";
 import { applicationsStore, jobsStore, DEFAULT_JOB_OPTIONS, type Job } from "@/lib/store";
+import logoMark from "@/assets/logo-remotesphere.png";
 
 export const Route = createFileRoute("/apply")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -150,7 +151,7 @@ function ApplyPage() {
     <div className="min-h-screen text-foreground bg-[radial-gradient(ellipse_at_top,hsl(var(--accent)/0.12),transparent_55%),linear-gradient(180deg,hsl(var(--background)),hsl(var(--surface)))]">
       <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <Link to="/" className="font-display text-2xl font-bold italic tracking-tight">REMOTE SPHERE GROUP</Link>
+          <Link to="/" className="flex items-center" aria-label="Remote Sphere Group home"><img src={logoMark} alt="Remote Sphere Group logo" width={64} height={64} className="size-16 object-contain" /></Link>
           <div className="flex items-center gap-5 text-sm font-medium">
             <Link to="/shop" className="hover:text-accent hidden sm:inline">Shop</Link>
             <Link to="/" className="hover:text-accent">← Back home</Link>

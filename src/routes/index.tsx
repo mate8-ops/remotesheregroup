@@ -71,21 +71,9 @@ function Header() {
   return (
     <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-        <div className="flex items-center gap-10">
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <img src={logoMark} alt="Remote Sphere Group logo" width={36} height={36} className="size-9 object-contain" />
-            <span className="font-display text-2xl font-bold italic tracking-tight">REMOTE SPHERE GROUP</span>
-          </Link>
-          <div className="hidden lg:flex items-center gap-7 text-sm font-medium text-muted-foreground">
-            {NAV.map((n) =>
-              n.type === "route" ? (
-                <Link key={n.label} to={n.href} className="hover:text-accent transition-colors">{n.label}</Link>
-              ) : (
-                <a key={n.label} href={n.href} className="hover:text-accent transition-colors">{n.label}</a>
-              ),
-            )}
-          </div>
-        </div>
+        <Link to="/" className="flex items-center group" aria-label="Remote Sphere Group home">
+          <img src={logoMark} alt="Remote Sphere Group logo" width={64} height={64} className="size-16 object-contain" />
+        </Link>
         <div className="flex items-center gap-3">
           <Link to="/shop" className="hidden md:inline-flex bg-accent text-accent-foreground px-4 py-2 rounded-full text-xs font-bold tracking-wider hover:opacity-90">
             SHOP NOW
@@ -104,9 +92,8 @@ function Header() {
               </button>
             </SheetTrigger>
             <SheetContent side="right" className="w-full sm:max-w-sm bg-surface border-l border-border overflow-y-auto p-0">
-              <div className="p-6 border-b border-border flex items-center gap-2.5">
-                <img src={logoMark} alt="Remote Sphere Group logo" width={32} height={32} className="size-8 object-contain" />
-                <span className="font-display text-xl font-bold italic">REMOTE SPHERE GROUP</span>
+              <div className="p-6 border-b border-border flex items-center">
+                <img src={logoMark} alt="Remote Sphere Group logo" width={56} height={56} className="size-14 object-contain" />
               </div>
               <div className="p-6 space-y-8">
                 <div>
@@ -365,9 +352,8 @@ function Footer() {
       <div className="max-w-7xl mx-auto px-6">
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
           <div>
-            <div className="flex items-center gap-2.5 mb-5">
-              <img src={logoMark} alt="Remote Sphere Group logo" width={36} height={36} className="size-9 object-contain" />
-              <span className="font-display text-2xl font-bold italic">REMOTE SPHERE GROUP</span>
+            <div className="flex items-center mb-5">
+              <img src={logoMark} alt="Remote Sphere Group logo" width={72} height={72} className="size-20 object-contain" />
             </div>
             <p className="text-primary-foreground/60 text-sm leading-relaxed">
               Empowering professionals to find freedom through verified remote work opportunities.

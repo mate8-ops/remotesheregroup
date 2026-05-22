@@ -46,7 +46,7 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
     <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-6">
         <Link to="/" className="flex items-center gap-2.5" aria-label="Remote Sphere Group home">
-          <img src={logoMark} alt="Remote Sphere Group logo" width={36} height={36} className="size-9 object-contain" />
+          <img src={logoMark} alt="Remote Sphere Group logo" width={64} height={64} className="size-16 object-contain" />
         </Link>
         <div className="flex items-center gap-2">
           {rightSlot}
@@ -128,7 +128,7 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
             </SheetTrigger>
             <SheetContent side="right" className="w-full sm:max-w-sm bg-surface border-l border-border overflow-y-auto p-0">
               <div className="p-6 border-b border-border flex items-center gap-2.5">
-                <img src={logoMark} alt="Remote Sphere Group logo" width={32} height={32} className="size-8 object-contain" />
+                <img src={logoMark} alt="Remote Sphere Group logo" width={56} height={56} className="size-14 object-contain" />
               </div>
               <div className="p-6 space-y-8">
                 <div>
@@ -210,9 +210,8 @@ export function ShopFooter() {
       <div className="max-w-7xl mx-auto px-6">
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
           <div>
-            <div className="flex items-center gap-2.5 mb-4">
-              <img src={logoMark} alt="Remote Sphere Group logo" width={36} height={36} className="size-9 object-contain" />
-              <span className="font-display text-2xl font-bold italic">REMOTE SPHERE GROUP</span>
+            <div className="flex items-center mb-4">
+              <img src={logoMark} alt="Remote Sphere Group logo" width={72} height={72} className="size-20 object-contain" />
             </div>
             <p className="text-primary-foreground/60 text-sm leading-relaxed">
               Curated remote-work essentials and branded merchandise from Remote Sphere Group.
