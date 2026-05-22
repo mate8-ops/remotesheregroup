@@ -29,7 +29,9 @@ export type Product = {
   videos?: string[];
   stock?: number | null;
   url?: string;
+  createdBy?: string | null;
 };
+
 
 export type Job = {
   id: string;
