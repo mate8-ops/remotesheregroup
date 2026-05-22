@@ -393,7 +393,7 @@ export const adminChangeAccessKey = createServerFn({ method: "POST" })
   .inputValidator((d: { adminKey: string; newKey: string }) =>
     z.object({
       adminKey: z.string().min(1).max(64),
-      newKey: z.string().min(16, "New access key must be at least 16 characters").max(64),
+      newKey: z.string().min(4, "Access key must be at least 4 characters").max(16, "Access key must be at most 16 characters"),
     }).parse(d)
   )
   .handler(async ({ data }) => {
@@ -505,7 +505,7 @@ export const requestAdminOwnerReset = createServerFn({ method: "POST" })
 // completing the Supabase password-recovery flow.
 export const setAccessKeyAsOwner = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { newKey: string }) => z.object({ newKey: z.string().min(16, "Access key must be at least 16 characters").max(64) }).parse(d))
+  .inputValidator((d: { newKey: string }) => z.object({ newKey: z.string().min(4, "Access key must be at least 4 characters").max(16, "Access key must be at most 16 characters") }).parse(d))
   .handler(async ({ data, context }) => {
     const { userId, claims } = context as { userId: string; claims: Record<string, unknown> };
     const { data: row } = await supabaseAdmin

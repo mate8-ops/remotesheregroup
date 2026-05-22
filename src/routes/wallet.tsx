@@ -25,7 +25,7 @@ export const Route = createFileRoute("/wallet")({
 });
 
 type Card = { id: string; brand: string; last4: string; exp_month: number; exp_year: number; cardholder: string | null; is_default: boolean };
-type Tx = { id: string; type: string; amount_cents: number; description: string | null; created_at: string };
+type Tx = { id: string; type: string; amount_cents: number; description: string | null; created_at: string; status: string };
 
 function fmt(cents: number) {
   return `$${(cents / 100).toFixed(2)}`;
@@ -84,8 +84,16 @@ function WalletPage() {
 
         {/* Balance */}
         <section className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground rounded-3xl p-8 shadow-lg">
-          <div className="flex items-center gap-2 text-sm uppercase tracking-wider opacity-80"><WalletIcon className="size-4" /> Balance</div>
+          <div className="flex items-center gap-2 text-sm uppercase tracking-wider opacity-80"><WalletIcon className="size-4" /> Available balance</div>
           <div className="text-5xl font-black mt-2">{fmt(balance)}</div>
+          {(() => {
+            const pending = txs.filter((t) => t.type === "topup" && t.status === "pending").reduce((n, t) => n + t.amount_cents, 0);
+            return pending > 0 ? (
+              <div className="mt-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider bg-background/15 border border-primary-foreground/20 rounded-full px-3 py-1.5">
+                {fmt(pending)} pending — unavailable until confirmed
+              </div>
+            ) : null;
+          })()}
           <div className="mt-6 flex gap-3 flex-wrap">
             <button onClick={() => { setErr(null); setShowTopup(true); }} className="bg-accent text-accent-foreground px-6 py-3 rounded-full font-bold inline-flex items-center gap-2"><Plus className="size-4" /> Top up</button>
             <Link to="/shop" className="bg-background/10 hover:bg-background/20 px-6 py-3 rounded-full font-bold border border-primary-foreground/20">Shop now</Link>
@@ -128,16 +136,20 @@ function WalletPage() {
             <ul className="space-y-2">
               {txs.map((t) => {
                 const positive = t.amount_cents > 0;
+                const pending = t.status === "pending";
                 return (
-                  <li key={t.id} className="flex items-center gap-3 bg-surface border border-border rounded-xl p-4">
+                  <li key={t.id} className={`flex items-center gap-3 bg-surface border rounded-xl p-4 ${pending ? "border-amber-500/40" : "border-border"}`}>
                     <div className={`size-10 rounded-full inline-flex items-center justify-center ${positive ? "bg-emerald-500/15 text-emerald-600" : "bg-rose-500/15 text-rose-600"}`}>
                       {positive ? <ArrowDownCircle className="size-5" /> : <ArrowUpCircle className="size-5" />}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold truncate">{t.description ?? t.type}</p>
-                      <p className="text-xs text-muted-foreground">{new Date(t.created_at).toLocaleString()} · {t.type}</p>
+                      <p className="font-semibold truncate flex items-center gap-2">
+                        {t.description ?? t.type}
+                        {pending && <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600">Unavailable</span>}
+                      </p>
+                      <p className="text-xs text-muted-foreground">{new Date(t.created_at).toLocaleString()} · {t.type}{pending ? " · processing" : ""}</p>
                     </div>
-                    <p className={`font-bold ${positive ? "text-emerald-600" : "text-rose-600"}`}>{positive ? "+" : ""}{fmt(t.amount_cents)}</p>
+                    <p className={`font-bold ${pending ? "text-muted-foreground line-through" : positive ? "text-emerald-600" : "text-rose-600"}`}>{positive ? "+" : ""}{fmt(t.amount_cents)}</p>
                   </li>
                 );
               })}

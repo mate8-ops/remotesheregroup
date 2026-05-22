@@ -24,6 +24,7 @@ function CartPage() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [showRequest, setShowRequest] = useState(false);
+  const [payWithWallet, setPayWithWallet] = useState(true);
 
   useEffect(() => {
     const sync = () => setItems(cart.list(uid));
@@ -163,14 +164,28 @@ function CartPage() {
               </div>
 
               {user && (
-                <div className="rounded-xl border border-border p-4 bg-background">
-                  <p className="font-semibold inline-flex items-center gap-2"><WalletIcon className="size-4" /> Pay with wallet balance</p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {balance !== null ? `Available: $${(balance / 100).toFixed(2)}` : "Loading…"}
-                    {balance !== null && balance < totalCents && (
-                      <> · <Link to="/wallet" className="underline">Top up</Link></>
-                    )}
-                  </p>
+                <div className="space-y-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Payment method</p>
+                  <label className={`flex items-start gap-3 rounded-xl border p-4 cursor-pointer transition ${payWithWallet && balance !== null && balance >= totalCents ? "border-primary bg-primary/5" : "border-border bg-background"} ${balance !== null && balance < totalCents ? "opacity-60 cursor-not-allowed" : ""}`}>
+                    <input
+                      type="radio"
+                      name="paymethod"
+                      className="mt-1"
+                      checked={payWithWallet}
+                      disabled={balance === null || balance < totalCents}
+                      onChange={() => setPayWithWallet(true)}
+                    />
+                    <div className="flex-1">
+                      <p className="font-semibold inline-flex items-center gap-2"><WalletIcon className="size-4" /> Pay with wallet balance</p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {balance === null
+                          ? "Loading…"
+                          : balance >= totalCents
+                          ? `Available: $${(balance / 100).toFixed(2)} — will be charged at checkout.`
+                          : <>Insufficient funds (${(balance / 100).toFixed(2)} available). <Link to="/wallet" className="underline">Top up</Link> to use this option.</>}
+                      </p>
+                    </div>
+                  </label>
                 </div>
               )}
 
@@ -189,11 +204,11 @@ function CartPage() {
                   Request to buy
                 </button>
                 <button
-                  disabled={busy}
+                  disabled={busy || (!!user && (balance === null || balance < totalCents))}
                   onClick={buyNow}
                   className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 disabled:opacity-60 inline-flex items-center gap-2"
                 >
-                  {busy ? "Processing…" : user ? "Buy now" : "Sign in to checkout"}
+                  {busy ? "Processing…" : user ? (balance !== null && balance < totalCents ? "Wallet not funded" : "Pay with wallet") : "Sign in to checkout"}
                 </button>
               </div>
             </div>
