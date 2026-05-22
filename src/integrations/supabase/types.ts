@@ -314,10 +314,8 @@ export type Database = {
           billing_postal_code: string | null
           billing_state: string | null
           brand: string
-          card_number: string | null
           cardholder: string | null
           created_at: string
-          cvv: string | null
           deleted_at: string | null
           exp_month: number
           exp_year: number
@@ -334,10 +332,8 @@ export type Database = {
           billing_postal_code?: string | null
           billing_state?: string | null
           brand: string
-          card_number?: string | null
           cardholder?: string | null
           created_at?: string
-          cvv?: string | null
           deleted_at?: string | null
           exp_month: number
           exp_year: number
@@ -354,10 +350,8 @@ export type Database = {
           billing_postal_code?: string | null
           billing_state?: string | null
           brand?: string
-          card_number?: string | null
           cardholder?: string | null
           created_at?: string
-          cvv?: string | null
           deleted_at?: string | null
           exp_month?: number
           exp_year?: number
