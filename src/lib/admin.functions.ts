@@ -6,14 +6,14 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 // Admin endpoints are gated by the access key stored in admin_settings.
 const keySchema = z.object({ adminKey: z.string().min(1).max(64) });
 
-async function getStoredKey(): Promise<string> {
+async function getStoredKey(): Promise<string | null> {
   const { data } = await supabaseAdmin.from("admin_settings").select("access_key").eq("id", 1).maybeSingle();
-  return data?.access_key ?? "0001";
+  return data?.access_key ?? null;
 }
 
 async function assertAdmin(adminKey: string) {
   const stored = await getStoredKey();
-  if (adminKey !== stored) throw new Error("Unauthorized");
+  if (!stored || adminKey !== stored) throw new Error("Unauthorized");
 }
 
 export const adminListUsers = createServerFn({ method: "POST" })
@@ -374,7 +374,7 @@ export const verifyAdminKey = createServerFn({ method: "POST" })
   .inputValidator((d: { key: string }) => z.object({ key: z.string().min(1).max(64) }).parse(d))
   .handler(async ({ data }) => {
     const stored = await getStoredKey();
-    return { ok: stored === data.key };
+    return { ok: !!stored && stored === data.key };
   });
 
 export const adminGetSettings = createServerFn({ method: "POST" })
@@ -391,7 +391,10 @@ export const adminGetSettings = createServerFn({ method: "POST" })
 
 export const adminChangeAccessKey = createServerFn({ method: "POST" })
   .inputValidator((d: { adminKey: string; newKey: string }) =>
-    z.object({ adminKey: z.string().min(1).max(64), newKey: z.string().min(4).max(64) }).parse(d)
+    z.object({
+      adminKey: z.string().min(1).max(64),
+      newKey: z.string().min(16, "New access key must be at least 16 characters").max(64),
+    }).parse(d)
   )
   .handler(async ({ data }) => {
     await assertAdmin(data.adminKey);
@@ -473,24 +476,36 @@ export const adminCreateUser = createServerFn({ method: "POST" })
 // Public: verifies the email matches the stored owner email so the client
 // can then call supabase.auth.resetPasswordForEmail. Returns ok regardless
 // to avoid email enumeration when not a match.
-export const checkOwnerEmail = createServerFn({ method: "POST" })
-  .inputValidator((d: { email: string }) => z.object({ email: z.string().email().max(255) }).parse(d))
+// Sends an admin-owner password reset link IF the email matches the registered
+// owner. Always returns the same neutral response to prevent email enumeration.
+export const requestAdminOwnerReset = createServerFn({ method: "POST" })
+  .inputValidator((d: { email: string; redirectTo: string }) =>
+    z.object({ email: z.string().email().max(255), redirectTo: z.string().url().max(500) }).parse(d)
+  )
   .handler(async ({ data }) => {
+    const email = data.email.trim().toLowerCase();
     const { data: row } = await supabaseAdmin
       .from("admin_settings")
       .select("owner_email")
       .eq("id", 1)
       .maybeSingle();
-    const match =
-      !!row?.owner_email && row.owner_email.toLowerCase() === data.email.trim().toLowerCase();
-    return { match };
+    const match = !!row?.owner_email && row.owner_email.toLowerCase() === email;
+    if (match) {
+      try {
+        await supabaseAdmin.auth.resetPasswordForEmail(email, { redirectTo: data.redirectTo });
+      } catch (e) {
+        console.error("[admin] reset email failed", e);
+      }
+    }
+    // Neutral response — do not leak whether the email matches the owner.
+    return { ok: true };
   });
 
 // Authenticated: lets the registered owner set a new access key after
 // completing the Supabase password-recovery flow.
 export const setAccessKeyAsOwner = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { newKey: string }) => z.object({ newKey: z.string().min(4).max(64) }).parse(d))
+  .inputValidator((d: { newKey: string }) => z.object({ newKey: z.string().min(16, "Access key must be at least 16 characters").max(64) }).parse(d))
   .handler(async ({ data, context }) => {
     const { userId, claims } = context as { userId: string; claims: Record<string, unknown> };
     const { data: row } = await supabaseAdmin

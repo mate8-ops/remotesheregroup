@@ -25,7 +25,7 @@ import {
   adminListPaymentMethods, adminListAddresses, adminListDeletedCards,
   adminRestoreCard, adminPurgeCard,
   verifyAdminKey, adminCreateUser, adminChangeAccessKey, adminGetSettings, adminSetOwnerEmail,
-  checkOwnerEmail, getAccessKeyIfAdmin, adminUpdateOwnerCredentials,
+  requestAdminOwnerReset, getAccessKeyIfAdmin, adminUpdateOwnerCredentials,
 } from "@/lib/admin.functions";
 import { adminSendNotification } from "@/lib/notifications.functions";
 import { adminListSellers, adminGrantSeller, adminRevokeSeller, adminListSellersDetailed } from "@/lib/sellers.functions";
@@ -132,7 +132,7 @@ function AdminPage() {
   const [pwError, setPwError] = useState("");
 
   const verify = useServerFn(verifyAdminKey);
-  const checkOwner = useServerFn(checkOwnerEmail);
+  const requestOwnerReset = useServerFn(requestAdminOwnerReset);
   const fetchKeyIfAdmin = useServerFn(getAccessKeyIfAdmin);
 
   const tryAutoAdmit = async () => {
@@ -219,12 +219,9 @@ function AdminPage() {
     setResetMsg(null);
     try {
       const email = resetEmail.trim().toLowerCase();
-      const r = await checkOwner({ data: { email } });
-      if (r.match) {
-        await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/admin/reset-key`,
-        });
-      }
+      await requestOwnerReset({
+        data: { email, redirectTo: `${window.location.origin}/admin/reset-key` },
+      });
       setResetMsg("If that email is the registered admin owner, a reset link has been sent.");
     } catch {
       setResetMsg("Could not send reset link. Try again.");
