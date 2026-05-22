@@ -507,7 +507,7 @@ function SettingsAdmin() {
       <div className="bg-surface border border-border rounded-2xl p-6">
         <h3 className="font-bold mb-1">Owner email</h3>
         <p className="text-sm text-muted-foreground mb-4">
-          Used to recover the access key from the login page. Must belong to a registered user.
+          Optional. Used to recover the access key from the login page. The address does not need to be a registered account — sign-up isn't required.
         </p>
         <p className="text-sm mb-3">
           Current owner: <span className="font-mono">{ownerEmail ?? "— not set —"}</span>
