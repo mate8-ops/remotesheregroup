@@ -1,86 +1,73 @@
-## 1. Fix card-expiry validation
 
-**File:** `src/lib/wallet.functions.ts`
-- Update `cardSchema.expYear` to `z.number().int().min(currentYear).max(currentYear + 30)` and accept either a 2-digit or 4-digit year (form already converts `<100` → `+2000`, so the real fix is widening the upper bound and making the form bullet-proof).
+## Goal
+Move products and job applications off of `localStorage` into Lovable Cloud so they sync across devices, give signed-in users a "My Applications" page, let admins review every submission (with uploaded documents) and update each application's status, and let applicants upload multiple documents in one gallery picker.
 
-**File:** `src/routes/wallet.tsx`
-- Tighten the MM/YY parser: split MM and YY into two separate inputs (`MM` 01–12, `YY` 2-digit), auto-prefix `20` for YY, and validate before submit so the user sees a friendly inline error instead of the raw Zod payload.
-- Surface server validation errors as readable text under the form (currently the JSON dump is shown).
+## 1. Database (single migration)
 
-## 2. Replace the refund/return policy site-wide
+Create three storage buckets and three tables:
 
-**New canonical copy** (used everywhere):
+**Buckets**
+- `product-media` (public read) — images / videos for products
+- `application-docs` (private) — resumes, IDs, additional docs
+- `application-docs` policies: user can upload/read under `{user_id}/...`, admins can read all
 
-> **Refund, Return & Cancellation Policy**
-> Thank you for shopping with us. Please read this policy carefully before making a purchase.
->
-> **Nature of Products** — All items sold on this website are pre-owned (used) and may show signs of wear. Items are sold "as-is" unless otherwise stated.
->
-> **Cancellations** — Orders can only be canceled within **12 hours** of placing the order. After this period orders may already be processed and cannot be canceled.
->
-> **Returns** — We accept returns only if the item arrives damaged **or** is significantly different from the description. You must contact us within **3 days of delivery** to request a return. Returned items must be in the same condition as received.
->
-> **Refunds** — Once your return is received and inspected, we will notify you of approval. If approved, refunds are sent to your original payment method (or wallet, if you choose). Processing time: **3–10 business days**.
->
-> **Non-Returnable Items** — Due to the nature of used items, products sold "as-is" are not eligible for return unless defective or misrepresented.
+**Tables**
+- `products` — id, name, price_cents, description, category, image, images[], videos[], stock, url, created_by, created_at, updated_at. RLS: everyone reads; only admins insert/update/delete.
+- `applications` — id, user_id (nullable, for guest applies), role_id, role_title, name, email, phone, message, city_state, country, work_schedule, start_date, desired_salary, has_remote_experience, recent_employer, job_title, years_experience, relevant_skills, has_internet_and_computer, legally_authorized, agreed_no_guarantee, agreed_accurate, status (text, default 'submitted'), admin_note, documents (jsonb: `[{name, path, type, kind}]`), created_at, updated_at. RLS: user reads/inserts own; admin reads/updates all.
+- `user_roles` — id, user_id, role enum('admin','user'). Plus `has_role(uuid, app_role)` security-definer function.
+- Seed: nothing automatic — admins are promoted manually via the existing admin reset flow (next paragraph).
 
-**Files updated:**
-- `src/routes/refund-policy.tsx` — rewrite with the new sections via `LegalLayout`.
-- `src/lib/wallet.functions.ts` — change `REFUND_WINDOW_DAYS = 3`, `REFUND_WINDOW_LABEL = "3 days"`.
-- `src/routes/orders.tsx` — update the helper sentence to "Request a refund within 3 days of delivery. Refunds are reviewed by our team and processed in 3–10 business days."
-- `src/routes/cart.tsx` (if it references the old window) — same wording.
+**Admin gate**: keep the existing `admin_settings.access_key` for the admin login page, and on successful admin auth call a new `promote_to_admin` server function that inserts a row into `user_roles` for the current signed-in user. That keeps the "0001" key working while RLS uses real role rows.
 
-## 3. Refund flow becomes admin-reviewed (manual)
+## 2. Storage layer refactor
 
-Currently `requestRefund` instantly credits the wallet. The new flow:
+Replace `productsStore` (localStorage) with a thin async wrapper around Supabase:
+- `productsStore.list()` → `select * from products`
+- `add/update/remove` → cloud writes, return promise
+- Component callers switched to `useEffect` + state (or TanStack Query) — admin & shop pages updated accordingly.
 
-1. **User** clicks "Request refund" on `/orders` → creates a **pending** `refund_request` row, posts a notification ("Refund requested — under review"). No money moves.
-2. **Admin** sees a new **Refund requests** tab in `/admin` listing pending requests with order details. Each row has two action buttons:
-   - **Refund to wallet** → credits the user's wallet, marks the original transaction `refunded`, inserts a `refund` transaction, marks the request `approved` with `payout_method = 'wallet'`, notifies the user.
-   - **Refund to card** → marks the original transaction `refunded`, inserts a `refund` transaction with `metadata.payout_method = 'card'` and the chosen `payment_method_id`, marks the request `approved`, notifies the user "Refund issued to your card •••• 1234, 3–10 business days".
-   - **Reject** → marks the request `rejected`, notifies the user with the admin's reason.
+Replace `applicationsStore` similarly. `applicationsStore.add` becomes a cloud insert that attaches `auth.user.id` when logged in.
 
-### Database migration (new table)
+Old localStorage is left intact only as a one-time read; we'll not migrate it automatically (the user has confirmed cross-device sync is the priority).
 
-```sql
-create table public.refund_requests (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid not null,
-  transaction_id uuid not null,
-  reason text,
-  status text not null default 'pending',          -- pending | approved | rejected
-  payout_method text,                               -- wallet | card
-  payout_payment_method_id uuid,
-  admin_note text,
-  created_at timestamptz not null default now(),
-  reviewed_at timestamptz
-);
-alter table public.refund_requests enable row level security;
-create policy "Users view own refund requests" on public.refund_requests
-  for select using (auth.uid() = user_id);
-create policy "Users create own refund requests" on public.refund_requests
-  for insert with check (auth.uid() = user_id);
--- Admin actions go through the service-role client (admin key gated), so no UPDATE policy for end users.
-create index on public.refund_requests (status, created_at desc);
-```
+## 3. Apply flow (`src/routes/apply.tsx`)
 
-### Server function changes (`src/lib/wallet.functions.ts`)
+- Step 5 "Documents" replaced with a single **multi-file gallery picker**: user picks any number of PDFs/images, each file is uploaded to `application-docs/{user_id or anon}/{appId}/` and stored in `documents[]` with `{name, path, kind}`. Resume is just one of the docs (with an optional "mark as resume" toggle, default first file).
+- Submission inserts an `applications` row (with `user_id` if signed-in) plus the documents array.
+- Banner: "Sign in to track your application status" if not logged in.
 
-- `requestRefund` — stop crediting balance; insert a `refund_requests` row (status `pending`) after validating the window, and notify the user.
+## 4. User "My Applications" page
 
-### Admin server functions (`src/lib/admin.functions.ts`)
+New route `/_authenticated/applications`:
+- Lists every application by the signed-in user, newest first.
+- Shows role, submitted date, current status badge (submitted / under_review / interview / accepted / rejected), admin note if any, and the documents (signed URLs).
+- "Apply for another role" button → `/apply` (multiple applications already allowed since each insert is independent).
 
-- `adminListRefundRequests({ adminKey, status? })` — returns pending/approved/rejected requests joined with the underlying transaction + user email.
-- `adminApproveRefund({ adminKey, refundRequestId, payoutMethod: 'wallet' | 'card', paymentMethodId? , note? })` — performs the credit (wallet) or records the card payout, updates transaction + request, sends notification.
-- `adminRejectRefund({ adminKey, refundRequestId, note })` — marks rejected + notifies user.
+Add link to it from the existing profile/nav menu.
 
-### Admin UI (`src/routes/admin.tsx`)
+## 5. Admin updates (`src/routes/admin.tsx`)
 
-- Add **Refund requests** tab. List shows: requested at, user email, order description, amount, reason, status. Pending rows expose **Refund to wallet** / **Refund to card** (dropdown of that user's cards) / **Reject** (textarea for note).
+- **Products tab**: same UI, but reads/writes from cloud. Media upload now pushes file to `product-media` bucket (instead of base64 in localStorage) and stores the public URL.
+- **Applications tab** (new or upgraded existing inquiries view): table of every application across all users; click row → drawer with all fields, document list (signed URLs to download/view), status dropdown, admin note textarea, Save button.
 
-### Orders page (`src/routes/orders.tsx`)
+## 6. Multi-document upload component
 
-- Show pending requests inline ("Refund requested — under review") and disable the Request-refund button when a pending request already exists for that transaction.
+New `src/components/MultiDocPicker.tsx`:
+- Accepts `multiple`, mixed image/PDF/doc types.
+- Uploads in parallel to Supabase storage, shows progress + thumbnails for images, filename chips for PDFs/docs.
+- Returns `{name, path, kind}[]` to the parent.
 
-## Out of scope
-- Real card refunds via Stripe — `Refund to card` records the intent and notifies the user; wiring real Stripe refunds is a separate task and will be added when Lovable Payments is enabled.
+Used in `apply.tsx` step 5.
+
+## Technical notes
+- Server functions live in `src/lib/products.functions.ts`, `src/lib/applications.functions.ts`, `src/lib/admin-roles.functions.ts`.
+- Admin writes use `requireSupabaseAuth` + a server-side `has_role(userId, 'admin')` check (never trust the client).
+- Signed document URLs are generated server-side and returned to the admin/user UI, expiring after 1 hour.
+- Existing `inquiriesStore` and other localStorage stores left untouched for now.
+
+## Out of scope (ask first if you want these)
+- Migrating existing localStorage products / applications into the cloud.
+- Email notifications when status changes.
+- Storefront product caching / SSR.
+
+Shall I proceed?
