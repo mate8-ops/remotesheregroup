@@ -27,6 +27,7 @@ import { Route as CorporateResponsibilityRouteImport } from './routes/corporate-
 import { Route as CookiePolicyRouteImport } from './routes/cookie-policy'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as ApplyRouteImport } from './routes/apply'
+import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AddressesRouteImport } from './routes/addresses'
 import { Route as IndexRouteImport } from './routes/index'
@@ -124,6 +125,11 @@ const ApplyRoute = ApplyRouteImport.update({
   path: '/apply',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApplicationsRoute = ApplicationsRouteImport.update({
+  id: '/applications',
+  path: '/applications',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -160,6 +166,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/addresses': typeof AddressesRoute
   '/admin': typeof AdminRouteWithChildren
+  '/applications': typeof ApplicationsRoute
   '/apply': typeof ApplyRoute
   '/cart': typeof CartRoute
   '/cookie-policy': typeof CookiePolicyRoute
@@ -186,6 +193,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/addresses': typeof AddressesRoute
   '/admin': typeof AdminRouteWithChildren
+  '/applications': typeof ApplicationsRoute
   '/apply': typeof ApplyRoute
   '/cart': typeof CartRoute
   '/cookie-policy': typeof CookiePolicyRoute
@@ -213,6 +221,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/addresses': typeof AddressesRoute
   '/admin': typeof AdminRouteWithChildren
+  '/applications': typeof ApplicationsRoute
   '/apply': typeof ApplyRoute
   '/cart': typeof CartRoute
   '/cookie-policy': typeof CookiePolicyRoute
@@ -241,6 +250,7 @@ export interface FileRouteTypes {
     | '/'
     | '/addresses'
     | '/admin'
+    | '/applications'
     | '/apply'
     | '/cart'
     | '/cookie-policy'
@@ -267,6 +277,7 @@ export interface FileRouteTypes {
     | '/'
     | '/addresses'
     | '/admin'
+    | '/applications'
     | '/apply'
     | '/cart'
     | '/cookie-policy'
@@ -293,6 +304,7 @@ export interface FileRouteTypes {
     | '/'
     | '/addresses'
     | '/admin'
+    | '/applications'
     | '/apply'
     | '/cart'
     | '/cookie-policy'
@@ -320,6 +332,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AddressesRoute: typeof AddressesRoute
   AdminRoute: typeof AdminRouteWithChildren
+  ApplicationsRoute: typeof ApplicationsRoute
   ApplyRoute: typeof ApplyRoute
   CartRoute: typeof CartRoute
   CookiePolicyRoute: typeof CookiePolicyRoute
@@ -469,6 +482,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApplyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/applications': {
+      id: '/applications'
+      path: '/applications'
+      fullPath: '/applications'
+      preLoaderRoute: typeof ApplicationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin': {
       id: '/admin'
       path: '/admin'
@@ -538,6 +558,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AddressesRoute: AddressesRoute,
   AdminRoute: AdminRouteWithChildren,
+  ApplicationsRoute: ApplicationsRoute,
   ApplyRoute: ApplyRoute,
   CartRoute: CartRoute,
   CookiePolicyRoute: CookiePolicyRoute,
