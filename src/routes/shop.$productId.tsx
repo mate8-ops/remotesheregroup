@@ -157,8 +157,8 @@ function ProductPage() {
               </div>
             )}
 
-            {product.url ? (
-              <div className="space-y-2 mb-2">
+            {product.url && (
+              <div className="space-y-2 mb-6">
                 {shopEnabled && (
                   <div className="flex items-center gap-3 text-xs uppercase tracking-widest text-muted-foreground">
                     <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
@@ -174,47 +174,86 @@ function ProductPage() {
                 </a>
                 <p className="text-xs text-muted-foreground text-center">Opens our hosted checkout in a new tab.</p>
               </div>
-            ) : !shopEnabled ? (
-              submitted ? (
-                <div className="border border-accent/30 bg-accent/5 rounded-xl p-6">
-                  <p className="font-semibold mb-1">Request received</p>
-                  <p className="text-sm text-muted-foreground">Thanks — our team will follow up by email with availability and payment details.</p>
-                </div>
-              ) : (
-                <div className="bg-surface border border-border rounded-2xl p-6 space-y-4">
-                  <h2 className="font-bold text-lg">Request to buy</h2>
-                  <p className="text-xs text-muted-foreground">
-                    No payment is taken here. Submit your request and our team will follow up
-                    {user?.email ? <> at <span className="font-semibold">{user.email}</span></> : " by email"} with a secure checkout link.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      inquiriesStore.add({
-                        productId: product.id,
-                        productName: product.name,
-                        name: (user as any)?.user_metadata?.full_name?.slice(0, 100) || user?.email?.split("@")[0] || "Guest",
-                        email: user?.email ?? "",
-                        message: `Quick order request for ${product.name}`,
-                      });
-                      setSubmitted(true);
-                    }}
-                    className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90"
-                  >
-                    Send order request
-                  </button>
-                  {!user && (
-                    <p className="text-xs text-muted-foreground text-center">
-                      <Link to="/login" className="underline">Sign in</Link> so we can reach you, or our team will use your account email on file.
-                    </p>
-                  )}
-                </div>
-              )
-            ) : null}
+            )}
+
+            <RequestToBuyForm
+              product={product}
+              userEmail={user?.email ?? ""}
+              userName={(user as any)?.user_metadata?.full_name ?? ""}
+              submitted={submitted}
+              onSubmitted={() => setSubmitted(true)}
+            />
           </div>
         </div>
       </main>
       <ShopFooter />
     </div>
+  );
+}
+
+function RequestToBuyForm({
+  product,
+  userEmail,
+  userName,
+  submitted,
+  onSubmitted,
+}: {
+  product: Product;
+  userEmail: string;
+  userName: string;
+  submitted: boolean;
+  onSubmitted: () => void;
+}) {
+  const [fullName, setFullName] = useState(userName);
+  const [email, setEmail] = useState(userEmail);
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+  const [notes, setNotes] = useState("");
+
+  useEffect(() => { if (userName && !fullName) setFullName(userName); }, [userName]);
+  useEffect(() => { if (userEmail && !email) setEmail(userEmail); }, [userEmail]);
+
+  if (submitted) {
+    return (
+      <div className="border border-accent/30 bg-accent/5 rounded-xl p-6">
+        <p className="font-semibold mb-1">Request received</p>
+        <p className="text-sm text-muted-foreground">Thanks — our team will follow up by email with availability and payment details.</p>
+      </div>
+    );
+  }
+
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const msg = [
+      `Quick order request for ${product.name}`,
+      `Phone: ${phone}`,
+      `Delivery address: ${address}`,
+      notes ? `Notes: ${notes}` : "",
+    ].filter(Boolean).join("\n");
+    inquiriesStore.add({
+      productId: product.id,
+      productName: product.name,
+      name: fullName.trim().slice(0, 100) || "Guest",
+      email: email.trim(),
+      message: msg,
+    });
+    onSubmitted();
+  };
+
+  return (
+    <form onSubmit={onSubmit} className="bg-surface border border-border rounded-2xl p-6 space-y-3">
+      <h2 className="font-bold text-lg">Request to buy</h2>
+      <p className="text-xs text-muted-foreground">
+        No payment is taken here. Submit your details and our team will follow up to confirm and send a secure checkout link.
+      </p>
+      <input required value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={100} placeholder="Full name" className="w-full px-4 py-2.5 rounded-xl bg-background border border-border" />
+      <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} placeholder="Email" className="w-full px-4 py-2.5 rounded-xl bg-background border border-border" />
+      <input required value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={40} placeholder="Phone number" className="w-full px-4 py-2.5 rounded-xl bg-background border border-border" />
+      <textarea required value={address} onChange={(e) => setAddress(e.target.value)} maxLength={500} placeholder="Delivery address" rows={3} className="w-full px-4 py-2.5 rounded-xl bg-background border border-border resize-none" />
+      <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} placeholder="Notes (optional)" rows={2} className="w-full px-4 py-2.5 rounded-xl bg-background border border-border resize-none" />
+      <button type="submit" className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90">
+        Send order request
+      </button>
+    </form>
   );
 }
