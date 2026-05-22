@@ -1,12 +1,12 @@
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { productsStore, inquiriesStore, settingsStore, type Product } from "@/lib/store";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 import { useAuth } from "@/lib/auth";
 import { cart } from "@/lib/cart";
 
 export const Route = createFileRoute("/shop/$productId")({
-  head: ({ params }) => ({
+  head: () => ({
     meta: [{ title: `Product — Remote Sphere Group` }, { name: "robots", content: "noindex" }],
   }),
   component: ProductPage,
@@ -31,13 +31,15 @@ export const Route = createFileRoute("/shop/$productId")({
   },
 });
 
+type MediaItem = { kind: "image" | "video"; src: string };
+
 function ProductPage() {
   const { productId } = Route.useParams();
   const [product, setProduct] = useState<Product | undefined>();
   const [shopEnabled, setShopEnabled] = useState(true);
   const [submitted, setSubmitted] = useState(false);
   const [added, setAdded] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [activeIdx, setActiveIdx] = useState(0);
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -45,24 +47,27 @@ function ProductPage() {
     const sync = () => {
       setProduct(productsStore.get(productId));
       setShopEnabled(settingsStore.get().shopEnabled);
+      setActiveIdx(0);
     };
     sync();
     window.addEventListener("rpg:store-update", sync);
     return () => window.removeEventListener("rpg:store-update", sync);
   }, [productId]);
 
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!product) return;
-    inquiriesStore.add({
-      productId: product.id,
-      productName: product.name,
-      name: form.name.trim().slice(0, 100),
-      email: form.email.trim().slice(0, 255),
-      message: form.message.trim().slice(0, 1000),
-    });
-    setSubmitted(true);
-  };
+  const media: MediaItem[] = useMemo(() => {
+    if (!product) return [];
+    const imgs: MediaItem[] = [];
+    const seen = new Set<string>();
+    const pushImg = (src?: string) => {
+      if (!src || seen.has(src)) return;
+      seen.add(src);
+      imgs.push({ kind: "image", src });
+    };
+    pushImg(product.image);
+    (product.images ?? []).forEach(pushImg);
+    const vids: MediaItem[] = (product.videos ?? []).map((src) => ({ kind: "video" as const, src }));
+    return [...imgs, ...vids];
+  }, [product]);
 
   if (!product) {
     return (
@@ -78,16 +83,7 @@ function ProductPage() {
     );
   }
 
-  const galleryImages = [product.image, ...(product.images ?? [])].filter(Boolean) as string[];
-  const galleryVideos = product.videos ?? [];
-  const [activeMedia, setActiveMediaFn] = [
-    // inline display index — derived
-    0,
-    (_: number) => {},
-  ];
-
-  return null as any;
-}
+  const active = media[activeIdx];
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -95,16 +91,42 @@ function ProductPage() {
       <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-12">
         <Link to="/shop" className="text-sm text-muted-foreground hover:text-accent">← Back to shop</Link>
         <div className="grid md:grid-cols-2 gap-12 mt-6">
-          <div className="bg-surface border border-border rounded-2xl overflow-hidden">
-            {product.image ? (
-              <img src={product.image} alt={product.name} className="w-full aspect-square object-cover" />
-            ) : (
-              <div className="w-full aspect-square bg-muted flex items-center justify-center text-muted-foreground">No image</div>
+          <div className="space-y-3">
+            <div className="bg-surface border border-border rounded-2xl overflow-hidden">
+              {active?.kind === "video" ? (
+                <video src={active.src} controls className="w-full aspect-square object-cover bg-black" />
+              ) : active?.kind === "image" ? (
+                <img src={active.src} alt={product.name} className="w-full aspect-square object-cover" />
+              ) : (
+                <div className="w-full aspect-square bg-muted flex items-center justify-center text-muted-foreground">No image</div>
+              )}
+            </div>
+            {media.length > 1 && (
+              <div className="grid grid-cols-5 gap-2">
+                {media.map((m, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setActiveIdx(i)}
+                    className={`relative aspect-square rounded-lg overflow-hidden border-2 ${i === activeIdx ? "border-accent" : "border-border hover:border-accent/40"}`}
+                    aria-label={m.kind === "video" ? `Play video ${i + 1}` : `View image ${i + 1}`}
+                  >
+                    {m.kind === "video" ? (
+                      <>
+                        <video src={m.src} className="w-full h-full object-cover bg-black" muted preload="metadata" />
+                        <span className="absolute inset-0 flex items-center justify-center bg-black/30 text-white text-lg">▶</span>
+                      </>
+                    ) : (
+                      <img src={m.src} alt="" className="w-full h-full object-cover" loading="lazy" />
+                    )}
+                  </button>
+                ))}
+              </div>
             )}
           </div>
           <div>
             <p className="text-xs uppercase tracking-[0.25em] text-accent font-bold mb-2">{product.category}</p>
-            <h1 className="text-4xl font-bold mb-3">{product.name}</h1>
+            <h1 className="text-4xl font-bold mb-3 break-words">{product.name}</h1>
             <p className="text-2xl font-bold text-accent mb-6">${product.price.toFixed(2)}</p>
             <p className="text-muted-foreground mb-6 leading-relaxed whitespace-pre-wrap">{product.description || "No description provided."}</p>
 
