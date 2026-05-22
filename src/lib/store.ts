@@ -93,15 +93,6 @@ const INQUIRIES_KEY = "rpg_inquiries_v1";
 const APPLICATIONS_KEY = "rpg_applications_v1";
 const SETTINGS_KEY = "rpg_settings_v1";
 
-function productArt(label: string, accent: string, icon: string) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8fafc"/><stop offset="1" stop-color="${accent}"/></linearGradient><filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="24" stdDeviation="24" flood-color="#0f172a" flood-opacity=".22"/></filter></defs><rect width="900" height="900" rx="64" fill="url(#g)"/><circle cx="720" cy="160" r="92" fill="#ffffff" opacity=".35"/><circle cx="172" cy="730" r="126" fill="#0f172a" opacity=".08"/><rect x="150" y="190" width="600" height="520" rx="48" fill="#ffffff" opacity=".82" filter="url(#s)"/><text x="450" y="450" text-anchor="middle" dominant-baseline="central" font-size="220">${icon}</text><text x="450" y="650" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="800" fill="#0f172a">${label}</text></svg>`;
-  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-}
-
-import motoBlueSupermoto from "@/assets/moto-blue-supermoto.jpg";
-import motoYamahaR1 from "@/assets/moto-yamaha-r1.jpg";
-import motoKtmPurple from "@/assets/moto-ktm-purple.jpg";
-
 const DEFAULT_PRODUCTS: Product[] = [];
 
 function ensureSeededProducts() {
