@@ -31,7 +31,7 @@ import { adminSendNotification } from "@/lib/notifications.functions";
 import { adminListSellers, adminGrantSeller, adminRevokeSeller } from "@/lib/sellers.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard, Trash2, RotateCcw, KeyRound, UserPlus } from "lucide-react";
+import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard, Trash2, RotateCcw, KeyRound, UserPlus, Eye, EyeOff } from "lucide-react";
 import { MediaFilePicker } from "@/components/MediaFilePicker";
 import logoMark from "@/assets/logo-remotesphere.png";
 
@@ -39,6 +39,49 @@ function appendLines(existing: string, urls: string[]): string {
   const cur = existing.trim();
   const next = urls.join("\n");
   return cur ? `${cur}\n${next}` : next;
+}
+
+/** Password/secret input with show/hide toggle. */
+function SecretInput({
+  value,
+  onChange,
+  placeholder,
+  className = "",
+  autoFocus,
+  autoComplete,
+  required,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  className?: string;
+  autoFocus?: boolean;
+  autoComplete?: string;
+  required?: boolean;
+}) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className={`relative ${className}`}>
+      <input
+        type={show ? "text" : "password"}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        autoFocus={autoFocus}
+        autoComplete={autoComplete}
+        required={required}
+        className="w-full px-4 py-2.5 pr-11 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
+      />
+      <button
+        type="button"
+        onClick={() => setShow((s) => !s)}
+        aria-label={show ? "Hide" : "Show"}
+        className="absolute inset-y-0 right-0 px-3 flex items-center text-muted-foreground hover:text-foreground"
+      >
+        {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+      </button>
+    </div>
+  );
 }
 
 export const Route = createFileRoute("/admin")({
@@ -217,14 +260,12 @@ function AdminPage() {
                 required
                 className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
               />
-              <input
-                type="password"
-                autoComplete="current-password"
+              <SecretInput
                 value={pwPassword}
-                onChange={(e) => setPwPassword(e.target.value)}
+                onChange={setPwPassword}
                 placeholder="Password"
+                autoComplete="current-password"
                 required
-                className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
               />
               {pwError && <p className="text-sm text-destructive">{pwError}</p>}
               <button type="submit" disabled={pwBusy} className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-60">
@@ -233,13 +274,11 @@ function AdminPage() {
             </form>
           ) : (
             <form onSubmit={onLogin} className="space-y-3">
-              <input
-                type="password"
+              <SecretInput
                 value={key}
-                onChange={(e) => setKey(e.target.value)}
+                onChange={setKey}
                 placeholder="Access key"
                 autoFocus
-                className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
               />
               {error && <p className="text-sm text-destructive">{error}</p>}
               <button type="submit" disabled={verifying} className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-60">
@@ -300,8 +339,24 @@ function AdminPage() {
         </div>
       </nav>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 lg:flex lg:gap-8">
-        <aside className={`${navOpen ? "block" : "hidden"} lg:block lg:w-60 lg:shrink-0 mb-6 lg:mb-0`}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 lg:flex lg:gap-8 relative">
+        {/* Mobile backdrop that blurs the main view while the admin menu is open */}
+        {navOpen && (
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={() => setNavOpen(false)}
+            className="fixed inset-0 z-30 bg-background/40 backdrop-blur-md lg:hidden animate-in fade-in"
+          />
+        )}
+
+        <aside
+          className={`${
+            navOpen
+              ? "fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] p-4 bg-background border-r border-border overflow-y-auto shadow-2xl animate-in slide-in-from-left"
+              : "hidden"
+          } lg:static lg:block lg:w-60 lg:max-w-none lg:p-0 lg:shrink-0 lg:mb-0 lg:bg-transparent lg:border-0 lg:shadow-none mb-6`}
+        >
           <nav className="bg-surface border border-border rounded-2xl p-2 lg:sticky lg:top-24">
             <ul className="space-y-1">
               {TABS.map((t) => {
@@ -322,7 +377,7 @@ function AdminPage() {
           </nav>
         </aside>
 
-        <main className="flex-1 min-w-0">
+        <main className={`flex-1 min-w-0 transition ${navOpen ? "blur-sm lg:blur-none pointer-events-none select-none" : ""}`}>
           {tab === "settings" && <SettingsAdmin />}
           {tab === "users" && <UsersAdmin />}
           {tab === "transactions" && <TransactionsAdmin />}
@@ -456,8 +511,8 @@ function SettingsAdmin() {
           <h3 className="font-bold">Admin access key</h3>
         </div>
         <form onSubmit={onChangeKey} className="grid sm:grid-cols-2 gap-3">
-          <input type="password" value={newKey} onChange={(e) => setNewKey(e.target.value)} placeholder="New key (min 4 chars)" className="px-4 py-2.5 rounded-xl bg-background border border-border" />
-          <input type="password" value={confirmKey} onChange={(e) => setConfirmKey(e.target.value)} placeholder="Confirm new key" className="px-4 py-2.5 rounded-xl bg-background border border-border" />
+          <SecretInput value={newKey} onChange={setNewKey} placeholder="New key (min 4 chars)" />
+          <SecretInput value={confirmKey} onChange={setConfirmKey} placeholder="Confirm new key" />
           <div className="sm:col-span-2 flex items-center justify-between gap-3">
             {keyMsg ? <p className={`text-sm ${keyMsg.ok ? "text-accent" : "text-destructive"}`}>{keyMsg.text}</p> : <span />}
             <button type="submit" disabled={busy || !newKey} className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold disabled:opacity-60">Update key</button>
@@ -468,7 +523,7 @@ function SettingsAdmin() {
       <div className="bg-surface border border-border rounded-2xl p-6">
         <h3 className="font-bold mb-1">Owner email</h3>
         <p className="text-sm text-muted-foreground mb-4">
-          Used to recover the access key from the login page. Must belong to a registered user.
+          Optional. Used to recover the access key from the login page. The address does not need to be a registered account — sign-up isn't required.
         </p>
         <p className="text-sm mb-3">
           Current owner: <span className="font-mono">{ownerEmail ?? "— not set —"}</span>
@@ -486,12 +541,13 @@ function SettingsAdmin() {
           <h3 className="font-bold">Admin login email & password</h3>
         </div>
         <p className="text-sm text-muted-foreground mb-4">
-          Updates the sign-in credentials for the registered owner account ({ownerEmail ?? "no owner set"}).
-          Leave a field blank to keep it unchanged.
+          Sets the sign-in email and password for the admin owner ({ownerEmail ?? "no owner registered yet"}).
+          If no owner exists, providing both fields will register a new owner account automatically — you don't
+          need to fill in the Owner email section first. Leave a field blank to keep it unchanged.
         </p>
         <form onSubmit={onUpdateCreds} className="grid sm:grid-cols-2 gap-3">
           <input type="email" value={credsEmail} onChange={(e) => setCredsEmail(e.target.value)} placeholder="New email (optional)" className="px-4 py-2.5 rounded-xl bg-background border border-border" />
-          <input type="password" value={credsPassword} onChange={(e) => setCredsPassword(e.target.value)} placeholder="New password (min 6, optional)" className="px-4 py-2.5 rounded-xl bg-background border border-border" />
+          <SecretInput value={credsPassword} onChange={setCredsPassword} placeholder="New password (min 6, optional)" />
           <div className="sm:col-span-2 flex items-center justify-between gap-3">
             {credsMsg ? <p className={`text-sm ${credsMsg.ok ? "text-accent" : "text-destructive"}`}>{credsMsg.text}</p> : <span />}
             <button type="submit" disabled={busy || (!credsEmail && !credsPassword)} className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold disabled:opacity-60">Update login</button>
