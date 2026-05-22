@@ -22,6 +22,7 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
   const { user, signOut } = useAuth();
   const [cartCount, setCartCount] = useState(0);
   const [profile, setProfile] = useState<{ full_name: string | null; avatar_url: string | null } | null>(null);
+  const { isSeller } = useIsSeller();
 
   useEffect(() => {
     const uid = user?.id ?? "guest";
