@@ -97,7 +97,14 @@ function productArt(label: string, accent: string, icon: string) {
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 
+import motoBlueSupermoto from "@/assets/moto-blue-supermoto.jpg";
+import motoYamahaR1 from "@/assets/moto-yamaha-r1.jpg";
+import motoKtmPurple from "@/assets/moto-ktm-purple.jpg";
+
 const DEFAULT_PRODUCTS: Product[] = [
+  { id: "seed-moto-husq-blue", name: "Husqvarna Supermoto — Midnight Blue", price: 9499, category: "Motorcycles", description: "Custom Husqvarna supermoto build with anodized blue wheels, Akrapovič exhaust, and street-tuned suspension.", image: motoBlueSupermoto },
+  { id: "seed-moto-yamaha-r1", name: "Yamaha YZF-R1 — Neon Edition", price: 18999, category: "Motorcycles", description: "Yamaha R1 superbike with matte black bodywork and high-visibility neon yellow wheels. Track-ready geometry.", image: motoYamahaR1 },
+  { id: "seed-moto-ktm-purple", name: "KTM 690 SMC — Purple Reign", price: 11299, category: "Motorcycles", description: "Single-cylinder KTM supermoto with custom purple graphics kit, Akrapovič slip-on, and LED accent lighting.", image: motoKtmPurple },
   { id: "seed-apparel-tee", name: "Remote Sphere Group Logo Tee", price: 28, category: "Apparel", description: "Soft cotton crewneck with embroidered logo. Unisex fit.", image: productArt("Logo Tee", "#7dd3fc", "👕") },
   { id: "seed-apparel-hoodie", name: "Work-From-Anywhere Hoodie", price: 58, category: "Apparel", description: "Heavyweight fleece hoodie with kangaroo pocket.", image: productArt("Hoodie", "#a78bfa", "🧥") },
   { id: "seed-accessories-sleeve", name: "Canvas Laptop Sleeve", price: 34, category: "Accessories", description: "Padded 14\" sleeve with magnetic flap closure.", image: productArt("Laptop Sleeve", "#fda4af", "💼") },
