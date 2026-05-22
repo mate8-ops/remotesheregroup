@@ -99,8 +99,8 @@ function OrdersPage() {
               return (
                 <li key={tx.id} className="bg-surface border border-border rounded-2xl p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
-                    <div className="min-w-0">
-                      <p className="font-bold truncate">{tx.description ?? "Order"}</p>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold break-words">{tx.description ?? "Order"}</p>
                       <p className="text-xs text-muted-foreground">
                         {new Date(tx.created_at).toLocaleString()} · Status:{" "}
                         <span className={`font-semibold uppercase tracking-wide ${
