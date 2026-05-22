@@ -132,7 +132,7 @@ function AdminPage() {
   const [pwError, setPwError] = useState("");
 
   const verify = useServerFn(verifyAdminKey);
-  const checkOwner = useServerFn(checkOwnerEmail);
+  const requestOwnerReset = useServerFn(requestAdminOwnerReset);
   const fetchKeyIfAdmin = useServerFn(getAccessKeyIfAdmin);
 
   const tryAutoAdmit = async () => {
