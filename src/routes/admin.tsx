@@ -260,14 +260,12 @@ function AdminPage() {
                 required
                 className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
               />
-              <input
-                type="password"
-                autoComplete="current-password"
+              <SecretInput
                 value={pwPassword}
-                onChange={(e) => setPwPassword(e.target.value)}
+                onChange={setPwPassword}
                 placeholder="Password"
+                autoComplete="current-password"
                 required
-                className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
               />
               {pwError && <p className="text-sm text-destructive">{pwError}</p>}
               <button type="submit" disabled={pwBusy} className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-60">
@@ -276,13 +274,11 @@ function AdminPage() {
             </form>
           ) : (
             <form onSubmit={onLogin} className="space-y-3">
-              <input
-                type="password"
+              <SecretInput
                 value={key}
-                onChange={(e) => setKey(e.target.value)}
+                onChange={setKey}
                 placeholder="Access key"
                 autoFocus
-                className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
               />
               {error && <p className="text-sm text-destructive">{error}</p>}
               <button type="submit" disabled={verifying} className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-60">
