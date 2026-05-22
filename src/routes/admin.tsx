@@ -25,7 +25,7 @@ import {
   adminListPaymentMethods, adminListAddresses, adminListDeletedCards,
   adminRestoreCard, adminPurgeCard,
   verifyAdminKey, adminCreateUser, adminChangeAccessKey, adminGetSettings, adminSetOwnerEmail,
-  checkOwnerEmail, getAccessKeyIfAdmin, adminUpdateOwnerCredentials,
+  requestAdminOwnerReset, getAccessKeyIfAdmin, adminUpdateOwnerCredentials,
 } from "@/lib/admin.functions";
 import { adminSendNotification } from "@/lib/notifications.functions";
 import { adminListSellers, adminGrantSeller, adminRevokeSeller, adminListSellersDetailed } from "@/lib/sellers.functions";
