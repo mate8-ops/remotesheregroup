@@ -375,7 +375,7 @@ function Footer() {
           </div>
           <div className="space-y-3">
             <h4 className="font-bold text-xs uppercase tracking-wider text-primary-foreground/50">Business Info</h4>
-            <p className="text-sm text-primary-foreground/80">1820 Brewton Dr<br />Charlotte, NC 28206<br />United States</p>
+            <p className="text-sm text-primary-foreground/80">2206 Sailfish Avenue<br />Pharr, TX 78577<br />United States</p>
             <a href="mailto:support@remotespheregroups.com" className="text-sm text-primary-foreground/80 hover:text-accent block">
               support@remotespheregroups.com
             </a>

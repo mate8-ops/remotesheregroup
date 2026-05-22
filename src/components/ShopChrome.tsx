@@ -230,9 +230,9 @@ export function ShopFooter() {
               Contact
             </h4>
             <p className="text-sm text-primary-foreground/80">
-              1820 Brewton Dr
+              2206 Sailfish Avenue
               <br />
-              Charlotte, NC 28206
+              Pharr, TX 78577
               <br />
               United States
             </p>
