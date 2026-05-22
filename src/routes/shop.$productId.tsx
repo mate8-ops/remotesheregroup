@@ -312,10 +312,7 @@ export function RequestModal({
         {done ? (
           <div className="p-6 space-y-3">
             <p className="text-sm">
-              Thanks — your request <span className="font-mono text-accent">{done.id.slice(0, 8).toUpperCase()}</span> has been sent to our team.
-              {done.emailed
-                ? " A copy of your receipt has been emailed to you."
-                : " We've saved your request; our team will follow up by email shortly."}
+              Thanks — your request <span className="font-mono text-accent">{done.id.slice(0, 8).toUpperCase()}</span> has been received. You can track it under <Link to="/orders" className="text-accent underline">Your orders</Link>; our team will follow up shortly.
             </p>
             <button onClick={() => { onClose(); onSuccess?.(); }} className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90">
               Done
