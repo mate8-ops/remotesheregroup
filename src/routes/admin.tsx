@@ -707,6 +707,81 @@ function UsersAdmin() {
   );
 }
 
+// ============= SELLERS =============
+type SellerRow = { id: string; email: string | null; full_name: string | null; granted_at: string; product_count: number };
+
+function SellersAdmin() {
+  const list = useServerFn(adminListSellersDetailed);
+  const revoke = useServerFn(adminRevokeSeller);
+  const [items, setItems] = useState<SellerRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState<string | null>(null);
+  const [filter, setFilter] = useState("");
+
+  const load = async () => {
+    setLoading(true); setErr(null);
+    try {
+      const r = await list({ data: { adminKey: getAdminKey() } });
+      setItems(r.items as SellerRow[]);
+    } catch (e: any) { setErr(e?.message ?? "Failed to load sellers"); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { void load(); }, []);
+
+  const filtered = useMemo(() => {
+    const q = filter.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter((u) => (u.email ?? "").toLowerCase().includes(q) || (u.full_name ?? "").toLowerCase().includes(q));
+  }, [items, filter]);
+
+  const onRevoke = async (u: SellerRow) => {
+    if (!confirm(`Revoke seller access for ${u.email ?? u.id}?`)) return;
+    try {
+      await revoke({ data: { adminKey: getAdminKey(), userId: u.id } });
+      toast.success("Seller access revoked");
+      await load();
+    } catch (e: any) { toast.error(e?.message ?? "Failed"); }
+  };
+
+  return (
+    <section>
+      <SectionHeader title="Approved sellers" subtitle="Users who can add products to the store." />
+      <div className="flex flex-wrap gap-3 mb-4">
+        <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search by name or email" className="flex-1 min-w-[200px] px-4 py-2.5 rounded-xl bg-surface border border-border" />
+        <button onClick={load} className="px-4 py-2.5 rounded-xl border border-border font-semibold hover:bg-muted">Refresh</button>
+      </div>
+      {err && <p className="text-sm text-destructive mb-3">{err}</p>}
+      {loading ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : filtered.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No approved sellers yet. Approve users from the Users tab.</p>
+      ) : (
+        <div className="bg-surface border border-border rounded-2xl overflow-hidden">
+          <ul className="divide-y divide-border">
+            {filtered.map((u) => (
+              <li key={u.id} className="p-4 flex items-center gap-4 flex-wrap">
+                <div className="size-10 rounded-full bg-accent/15 text-accent font-bold inline-flex items-center justify-center">
+                  {(u.full_name || u.email || "?").charAt(0).toUpperCase()}
+                </div>
+                <div className="flex-1 min-w-[180px]">
+                  <p className="font-bold truncate">{u.full_name || "—"}</p>
+                  <p className="text-xs text-muted-foreground truncate">{u.email ?? u.id}</p>
+                  <p className="text-[10px] text-muted-foreground mt-0.5">Approved {new Date(u.granted_at).toLocaleDateString()}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs text-muted-foreground">Products</p>
+                  <p className="font-bold">{u.product_count}</p>
+                </div>
+                <button onClick={() => onRevoke(u)} className="text-xs font-bold px-3 py-2 rounded-lg border border-destructive/40 text-destructive hover:bg-destructive/10">Revoke seller</button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
 // ============= TRANSACTIONS =============
 type AdminTx = { id: string; user_id: string; user_email: string | null; user_name: string | null; type: string; amount_cents: number; status: string; description: string | null; created_at: string };
 
