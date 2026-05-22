@@ -4,9 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 import { useAuth } from "@/lib/auth";
 import { cart, type CartItem } from "@/lib/cart";
-import { Trash2, Wallet as WalletIcon, CreditCard, Loader2 } from "lucide-react";
-import { getMyWallet, payWithBalance, recordManualOrder } from "@/lib/wallet.functions";
-import { settingsStore } from "@/lib/store";
+import { Trash2, Wallet as WalletIcon } from "lucide-react";
+import { getMyWallet, payWithBalance } from "@/lib/wallet.functions";
 import { RequestModal } from "@/routes/shop.$productId";
 
 export const Route = createFileRoute("/cart")({
@@ -21,12 +20,9 @@ function CartPage() {
   const uid = user?.id ?? "guest";
   const fetchWallet = useServerFn(getMyWallet);
   const pay = useServerFn(payWithBalance);
-  const recordOrder = useServerFn(recordManualOrder);
   const [balance, setBalance] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [payMethod, setPayMethod] = useState<"wallet" | "stripe">("stripe");
-  const [stripeStatus, setStripeStatus] = useState<"idle" | "loading" | "failed">("idle");
   const [showRequest, setShowRequest] = useState(false);
 
   useEffect(() => {
@@ -44,19 +40,15 @@ function CartPage() {
   const totalCents = Math.round(total * 100);
   const [orderId, setOrderId] = useState<string | null>(null);
 
-  const completeOrder = async (useBalance: boolean) => {
+  const completeOrder = async () => {
     const id = `RSG-${Date.now().toString(36).toUpperCase()}`;
     const orderMeta = { orderId: id, items: items.map((i) => ({ id: i.productId, qty: i.qty, name: i.name, image: i.image, price: i.price })) };
-    if (useBalance) {
-      const r = await pay({ data: { amountCents: totalCents, description: `Order ${id}`, metadata: orderMeta } });
-      setBalance(r.balance_cents);
-    } else {
-      await recordOrder({ data: { amountCents: totalCents, description: `Order ${id}`, metadata: orderMeta } });
-    }
+    const r = await pay({ data: { amountCents: totalCents, description: `Order ${id}`, metadata: orderMeta } });
+    setBalance(r.balance_cents);
     try {
       const key = `rpg_orders_${uid}`;
       const prev = JSON.parse(localStorage.getItem(key) || "[]");
-      prev.push({ id, items, total, placedAt: new Date().toISOString(), paidWith: useBalance ? "balance" : "stripe" });
+      prev.push({ id, items, total, placedAt: new Date().toISOString(), paidWith: "balance" });
       localStorage.setItem(key, JSON.stringify(prev));
     } catch {}
     cart.clear(uid);
@@ -71,37 +63,13 @@ function CartPage() {
     if (items.length === 0) return;
     setErr(null);
 
-    if (payMethod === "wallet") {
-      if (balance === null || balance < totalCents) {
-        setErr("Insufficient wallet balance. Top up your wallet to continue.");
-        return;
-      }
-      setBusy(true);
-      try {
-        await completeOrder(true);
-      } catch (e: any) {
-        setErr(e?.message ?? "Could not place order");
-      } finally {
-        setBusy(false);
-      }
+    if (balance === null || balance < totalCents) {
+      setErr("Insufficient wallet balance. Top up your wallet to continue.");
       return;
     }
-
-    // Stripe path — simulated. Succeeds when shop checkout is enabled, fails when admin turned it off.
-    const shopEnabled = settingsStore.get().shopEnabled;
-    setStripeStatus("loading");
-    await new Promise((r) => setTimeout(r, 2500));
-    if (!shopEnabled) {
-      setStripeStatus("failed");
-      await new Promise((r) => setTimeout(r, 3500));
-      setStripeStatus("idle");
-      setErr("Stripe payment service is currently unavailable. Please try again later or pay with your wallet balance.");
-      return;
-    }
-    setStripeStatus("idle");
     setBusy(true);
     try {
-      await completeOrder(false);
+      await completeOrder();
     } catch (e: any) {
       setErr(e?.message ?? "Could not place order");
     } finally {
@@ -195,29 +163,14 @@ function CartPage() {
               </div>
 
               {user && (
-                <div className="space-y-2">
-                  <p className="text-sm font-semibold">Payment method</p>
-                  <div className="grid sm:grid-cols-2 gap-3">
-                    <label className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition ${payMethod === "stripe" ? "border-primary bg-primary/5" : "border-border hover:bg-muted"}`}>
-                      <input type="radio" name="pay" className="mt-1" checked={payMethod === "stripe"} onChange={() => setPayMethod("stripe")} />
-                      <div>
-                        <p className="font-semibold inline-flex items-center gap-2"><CreditCard className="size-4" /> Credit / Debit card</p>
-                        <p className="text-xs text-muted-foreground">Secure checkout via Stripe.</p>
-                      </div>
-                    </label>
-                    <label className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition ${payMethod === "wallet" ? "border-primary bg-primary/5" : "border-border hover:bg-muted"} ${balance !== null && balance < totalCents ? "opacity-60" : ""}`}>
-                      <input type="radio" name="pay" className="mt-1" checked={payMethod === "wallet"} onChange={() => setPayMethod("wallet")} />
-                      <div>
-                        <p className="font-semibold inline-flex items-center gap-2"><WalletIcon className="size-4" /> Wallet balance</p>
-                        <p className="text-xs text-muted-foreground">
-                          {balance !== null ? `Available: $${(balance / 100).toFixed(2)}` : "Loading…"}
-                          {balance !== null && balance < totalCents && (
-                            <> · <Link to="/wallet" className="underline">Top up</Link></>
-                          )}
-                        </p>
-                      </div>
-                    </label>
-                  </div>
+                <div className="rounded-xl border border-border p-4 bg-background">
+                  <p className="font-semibold inline-flex items-center gap-2"><WalletIcon className="size-4" /> Pay with wallet balance</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {balance !== null ? `Available: $${(balance / 100).toFixed(2)}` : "Loading…"}
+                    {balance !== null && balance < totalCents && (
+                      <> · <Link to="/wallet" className="underline">Top up</Link></>
+                    )}
+                  </p>
                 </div>
               )}
 
@@ -236,7 +189,7 @@ function CartPage() {
                   Request to buy
                 </button>
                 <button
-                  disabled={busy || stripeStatus !== "idle"}
+                  disabled={busy}
                   onClick={buyNow}
                   className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 disabled:opacity-60 inline-flex items-center gap-2"
                 >
@@ -245,31 +198,14 @@ function CartPage() {
               </div>
             </div>
             <p className="text-xs text-muted-foreground mt-4">
-              Card payments are processed securely by Stripe. Your order is sent to our team for fulfillment as soon as payment is confirmed.
+              Orders are paid from your wallet balance. Top up your wallet with a card to add funds.
             </p>
           </>
         )}
       </main>
 
-      {stripeStatus !== "idle" && (
-        <div className="fixed inset-0 z-50 bg-background/90 backdrop-blur-sm flex items-center justify-center p-6">
-          <div className="bg-surface border border-border rounded-2xl p-10 max-w-md w-full text-center">
-            {stripeStatus === "loading" ? (
-              <>
-                <Loader2 className="size-10 mx-auto mb-4 animate-spin text-primary" />
-                <h2 className="text-xl font-bold mb-2">Connecting to Stripe…</h2>
-                <p className="text-sm text-muted-foreground">Securely redirecting you to the payment page. Please don't close this window.</p>
-              </>
-            ) : (
-              <>
-                <div className="size-12 mx-auto mb-4 rounded-full bg-destructive/10 text-destructive flex items-center justify-center text-2xl font-bold">!</div>
-                <h2 className="text-xl font-bold mb-2">Payment failed</h2>
-                <p className="text-sm text-muted-foreground">We couldn't reach the Stripe payment service. You haven't been charged. Returning you to your cart…</p>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+
+
       {showRequest && (
         <RequestModal
           onClose={() => setShowRequest(false)}
