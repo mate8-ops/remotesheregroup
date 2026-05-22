@@ -41,6 +41,49 @@ function appendLines(existing: string, urls: string[]): string {
   return cur ? `${cur}\n${next}` : next;
 }
 
+/** Password/secret input with show/hide toggle. */
+function SecretInput({
+  value,
+  onChange,
+  placeholder,
+  className = "",
+  autoFocus,
+  autoComplete,
+  required,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  className?: string;
+  autoFocus?: boolean;
+  autoComplete?: string;
+  required?: boolean;
+}) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className={`relative ${className}`}>
+      <input
+        type={show ? "text" : "password"}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        autoFocus={autoFocus}
+        autoComplete={autoComplete}
+        required={required}
+        className="w-full px-4 py-2.5 pr-11 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
+      />
+      <button
+        type="button"
+        onClick={() => setShow((s) => !s)}
+        aria-label={show ? "Hide" : "Show"}
+        className="absolute inset-y-0 right-0 px-3 flex items-center text-muted-foreground hover:text-foreground"
+      >
+        {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+      </button>
+    </div>
+  );
+}
+
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
