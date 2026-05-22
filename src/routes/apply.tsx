@@ -76,10 +76,14 @@ type StepNum = 1 | 2 | 3 | 4 | 5 | 6;
 
 function ApplyPage() {
   const { role } = Route.useSearch();
+  const { user } = useAuth();
   const [custom, setCustom] = useState<Job[]>([]);
   const [submitted, setSubmitted] = useState(false);
   const [step, setStep] = useState<StepNum>(1);
   const [form, setForm] = useState<FormState>(INITIAL);
+  const [docs, setDocs] = useState<AppDocument[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitErr, setSubmitErr] = useState<string | null>(null);
 
   useEffect(() => {
     const sync = () => setCustom(jobsStore.list());
