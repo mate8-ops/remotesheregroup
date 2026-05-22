@@ -374,7 +374,7 @@ export const verifyAdminKey = createServerFn({ method: "POST" })
   .inputValidator((d: { key: string }) => z.object({ key: z.string().min(1).max(64) }).parse(d))
   .handler(async ({ data }) => {
     const stored = await getStoredKey();
-    return { ok: stored === data.key };
+    return { ok: !!stored && stored === data.key };
   });
 
 export const adminGetSettings = createServerFn({ method: "POST" })
