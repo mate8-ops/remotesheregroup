@@ -98,8 +98,9 @@ export const adminRevokeSeller = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Generate a product description via Lovable AI Gateway. */
+/** Generate a product description via Lovable AI Gateway. Sellers/admins only. */
 export const generateProductDescription = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: { name: string; category?: string; hints?: string }) =>
     z
       .object({
@@ -109,7 +110,16 @@ export const generateProductDescription = createServerFn({ method: "POST" })
       })
       .parse(d),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { userId } = context as { userId: string };
+    // Restrict to sellers/admins to prevent abuse of paid AI credits.
+    const { data: roles } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId);
+    const allowed = (roles ?? []).some((r) => r.role === "seller" || r.role === "admin");
+    if (!allowed) throw new Error("Only sellers can generate product descriptions");
+
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("LOVABLE_API_KEY is not configured");
 
