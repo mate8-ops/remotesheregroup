@@ -287,7 +287,6 @@ export function RequestModal({
             name: i.name,
             price: i.price,
             qty: i.qty,
-            image: i.image ?? null,
           })),
           source,
           userId: userId ?? undefined,
