@@ -7,7 +7,7 @@ const ItemSchema = z.object({
   name: z.string().min(1).max(255),
   price: z.number().min(0),
   qty: z.number().int().min(1).max(9999),
-  image: z.string().max(2000).optional().nullable(),
+  image: z.string().max(200000).optional().nullable(),
 });
 
 const InputSchema = z.object({
