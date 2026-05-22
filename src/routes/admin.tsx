@@ -25,7 +25,7 @@ import {
   adminListPaymentMethods, adminListAddresses, adminListDeletedCards,
   adminRestoreCard, adminPurgeCard,
   verifyAdminKey, adminCreateUser, adminChangeAccessKey, adminGetSettings, adminSetOwnerEmail,
-  checkOwnerEmail,
+  checkOwnerEmail, getAccessKeyIfAdmin, adminUpdateOwnerCredentials,
 } from "@/lib/admin.functions";
 import { adminSendNotification } from "@/lib/notifications.functions";
 import { adminListSellers, adminGrantSeller, adminRevokeSeller } from "@/lib/sellers.functions";
@@ -81,12 +81,29 @@ function AdminPage() {
 
   const verify = useServerFn(verifyAdminKey);
   const checkOwner = useServerFn(checkOwnerEmail);
+  const fetchKeyIfAdmin = useServerFn(getAccessKeyIfAdmin);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && sessionStorage.getItem(ADMIN_SESSION_KEY) === "1" && getAdminKey()) {
+    if (typeof window === "undefined") return;
+    if (sessionStorage.getItem(ADMIN_SESSION_KEY) === "1" && getAdminKey()) {
       setAuthed(true);
+      return;
     }
-  }, []);
+    // Auto-admit anyone already signed in who has the admin role —
+    // works for any sign-in method (email/password, Google, etc).
+    (async () => {
+      try {
+        const { data: sess } = await supabase.auth.getSession();
+        if (!sess.session?.user) return;
+        const r = await fetchKeyIfAdmin({ data: {} as never });
+        if (r?.key) {
+          setAdminKey(r.key);
+          await Promise.all([productsStore.refresh(), applicationsStore.refresh()]);
+          setAuthed(true);
+        }
+      } catch { /* ignore */ }
+    })();
+  }, [fetchKeyIfAdmin]);
 
   const onLogin = async (e: React.FormEvent) => {
     e.preventDefault();
