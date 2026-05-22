@@ -204,11 +204,11 @@ function CartPage() {
                   Request to buy
                 </button>
                 <button
-                  disabled={busy}
+                  disabled={busy || (!!user && (balance === null || balance < totalCents))}
                   onClick={buyNow}
                   className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 disabled:opacity-60 inline-flex items-center gap-2"
                 >
-                  {busy ? "Processing…" : user ? "Buy now" : "Sign in to checkout"}
+                  {busy ? "Processing…" : user ? (balance !== null && balance < totalCents ? "Wallet not funded" : "Pay with wallet") : "Sign in to checkout"}
                 </button>
               </div>
             </div>
