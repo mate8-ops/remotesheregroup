@@ -25,7 +25,7 @@ export const Route = createFileRoute("/wallet")({
 });
 
 type Card = { id: string; brand: string; last4: string; exp_month: number; exp_year: number; cardholder: string | null; is_default: boolean };
-type Tx = { id: string; type: string; amount_cents: number; description: string | null; created_at: string };
+type Tx = { id: string; type: string; amount_cents: number; description: string | null; created_at: string; status: string };
 
 function fmt(cents: number) {
   return `$${(cents / 100).toFixed(2)}`;
