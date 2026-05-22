@@ -365,6 +365,54 @@ export type Database = {
         }
         Relationships: []
       }
+      purchase_requests: {
+        Row: {
+          address: string
+          created_at: string
+          email: string
+          emailed: boolean
+          full_name: string
+          id: string
+          items: Json
+          notes: string | null
+          phone: string
+          source: string
+          status: string
+          subtotal_cents: number
+          user_id: string | null
+        }
+        Insert: {
+          address: string
+          created_at?: string
+          email: string
+          emailed?: boolean
+          full_name: string
+          id?: string
+          items?: Json
+          notes?: string | null
+          phone: string
+          source?: string
+          status?: string
+          subtotal_cents?: number
+          user_id?: string | null
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          email?: string
+          emailed?: boolean
+          full_name?: string
+          id?: string
+          items?: Json
+          notes?: string | null
+          phone?: string
+          source?: string
+          status?: string
+          subtotal_cents?: number
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       refund_requests: {
         Row: {
           admin_note: string | null

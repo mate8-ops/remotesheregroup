@@ -1,9 +1,12 @@
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { productsStore, inquiriesStore, settingsStore, type Product } from "@/lib/store";
+import { useServerFn } from "@tanstack/react-start";
+import { productsStore, settingsStore, type Product } from "@/lib/store";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 import { useAuth } from "@/lib/auth";
 import { cart } from "@/lib/cart";
+import { submitPurchaseRequest } from "@/lib/purchase-requests.functions";
+import { Minus, Plus } from "lucide-react";
 
 export const Route = createFileRoute("/shop/$productId")({
   head: () => ({
@@ -37,9 +40,10 @@ function ProductPage() {
   const { productId } = Route.useParams();
   const [product, setProduct] = useState<Product | undefined>();
   const [shopEnabled, setShopEnabled] = useState(true);
-  const [submitted, setSubmitted] = useState(false);
   const [added, setAdded] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
+  const [qty, setQty] = useState(1);
+  const [showRequest, setShowRequest] = useState(false);
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -84,6 +88,14 @@ function ProductPage() {
   }
 
   const active = media[activeIdx];
+  const maxQty = typeof product.stock === "number" && product.stock > 0 ? product.stock : 99;
+  const inStock = product.stock === null || product.stock === undefined || product.stock > 0;
+  const stockLabel =
+    product.stock === null || product.stock === undefined
+      ? "Availability: in stock"
+      : product.stock > 0
+        ? `${product.stock} available`
+        : "Out of stock";
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -127,133 +139,225 @@ function ProductPage() {
           <div>
             <p className="text-xs uppercase tracking-[0.25em] text-accent font-bold mb-2">{product.category}</p>
             <h1 className="text-4xl font-bold mb-3 break-words">{product.name}</h1>
-            <p className="text-2xl font-bold text-accent mb-6">${product.price.toFixed(2)}</p>
+            <p className="text-2xl font-bold text-accent mb-2">${product.price.toFixed(2)}</p>
+            <p className={`text-sm font-semibold mb-6 ${inStock ? "text-emerald-500" : "text-destructive"}`}>
+              {stockLabel}
+            </p>
             <p className="text-muted-foreground mb-6 leading-relaxed whitespace-pre-wrap">{product.description || "No description provided."}</p>
 
-            {shopEnabled && (
-              <div className="mb-4 flex flex-col sm:flex-row gap-3">
+            {/* Quantity selector */}
+            <div className="mb-4 flex items-center gap-3">
+              <span className="text-sm font-semibold">Quantity</span>
+              <div className="inline-flex items-center border border-border rounded-xl overflow-hidden">
                 <button
-                  onClick={() => {
-                    cart.add(user?.id ?? "guest", product, 1);
-                    setAdded(true);
-                    setTimeout(() => setAdded(false), 1800);
-                  }}
-                  className="flex-1 bg-accent text-accent-foreground py-3 rounded-xl font-bold hover:opacity-90"
+                  type="button"
+                  onClick={() => setQty((q) => Math.max(1, q - 1))}
+                  className="px-3 py-2 hover:bg-muted"
+                  aria-label="Decrease quantity"
                 >
-                  {added ? "Added to cart ✓" : "Add to cart"}
+                  <Minus className="size-4" />
                 </button>
+                <input
+                  type="number"
+                  min={1}
+                  max={maxQty}
+                  value={qty}
+                  onChange={(e) => setQty(Math.max(1, Math.min(maxQty, parseInt(e.target.value || "1", 10))))}
+                  className="w-14 text-center bg-transparent border-0 focus:outline-none"
+                />
                 <button
-                  onClick={() => {
-                    cart.add(user?.id ?? "guest", product, 1);
-                    navigate({ to: "/cart" });
-                  }}
-                  className="flex-1 bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90"
+                  type="button"
+                  onClick={() => setQty((q) => Math.min(maxQty, q + 1))}
+                  className="px-3 py-2 hover:bg-muted"
+                  aria-label="Increase quantity"
                 >
-                  Buy now
+                  <Plus className="size-4" />
                 </button>
-                <Link to="/cart" className="flex-1 inline-flex items-center justify-center border border-border py-3 rounded-xl font-bold hover:bg-muted">
-                  View cart
-                </Link>
               </div>
-            )}
+            </div>
 
-            {product.url && (
+            <div className="mb-4 flex flex-col sm:flex-row gap-3">
+              <button
+                disabled={!inStock}
+                onClick={() => {
+                  cart.add(user?.id ?? "guest", product, qty);
+                  setAdded(true);
+                  setTimeout(() => setAdded(false), 1800);
+                }}
+                className="flex-1 bg-accent text-accent-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-50"
+              >
+                {added ? "Added to cart ✓" : "Add to cart"}
+              </button>
+              <button
+                disabled={!inStock}
+                onClick={() => setShowRequest(true)}
+                className="flex-1 bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-50"
+              >
+                Request to buy now
+              </button>
+              <Link to="/cart" className="flex-1 inline-flex items-center justify-center border border-border py-3 rounded-xl font-bold hover:bg-muted">
+                View cart
+              </Link>
+            </div>
+
+            {product.url && shopEnabled && (
               <div className="space-y-2 mb-6">
-                {shopEnabled && (
-                  <div className="flex items-center gap-3 text-xs uppercase tracking-widest text-muted-foreground">
-                    <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
-                  </div>
-                )}
+                <div className="flex items-center gap-3 text-xs uppercase tracking-widest text-muted-foreground">
+                  <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
+                </div>
                 <a
                   href={product.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90"
+                  className="inline-flex items-center justify-center w-full bg-secondary text-secondary-foreground py-3 rounded-xl font-bold hover:opacity-90"
                 >
-                  {shopEnabled ? "Pay with secure link →" : "Buy now with secure link →"}
+                  Pay with secure link →
                 </a>
                 <p className="text-xs text-muted-foreground text-center">Opens our hosted checkout in a new tab.</p>
               </div>
             )}
-
-            <RequestToBuyForm
-              product={product}
-              userEmail={user?.email ?? ""}
-              userName={(user as any)?.user_metadata?.full_name ?? ""}
-              submitted={submitted}
-              onSubmitted={() => setSubmitted(true)}
-            />
           </div>
         </div>
       </main>
+
+      {showRequest && (
+        <RequestModal
+          onClose={() => setShowRequest(false)}
+          items={[{ productId: product.id, name: product.name, price: product.price, qty, image: product.image }]}
+          source="product"
+          userEmail={user?.email ?? ""}
+          userName={(user as any)?.user_metadata?.full_name ?? ""}
+          userId={user?.id ?? null}
+          onSuccess={() => {
+            navigate({ to: "/cart" });
+          }}
+        />
+      )}
+
       <ShopFooter />
     </div>
   );
 }
 
-function RequestToBuyForm({
-  product,
+export function RequestModal({
+  onClose,
+  items,
+  source,
   userEmail,
   userName,
-  submitted,
-  onSubmitted,
+  userId,
+  onSuccess,
+  clearCartOnSuccess,
 }: {
-  product: Product;
+  onClose: () => void;
+  items: { productId: string; name: string; price: number; qty: number; image?: string | null }[];
+  source: "product" | "cart";
   userEmail: string;
   userName: string;
-  submitted: boolean;
-  onSubmitted: () => void;
+  userId: string | null;
+  onSuccess?: () => void;
+  clearCartOnSuccess?: () => void;
 }) {
   const [fullName, setFullName] = useState(userName);
   const [email, setEmail] = useState(userEmail);
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [done, setDone] = useState<{ id: string; emailed: boolean } | null>(null);
+  const submit = useServerFn(submitPurchaseRequest);
 
-  useEffect(() => { if (userName && !fullName) setFullName(userName); }, [userName]);
-  useEffect(() => { if (userEmail && !email) setEmail(userEmail); }, [userEmail]);
+  const subtotal = items.reduce((n, i) => n + i.qty * i.price, 0);
 
-  if (submitted) {
-    return (
-      <div className="border border-accent/30 bg-accent/5 rounded-xl p-6">
-        <p className="font-semibold mb-1">Request received</p>
-        <p className="text-sm text-muted-foreground">Thanks — our team will follow up by email with availability and payment details.</p>
-      </div>
-    );
-  }
-
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const msg = [
-      `Quick order request for ${product.name}`,
-      `Phone: ${phone}`,
-      `Delivery address: ${address}`,
-      notes ? `Notes: ${notes}` : "",
-    ].filter(Boolean).join("\n");
-    inquiriesStore.add({
-      productId: product.id,
-      productName: product.name,
-      name: fullName.trim().slice(0, 100) || "Guest",
-      email: email.trim(),
-      message: msg,
-    });
-    onSubmitted();
+    setErr(null);
+    setBusy(true);
+    try {
+      const r = await submit({
+        data: {
+          fullName: fullName.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          address: address.trim(),
+          notes: notes.trim() || undefined,
+          items: items.map((i) => ({
+            productId: i.productId,
+            name: i.name,
+            price: i.price,
+            qty: i.qty,
+            image: i.image ?? null,
+          })),
+          source,
+          userId: userId ?? undefined,
+        },
+      });
+      setDone({ id: r.id, emailed: r.emailed });
+      clearCartOnSuccess?.();
+    } catch (e: any) {
+      setErr(e?.message ?? "Could not send request. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
-    <form onSubmit={onSubmit} className="bg-surface border border-border rounded-2xl p-6 space-y-3">
-      <h2 className="font-bold text-lg">Request to buy</h2>
-      <p className="text-xs text-muted-foreground">
-        No payment is taken here. Submit your details and our team will follow up to confirm and send a secure checkout link.
-      </p>
-      <input required value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={100} placeholder="Full name" className="w-full px-4 py-2.5 rounded-xl bg-background border border-border" />
-      <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} placeholder="Email" className="w-full px-4 py-2.5 rounded-xl bg-background border border-border" />
-      <input required value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={40} placeholder="Phone number" className="w-full px-4 py-2.5 rounded-xl bg-background border border-border" />
-      <textarea required value={address} onChange={(e) => setAddress(e.target.value)} maxLength={500} placeholder="Delivery address" rows={3} className="w-full px-4 py-2.5 rounded-xl bg-background border border-border resize-none" />
-      <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} placeholder="Notes (optional)" rows={2} className="w-full px-4 py-2.5 rounded-xl bg-background border border-border resize-none" />
-      <button type="submit" className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90">
-        Send order request
-      </button>
-    </form>
+    <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-surface border border-border rounded-2xl w-full max-w-lg my-8">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border">
+          <h2 className="font-bold text-lg">{done ? "Request received" : "Request to buy now"}</h2>
+          <button onClick={onClose} className="text-muted-foreground hover:text-foreground" aria-label="Close">✕</button>
+        </div>
+
+        {done ? (
+          <div className="p-6 space-y-3">
+            <p className="text-sm">
+              Thanks — your request <span className="font-mono text-accent">{done.id.slice(0, 8).toUpperCase()}</span> has been sent to our team.
+              {done.emailed
+                ? " A copy of your receipt has been emailed to you."
+                : " We've saved your request; our team will follow up by email shortly."}
+            </p>
+            <button onClick={() => { onClose(); onSuccess?.(); }} className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90">
+              Done
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={onSubmit} className="p-6 space-y-3">
+            <p className="text-xs text-muted-foreground">
+              No payment is taken here. Submit your details and our team will email you a secure checkout link plus a copy of this receipt.
+            </p>
+
+            <div className="bg-background border border-border rounded-xl p-3 max-h-44 overflow-y-auto text-sm space-y-1">
+              {items.map((i) => (
+                <div key={i.productId} className="flex justify-between gap-2">
+                  <span className="truncate">{i.name} × {i.qty}</span>
+                  <span className="font-semibold whitespace-nowrap">${(i.price * i.qty).toFixed(2)}</span>
+                </div>
+              ))}
+              <div className="flex justify-between pt-2 mt-2 border-t border-border font-bold">
+                <span>Subtotal</span>
+                <span>${subtotal.toFixed(2)}</span>
+              </div>
+            </div>
+
+            <input required value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={120} placeholder="Full name" className="w-full px-4 py-2.5 rounded-xl bg-background border border-border" />
+            <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} placeholder="Email" className="w-full px-4 py-2.5 rounded-xl bg-background border border-border" />
+            <input required value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={40} placeholder="Phone number" className="w-full px-4 py-2.5 rounded-xl bg-background border border-border" />
+            <textarea required value={address} onChange={(e) => setAddress(e.target.value)} maxLength={1000} placeholder="Delivery address" rows={3} className="w-full px-4 py-2.5 rounded-xl bg-background border border-border resize-none" />
+            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} placeholder="Notes (optional)" rows={2} className="w-full px-4 py-2.5 rounded-xl bg-background border border-border resize-none" />
+
+            {err && <p className="text-sm text-destructive">{err}</p>}
+
+            <div className="flex gap-2">
+              <button type="button" onClick={onClose} className="flex-1 px-4 py-3 rounded-xl border border-border font-semibold hover:bg-muted">Cancel</button>
+              <button type="submit" disabled={busy} className="flex-1 bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-60">
+                {busy ? "Sending…" : "Send request"}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
   );
 }

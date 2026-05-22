@@ -7,6 +7,7 @@ import { cart, type CartItem } from "@/lib/cart";
 import { Trash2, Wallet as WalletIcon, CreditCard, Loader2 } from "lucide-react";
 import { getMyWallet, payWithBalance, recordManualOrder } from "@/lib/wallet.functions";
 import { settingsStore } from "@/lib/store";
+import { RequestModal } from "@/routes/shop.$productId";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({ meta: [{ title: "Your cart — Remote Sphere Group" }, { name: "robots", content: "noindex" }] }),
@@ -26,6 +27,7 @@ function CartPage() {
   const [err, setErr] = useState<string | null>(null);
   const [payMethod, setPayMethod] = useState<"wallet" | "stripe">("stripe");
   const [stripeStatus, setStripeStatus] = useState<"idle" | "loading" | "failed">("idle");
+  const [showRequest, setShowRequest] = useState(false);
 
   useEffect(() => {
     const sync = () => setItems(cart.list(uid));
@@ -228,6 +230,12 @@ function CartPage() {
                   Clear cart
                 </button>
                 <button
+                  onClick={() => setShowRequest(true)}
+                  className="px-6 py-3 rounded-xl border border-primary text-primary font-bold hover:bg-primary/10"
+                >
+                  Request to buy
+                </button>
+                <button
                   disabled={busy || stripeStatus !== "idle"}
                   onClick={buyNow}
                   className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 disabled:opacity-60 inline-flex items-center gap-2"
@@ -261,6 +269,17 @@ function CartPage() {
             )}
           </div>
         </div>
+      )}
+      {showRequest && (
+        <RequestModal
+          onClose={() => setShowRequest(false)}
+          items={items.map((i) => ({ productId: i.productId, name: i.name, price: i.price, qty: i.qty, image: i.image }))}
+          source="cart"
+          userEmail={user?.email ?? ""}
+          userName={(user as any)?.user_metadata?.full_name ?? ""}
+          userId={user?.id ?? null}
+          clearCartOnSuccess={() => cart.clear(uid)}
+        />
       )}
       <ShopFooter />
     </div>
