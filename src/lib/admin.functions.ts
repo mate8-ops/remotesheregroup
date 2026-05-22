@@ -410,18 +410,24 @@ export const adminSetOwnerEmail = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await assertAdmin(data.adminKey);
     const email = data.email.trim().toLowerCase();
+    // The owner email is used for the access-key recovery flow.
+    // Allow setting it whether or not the address is already registered —
+    // it just won't have a linked user_id until that account signs up.
     const { data: prof } = await supabaseAdmin
       .from("profiles")
       .select("id")
-      .ilike("email", email)
+      .ilike(\"email\", email)
       .maybeSingle();
-    if (!prof) throw new Error("No registered user found with that email. Have them sign up first.");
     const { error } = await supabaseAdmin
       .from("admin_settings")
-      .update({ owner_email: email, owner_user_id: prof.id, updated_at: new Date().toISOString() })
+      .update({
+        owner_email: email,
+        owner_user_id: prof?.id ?? null,
+        updated_at: new Date().toISOString(),
+      })
       .eq("id", 1);
     if (error) throw new Error(error.message);
-    return { ok: true };
+    return { ok: true, registered: !!prof };
   });
 
 export const adminCreateUser = createServerFn({ method: "POST" })
