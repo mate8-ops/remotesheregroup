@@ -84,8 +84,16 @@ function WalletPage() {
 
         {/* Balance */}
         <section className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground rounded-3xl p-8 shadow-lg">
-          <div className="flex items-center gap-2 text-sm uppercase tracking-wider opacity-80"><WalletIcon className="size-4" /> Balance</div>
+          <div className="flex items-center gap-2 text-sm uppercase tracking-wider opacity-80"><WalletIcon className="size-4" /> Available balance</div>
           <div className="text-5xl font-black mt-2">{fmt(balance)}</div>
+          {(() => {
+            const pending = txs.filter((t) => t.type === "topup" && t.status === "pending").reduce((n, t) => n + t.amount_cents, 0);
+            return pending > 0 ? (
+              <div className="mt-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider bg-background/15 border border-primary-foreground/20 rounded-full px-3 py-1.5">
+                {fmt(pending)} pending — unavailable until confirmed
+              </div>
+            ) : null;
+          })()}
           <div className="mt-6 flex gap-3 flex-wrap">
             <button onClick={() => { setErr(null); setShowTopup(true); }} className="bg-accent text-accent-foreground px-6 py-3 rounded-full font-bold inline-flex items-center gap-2"><Plus className="size-4" /> Top up</button>
             <Link to="/shop" className="bg-background/10 hover:bg-background/20 px-6 py-3 rounded-full font-bold border border-primary-foreground/20">Shop now</Link>
