@@ -339,8 +339,24 @@ function AdminPage() {
         </div>
       </nav>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 lg:flex lg:gap-8">
-        <aside className={`${navOpen ? "block" : "hidden"} lg:block lg:w-60 lg:shrink-0 mb-6 lg:mb-0`}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 lg:flex lg:gap-8 relative">
+        {/* Mobile backdrop that blurs the main view while the admin menu is open */}
+        {navOpen && (
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={() => setNavOpen(false)}
+            className="fixed inset-0 z-30 bg-background/40 backdrop-blur-md lg:hidden animate-in fade-in"
+          />
+        )}
+
+        <aside
+          className={`${
+            navOpen
+              ? "fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] p-4 bg-background border-r border-border overflow-y-auto shadow-2xl animate-in slide-in-from-left"
+              : "hidden"
+          } lg:static lg:block lg:w-60 lg:max-w-none lg:p-0 lg:shrink-0 lg:mb-0 lg:bg-transparent lg:border-0 lg:shadow-none mb-6`}
+        >
           <nav className="bg-surface border border-border rounded-2xl p-2 lg:sticky lg:top-24">
             <ul className="space-y-1">
               {TABS.map((t) => {
@@ -361,7 +377,7 @@ function AdminPage() {
           </nav>
         </aside>
 
-        <main className="flex-1 min-w-0">
+        <main className={`flex-1 min-w-0 transition ${navOpen ? "lg:filter-none blur-sm pointer-events-none select-none" : ""}`}>
           {tab === "settings" && <SettingsAdmin />}
           {tab === "users" && <UsersAdmin />}
           {tab === "transactions" && <TransactionsAdmin />}
