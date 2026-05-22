@@ -31,6 +31,7 @@ import { adminSendNotification } from "@/lib/notifications.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard, Trash2, RotateCcw, KeyRound, UserPlus } from "lucide-react";
 import { MediaFilePicker } from "@/components/MediaFilePicker";
+import logoMark from "@/assets/logo-remotesphere.png";
 
 function appendLines(existing: string, urls: string[]): string {
   const cur = existing.trim();
