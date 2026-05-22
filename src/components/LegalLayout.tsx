@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import logoMark from "@/assets/logo-remotesphere.png";
 
 interface LegalLayoutProps {
   title: string;
