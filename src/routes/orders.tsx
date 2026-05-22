@@ -4,8 +4,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 import { supabase } from "@/integrations/supabase/client";
 import { listMyPurchases, REFUND_WINDOW_DAYS, REFUND_WINDOW_LABEL } from "@/lib/wallet.functions";
+import { listMyPurchaseRequests } from "@/lib/purchase-requests.functions";
 import { productsStore } from "@/lib/store";
-import { PackageOpen, RefreshCw, ImageIcon } from "lucide-react";
+import { PackageOpen, RefreshCw, ImageIcon, Inbox } from "lucide-react";
 
 export const Route = createFileRoute("/orders")({
   head: () => ({ meta: [{ title: "Your orders — Remote Sphere Group" }, { name: "robots", content: "noindex" }] }),
