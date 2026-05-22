@@ -877,7 +877,7 @@ function ProductsAdmin() {
     return {
       name: v.name.trim().slice(0, 100),
       price: parseFloat(v.price) || 0,
-      description: v.description.trim().slice(0, 500) || undefined,
+      description: v.description.trim().slice(0, 5000) || undefined,
       category: (v.category || undefined) as ProductCategory | undefined,
       image: v.image.trim() || undefined,
       images: splitLines(v.images).slice(0, 12),
@@ -973,7 +973,7 @@ function ProductsAdmin() {
           <MediaFilePicker accept="video/*" maxMb={10} label="Add videos from device" onAdd={(urls) => setForm((f) => ({ ...f, videos: appendLines(f.videos, urls) }))} />
         </div>
         <input value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="Payment / Product URL (optional)" className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border" />
-        <textarea maxLength={500} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Description (optional)" rows={3} className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border resize-none" />
+        <textarea maxLength={5000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Custom product description — supports long-form details, specs, line breaks" rows={5} className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border resize-y" />
         <button type="submit" className="sm:col-span-2 bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90">
           Add product
         </button>
@@ -1028,7 +1028,7 @@ function ProductsAdmin() {
                           <textarea rows={2} value={e.videos} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, videos: ev.target.value } }))} placeholder="Videos (one URL per line)" className="px-3 py-2 rounded-lg bg-background border border-border resize-none font-mono text-xs" />
                           <MediaFilePicker accept="video/*" maxMb={10} label="Add videos from device" onAdd={(urls) => setEditing((s) => ({ ...s, [p.id]: { ...e, videos: appendLines(e.videos, urls) } }))} />
                           <input value={e.url} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, url: ev.target.value } }))} placeholder="Payment / Product URL" className="px-3 py-2 rounded-lg bg-background border border-border" />
-                          <textarea maxLength={500} rows={2} value={e.description} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, description: ev.target.value } }))} placeholder="Description" className="px-3 py-2 rounded-lg bg-background border border-border resize-none" />
+                          <textarea maxLength={5000} rows={4} value={e.description} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, description: ev.target.value } }))} placeholder="Custom product description" className="px-3 py-2 rounded-lg bg-background border border-border resize-y" />
                           <div className="flex gap-2 justify-end">
                             <button onClick={() => cancelEdit(p.id)} className="text-sm px-4 py-2 rounded-lg border border-border hover:bg-muted">Cancel</button>
                             <button onClick={() => saveEdit(p.id)} className="text-sm px-4 py-2 rounded-lg bg-primary text-primary-foreground font-bold hover:opacity-90">Save</button>
