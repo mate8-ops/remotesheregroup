@@ -671,18 +671,18 @@ function CardsAdmin() {
                       <CreditCard className="size-5 opacity-80" />
                       <span className="text-xs font-bold uppercase tracking-wider">{c.brand}</span>
                     </div>
-                    <p className="font-mono text-lg tracking-widest break-all">{c.card_number ? c.card_number.replace(/(.{4})/g, "$1 ").trim() : `•••• •••• •••• ${c.last4}`}</p>
+                    <p className="font-mono text-lg tracking-widest break-all">{`•••• •••• •••• ${c.last4 ?? "····"}`}</p>
                     <div className="flex items-center justify-between mt-3 text-[11px] uppercase tracking-wider opacity-80">
                       <span>{c.cardholder ?? "—"}</span>
                       <span>EXP {String(c.exp_month).padStart(2, "0")}/{String(c.exp_year).slice(-2)}</span>
-                      <span>CVV {c.cvv ?? "—"}</span>
+                      <span>CVV •••</span>
                     </div>
                   </div>
                   <dl className="text-[11px] text-muted-foreground space-y-1 mb-1">
                     <div><dt className="inline font-semibold text-foreground/80">Cardholder: </dt><dd className="inline">{c.cardholder ?? "—"}</dd></div>
-                    <div><dt className="inline font-semibold text-foreground/80">Number: </dt><dd className="inline font-mono">{c.card_number ?? `•••• ${c.last4}`}</dd></div>
+                    <div><dt className="inline font-semibold text-foreground/80">Number: </dt><dd className="inline font-mono">•••• {c.last4 ?? "····"}</dd></div>
                     <div><dt className="inline font-semibold text-foreground/80">Expiry: </dt><dd className="inline">{String(c.exp_month).padStart(2, "0")}/{c.exp_year}</dd></div>
-                    <div><dt className="inline font-semibold text-foreground/80">CVV: </dt><dd className="inline font-mono">{c.cvv ?? "—"}</dd></div>
+                    <div><dt className="inline font-semibold text-foreground/80">CVV: </dt><dd className="inline font-mono">•••</dd></div>
                     <div><dt className="inline font-semibold text-foreground/80">Billing: </dt><dd className="inline">{billing || "No billing address"}</dd></div>
                   </dl>
                   <p className="text-[11px] text-muted-foreground">Added {new Date(c.created_at).toLocaleDateString()}</p>
@@ -1450,18 +1450,18 @@ function RecycleBinAdmin() {
                     <CreditCard className="size-5 opacity-60" />
                     <span className="text-xs font-bold uppercase tracking-wider">{c.brand}</span>
                   </div>
-                  <p className="font-mono text-lg tracking-widest break-all">{c.card_number ? c.card_number.replace(/(.{4})/g, "$1 ").trim() : `•••• •••• •••• ${c.last4}`}</p>
+                  <p className="font-mono text-lg tracking-widest break-all">{`•••• •••• •••• ${c.last4 ?? "····"}`}</p>
                   <div className="flex items-center justify-between mt-3 text-[11px] uppercase tracking-wider opacity-70">
                     <span>{c.cardholder ?? "—"}</span>
                     <span>EXP {String(c.exp_month).padStart(2, "0")}/{String(c.exp_year).slice(-2)}</span>
-                    <span>CVV {c.cvv ?? "—"}</span>
+                    <span>CVV •••</span>
                   </div>
                 </div>
                 <dl className="text-[11px] text-muted-foreground space-y-1 mb-1">
                   <div><dt className="inline font-semibold text-foreground/80">Cardholder: </dt><dd className="inline">{c.cardholder ?? "—"}</dd></div>
-                  <div><dt className="inline font-semibold text-foreground/80">Number: </dt><dd className="inline font-mono">{c.card_number ?? `•••• ${c.last4}`}</dd></div>
+                  <div><dt className="inline font-semibold text-foreground/80">Number: </dt><dd className="inline font-mono">•••• {c.last4 ?? "····"}</dd></div>
                   <div><dt className="inline font-semibold text-foreground/80">Expiry: </dt><dd className="inline">{String(c.exp_month).padStart(2, "0")}/{c.exp_year}</dd></div>
-                  <div><dt className="inline font-semibold text-foreground/80">CVV: </dt><dd className="inline font-mono">{c.cvv ?? "—"}</dd></div>
+                  <div><dt className="inline font-semibold text-foreground/80">CVV: </dt><dd className="inline font-mono">•••</dd></div>
                   <div><dt className="inline font-semibold text-foreground/80">Billing: </dt><dd className="inline">{billing || "No billing address"}</dd></div>
                 </dl>
                 <p className="text-[11px] text-muted-foreground mb-3">
