@@ -377,7 +377,7 @@ function AdminPage() {
           </nav>
         </aside>
 
-        <main className={`flex-1 min-w-0 transition ${navOpen ? "lg:filter-none blur-sm pointer-events-none select-none" : ""}`}>
+        <main className={`flex-1 min-w-0 transition ${navOpen ? "blur-sm lg:blur-none pointer-events-none select-none" : ""}`}>
           {tab === "settings" && <SettingsAdmin />}
           {tab === "users" && <UsersAdmin />}
           {tab === "transactions" && <TransactionsAdmin />}
