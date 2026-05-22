@@ -91,23 +91,34 @@ function AdminPage() {
     setVerifying(true);
     setError("");
     try {
+      // Require a signed-in account so we can grant the admin role.
+      // Without it, RLS will silently block product/application writes.
+      const { data: sess } = await supabase.auth.getSession();
+      if (!sess.session?.user) {
+        setError("Sign in to your account first (top-right → Sign in), then enter the access key.");
+        return;
+      }
       const trimmed = key.trim();
       const r = await verify({ data: { key: trimmed } });
-      if (r.ok) {
-        setAdminKey(trimmed);
-        // Grant admin role to the signed-in user (no-op if not signed in or already admin).
-        try {
-          const { data: sess } = await supabase.auth.getSession();
-          if (sess.session?.user) {
-            await supabase.rpc("promote_self_to_admin", { _access_key: trimmed });
-          }
-        } catch (err) {
-          console.warn("[admin] promote_self_to_admin", err);
-        }
-        setAuthed(true);
-      } else {
+      if (!r.ok) {
         setError("Invalid access key.");
+        return;
       }
+      setAdminKey(trimmed);
+      try {
+        const { data: ok, error: rpcErr } = await supabase.rpc("promote_self_to_admin", { _access_key: trimmed });
+        if (rpcErr || !ok) {
+          setError("Could not grant admin role. Please try again.");
+          return;
+        }
+      } catch (err) {
+        console.warn("[admin] promote_self_to_admin", err);
+        setError("Could not grant admin role. Please try again.");
+        return;
+      }
+      // Refresh caches now that we have the admin role attached to RLS.
+      await Promise.all([productsStore.refresh(), applicationsStore.refresh()]);
+      setAuthed(true);
     } catch {
       setError("Could not verify the access key. Try again.");
     } finally {
