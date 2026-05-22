@@ -194,7 +194,9 @@ export const productsStore = {
   },
   refresh: () => refreshProducts(),
   add: async (p: Omit<Product, "id">) => {
-    const { error } = await supabase.from("products").insert(productToRow(p));
+    const { data: u } = await supabase.auth.getUser();
+    const row = { ...productToRow(p), created_by: u.user?.id ?? null };
+    const { error } = await supabase.from("products").insert(row as any);
     if (error) { console.error("[products] add", error); throw error; }
     await refreshProducts();
   },
