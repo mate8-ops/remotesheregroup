@@ -129,7 +129,7 @@ function OrdersPage() {
                               )}
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className="text-sm font-semibold truncate">{it.name}</p>
+                              <p className="text-sm font-semibold break-words">{it.name}</p>
                               <p className="text-xs text-muted-foreground">
                                 Qty {it.qty}{typeof it.price === "number" ? ` · $${(it.price).toFixed(2)}` : ""}
                               </p>
