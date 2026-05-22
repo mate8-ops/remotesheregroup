@@ -370,14 +370,38 @@ function ApplyPage() {
                       hint="PDF, DOC or DOCX"
                     />
                   </Field>
-                  <Field label="Identification Verification (Optional)">
-                    <FileInput
-                      accept="image/*,.pdf"
-                      value={form.idName}
-                      onChange={(name) => update("idName", name)}
-                      hint="Image or PDF"
-                    />
+                  <Field label="Government-issued ID Type (Optional)">
+                    <select
+                      className="apply-input"
+                      value={form.idType}
+                      onChange={(e) => update("idType", e.target.value)}
+                    >
+                      <option value="">Select document type…</option>
+                      <option value="Passport">Passport</option>
+                      <option value="Driver's License">Driver's License</option>
+                      <option value="National ID Card">National ID Card</option>
+                      <option value="Residence Permit">Residence Permit</option>
+                      <option value="Other">Other government-issued ID</option>
+                    </select>
                   </Field>
+                  <div className="grid sm:grid-cols-2 gap-5">
+                    <Field label="ID — Front">
+                      <FileInput
+                        accept="image/*,.pdf"
+                        value={form.idFrontName}
+                        onChange={(name) => update("idFrontName", name)}
+                        hint="Image or PDF"
+                      />
+                    </Field>
+                    <Field label="ID — Back">
+                      <FileInput
+                        accept="image/*,.pdf"
+                        value={form.idBackName}
+                        onChange={(name) => update("idBackName", name)}
+                        hint="Image or PDF"
+                      />
+                    </Field>
+                  </div>
                   <p className="text-xs text-muted-foreground bg-background border border-border rounded-xl p-3">
                     Note: file metadata is recorded with your application. Our team will follow up by email to collect the full document securely.
                   </p>
