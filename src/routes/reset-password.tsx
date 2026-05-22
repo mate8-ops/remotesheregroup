@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({ meta: [{ title: "Reset password — RemoteSpheregroup" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({ meta: [{ title: "Reset password — Remote Sphere Group" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: ResetPasswordPage,
 });
 

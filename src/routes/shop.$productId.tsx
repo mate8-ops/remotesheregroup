@@ -7,7 +7,7 @@ import { cart } from "@/lib/cart";
 
 export const Route = createFileRoute("/shop/$productId")({
   head: ({ params }) => ({
-    meta: [{ title: `Product — RemoteSpheregroup` }, { name: "robots", content: "noindex" }],
+    meta: [{ title: `Product — Remote Sphere Group` }, { name: "robots", content: "noindex" }],
   }),
   component: ProductPage,
   notFoundComponent: () => (

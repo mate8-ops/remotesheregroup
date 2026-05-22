@@ -8,7 +8,7 @@ import { productsStore } from "@/lib/store";
 import { PackageOpen, RefreshCw, ImageIcon } from "lucide-react";
 
 export const Route = createFileRoute("/orders")({
-  head: () => ({ meta: [{ title: "Your orders — RemoteSpheregroup" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Your orders — Remote Sphere Group" }, { name: "robots", content: "noindex" }] }),
   beforeLoad: async () => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/login", search: { redirect: "/orders" } });

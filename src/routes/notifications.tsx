@@ -7,7 +7,7 @@ import { listMyNotifications, markNotificationRead, markAllNotificationsRead } f
 import { Bell, Check } from "lucide-react";
 
 export const Route = createFileRoute("/notifications")({
-  head: () => ({ meta: [{ title: "Notifications — RemoteSpheregroup" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Notifications — Remote Sphere Group" }, { name: "robots", content: "noindex" }] }),
   beforeLoad: async () => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/login", search: { redirect: "/notifications" } });

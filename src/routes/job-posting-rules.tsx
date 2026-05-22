@@ -2,10 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout, H2, P, UL } from "@/components/LegalLayout";
 
 export const Route = createFileRoute("/job-posting-rules")({
-  head: () => ({ meta: [{ title: "Job Posting Rules — RemoteSpheregroup" }] }),
+  head: () => ({ meta: [{ title: "Job Posting Rules — Remote Sphere Group" }] }),
   component: () => (
     <LegalLayout title="Job Posting Rules">
-      <P>These rules apply to all employers and recruiters who post listings on RemoteSpheregroup.</P>
+      <P>These rules apply to all employers and recruiters who post listings on Remote Sphere Group.</P>
       <H2>Required standards</H2>
       <UL items={[
         "Listings must describe a real, currently available role",
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/job-posting-rules")({
       <H2>Enforcement</H2>
       <P>We reserve the right to remove any listing that violates these rules and to suspend repeat offenders.</P>
       <H2>No guarantee</H2>
-      <P>While we review listings in good faith, RemoteSpheregroup does not guarantee the accuracy, legitimacy, or outcome of any third-party job posting on the platform. Applicants should perform their own due diligence.</P>
+      <P>While we review listings in good faith, Remote Sphere Group does not guarantee the accuracy, legitimacy, or outcome of any third-party job posting on the platform. Applicants should perform their own due diligence.</P>
     </LegalLayout>
   ),
 });

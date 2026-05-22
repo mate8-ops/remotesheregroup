@@ -8,7 +8,7 @@ import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 import { ensureProfile, updateAccount } from "@/lib/account.functions";
 
 export const Route = createFileRoute("/profile")({
-  head: () => ({ meta: [{ title: "My Profile — RemoteSpheregroup" }] }),
+  head: () => ({ meta: [{ title: "My Profile — Remote Sphere Group" }] }),
   component: ProfilePage,
 });
 
