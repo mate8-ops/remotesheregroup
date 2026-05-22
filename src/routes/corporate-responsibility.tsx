@@ -14,7 +14,7 @@ export const Route = createFileRoute("/corporate-responsibility")({
         "Privacy by design — we collect only the data we need",
       ]} />
       <H2>Reporting concerns</H2>
-      <P>If you encounter a listing or partner that violates these principles, email support@remotespheregroups.com.</P>
+      <P>If you encounter a listing or partner that violates these principles, email help@remotespheregroup.com.</P>
       <H2>No guarantee</H2>
       <P>These commitments describe our intent and ongoing effort. They do not constitute a guarantee of the practices, services, or outcomes of any third-party employer or partner referenced on this site.</P>
     </LegalLayout>

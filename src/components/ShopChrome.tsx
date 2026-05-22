@@ -237,8 +237,8 @@ export function ShopFooter() {
               <br />
               United States
             </p>
-            <a href="mailto:support@remotespheregroups.com" className="text-sm text-primary-foreground/80 hover:text-accent block">
-              support@remotespheregroups.com
+            <a href="/#contact" className="text-sm text-primary-foreground/80 hover:text-accent block">
+              help@remotespheregroup.com
             </a>
           </div>
           <div className="space-y-2">

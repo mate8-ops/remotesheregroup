@@ -295,18 +295,18 @@ function Contact() {
           <p className="text-muted-foreground">Our team is here to help you find your next great role.</p>
         </div>
         <div className="grid sm:grid-cols-2 gap-4 mb-8">
-          <a href="mailto:support@remotespheregroup.com" className="flex items-center gap-3 p-4 rounded-xl bg-background border border-border hover:border-accent transition-colors">
+          <a href="/#contact" className="flex items-center gap-3 p-4 rounded-xl bg-background border border-border hover:border-accent transition-colors">
             <span className="size-10 rounded-full bg-accent/10 text-accent grid place-items-center font-bold">@</span>
             <div className="min-w-0">
               <p className="text-xs uppercase tracking-wider text-muted-foreground font-bold">Email</p>
-              <p className="font-semibold truncate">support@remotespheregroup.com</p>
+              <p className="font-semibold truncate">help@remotespheregroup.com</p>
             </div>
           </a>
-          <a href="tel:+18005550199" className="flex items-center gap-3 p-4 rounded-xl bg-background border border-border hover:border-accent transition-colors">
+          <a href="tel:+19563251433" className="flex items-center gap-3 p-4 rounded-xl bg-background border border-border hover:border-accent transition-colors">
             <span className="size-10 rounded-full bg-accent/10 text-accent grid place-items-center font-bold">☏</span>
             <div className="min-w-0">
               <p className="text-xs uppercase tracking-wider text-muted-foreground font-bold">Phone</p>
-              <p className="font-semibold truncate">+1 (800) 555-0199</p>
+              <p className="font-semibold truncate">+1 (956) 325-1433</p>
             </div>
           </a>
         </div>
@@ -376,11 +376,11 @@ function Footer() {
           <div className="space-y-3">
             <h4 className="font-bold text-xs uppercase tracking-wider text-primary-foreground/50">Business Info</h4>
             <p className="text-sm text-primary-foreground/80">2206 Sailfish Avenue<br />Pharr, TX 78577<br />United States</p>
-            <a href="mailto:support@remotespheregroups.com" className="text-sm text-primary-foreground/80 hover:text-accent block">
-              support@remotespheregroups.com
+            <a href="/#contact" className="text-sm text-primary-foreground/80 hover:text-accent block">
+              help@remotespheregroup.com
             </a>
-            <a href="tel:+17042005713" className="text-sm text-primary-foreground/80 hover:text-accent block">
-              1 (704) 200-5713
+            <a href="tel:+19563251433" className="text-sm text-primary-foreground/80 hover:text-accent block">
+              +1 (956) 325-1433
             </a>
           </div>
           <div className="space-y-2">

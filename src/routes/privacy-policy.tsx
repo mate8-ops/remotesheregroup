@@ -23,7 +23,7 @@ export const Route = createFileRoute("/privacy-policy")({
       <H2>Sharing</H2>
       <P>We may share submitted application data with the third-party employer associated with the listing you apply to. We do not sell personal information.</P>
       <H2>Your rights</H2>
-      <P>You may request access, correction, or deletion of your personal information at any time by emailing support@remotespheregroups.com.</P>
+      <P>You may request access, correction, or deletion of your personal information at any time by emailing help@remotespheregroup.com.</P>
       <H2>No guarantee</H2>
       <P>While we take reasonable measures to safeguard your data, no internet transmission is fully secure. We make no guarantee regarding the outcome of any application or third-party service referenced on this site.</P>
     </LegalLayout>
