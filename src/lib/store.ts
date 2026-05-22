@@ -261,11 +261,24 @@ async function refreshApplications() {
   const { data, error } = await supabase
     .from("applications")
     .select("*")
+    .is("deleted_at", null)
     .order("created_at", { ascending: false });
   if (error) { console.error("[applications] refresh", error); return; }
   appsCache = (data ?? []).map(rowToApp);
   appsLoaded = true;
   emit();
+}
+
+export type DeletedApplication = Application & { deletedAt: string };
+
+async function listDeletedApplicationsImpl(): Promise<DeletedApplication[]> {
+  const { data, error } = await supabase
+    .from("applications")
+    .select("*")
+    .not("deleted_at", "is", null)
+    .order("deleted_at", { ascending: false });
+  if (error) { console.error("[applications] listDeleted", error); return []; }
+  return (data ?? []).map((r: any) => ({ ...rowToApp(r), deletedAt: r.deleted_at as string }));
 }
 function ensureAppsLoaded() {
   if (appsLoaded || appsLoading || typeof window === "undefined") return;
