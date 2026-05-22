@@ -505,3 +505,52 @@ export const setAccessKeyAsOwner = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+// Returns the access key to any signed-in user who already has the admin role.
+// Enables admins to enter /admin via any sign-in method without re-typing.
+export const getAccessKeyIfAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { userId } = context as { userId: string };
+    const { data: roleRow } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (!roleRow) return { key: null as string | null };
+    const key = await getStoredKey();
+    return { key };
+  });
+
+// Update the admin owner's login email and/or password.
+const updateCredsSchema = z.object({
+  adminKey: z.string().min(1).max(64),
+  newEmail: z.string().email().max(255).optional(),
+  newPassword: z.string().min(6).max(128).optional(),
+});
+export const adminUpdateOwnerCredentials = createServerFn({ method: "POST" })
+  .inputValidator((d: z.infer<typeof updateCredsSchema>) => updateCredsSchema.parse(d))
+  .handler(async ({ data }) => {
+    await assertAdmin(data.adminKey);
+    if (!data.newEmail && !data.newPassword) throw new Error("Provide a new email or password.");
+    const { data: row } = await supabaseAdmin
+      .from("admin_settings")
+      .select("owner_user_id")
+      .eq("id", 1)
+      .maybeSingle();
+    if (!row?.owner_user_id) throw new Error("No registered owner. Set an owner email first.");
+    const patch: { email?: string; password?: string } = {};
+    if (data.newEmail) patch.email = data.newEmail.trim().toLowerCase();
+    if (data.newPassword) patch.password = data.newPassword;
+    const { error } = await supabaseAdmin.auth.admin.updateUserById(row.owner_user_id, patch);
+    if (error) throw new Error(error.message);
+    if (patch.email) {
+      await supabaseAdmin.from("admin_settings").update({
+        owner_email: patch.email,
+        updated_at: new Date().toISOString(),
+      }).eq("id", 1);
+      await supabaseAdmin.from("profiles").update({ email: patch.email }).eq("id", row.owner_user_id);
+    }
+    return { ok: true };
+  });
