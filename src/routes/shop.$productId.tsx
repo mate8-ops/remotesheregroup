@@ -114,13 +114,13 @@ function ProductPage() {
               )}
             </div>
             {media.length > 1 && (
-              <div className="grid grid-cols-5 gap-2">
+              <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x snap-mandatory">
                 {media.map((m, i) => (
                   <button
                     key={i}
                     type="button"
                     onClick={() => setActiveIdx(i)}
-                    className={`relative aspect-square rounded-lg overflow-hidden border-2 ${i === activeIdx ? "border-accent" : "border-border hover:border-accent/40"}`}
+                    className={`relative shrink-0 size-20 sm:size-24 snap-start rounded-lg overflow-hidden border-2 ${i === activeIdx ? "border-accent" : "border-border hover:border-accent/40"}`}
                     aria-label={m.kind === "video" ? `Play video ${i + 1}` : `View image ${i + 1}`}
                   >
                     {m.kind === "video" ? (
