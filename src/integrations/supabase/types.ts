@@ -38,6 +38,96 @@ export type Database = {
         }
         Relationships: []
       }
+      applications: {
+        Row: {
+          admin_note: string | null
+          agreed_accurate: boolean | null
+          agreed_no_guarantee: boolean | null
+          city_state: string | null
+          country: string | null
+          created_at: string
+          desired_salary: string | null
+          documents: Json
+          email: string
+          has_internet_and_computer: string | null
+          has_remote_experience: string | null
+          id: string
+          job_title: string | null
+          legally_authorized: string | null
+          message: string | null
+          name: string
+          phone: string | null
+          recent_employer: string | null
+          relevant_skills: string | null
+          role_id: string | null
+          role_title: string
+          start_date: string | null
+          status: string
+          updated_at: string
+          user_id: string | null
+          work_schedule: string | null
+          years_experience: string | null
+        }
+        Insert: {
+          admin_note?: string | null
+          agreed_accurate?: boolean | null
+          agreed_no_guarantee?: boolean | null
+          city_state?: string | null
+          country?: string | null
+          created_at?: string
+          desired_salary?: string | null
+          documents?: Json
+          email: string
+          has_internet_and_computer?: string | null
+          has_remote_experience?: string | null
+          id?: string
+          job_title?: string | null
+          legally_authorized?: string | null
+          message?: string | null
+          name: string
+          phone?: string | null
+          recent_employer?: string | null
+          relevant_skills?: string | null
+          role_id?: string | null
+          role_title: string
+          start_date?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+          work_schedule?: string | null
+          years_experience?: string | null
+        }
+        Update: {
+          admin_note?: string | null
+          agreed_accurate?: boolean | null
+          agreed_no_guarantee?: boolean | null
+          city_state?: string | null
+          country?: string | null
+          created_at?: string
+          desired_salary?: string | null
+          documents?: Json
+          email?: string
+          has_internet_and_computer?: string | null
+          has_remote_experience?: string | null
+          id?: string
+          job_title?: string | null
+          legally_authorized?: string | null
+          message?: string | null
+          name?: string
+          phone?: string | null
+          recent_employer?: string | null
+          relevant_skills?: string | null
+          role_id?: string | null
+          role_title?: string
+          start_date?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+          work_schedule?: string | null
+          years_experience?: string | null
+        }
+        Relationships: []
+      }
       delivery_addresses: {
         Row: {
           city: string
@@ -188,6 +278,54 @@ export type Database = {
         }
         Relationships: []
       }
+      products: {
+        Row: {
+          category: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          image: string | null
+          images: string[]
+          name: string
+          price_cents: number
+          stock: number | null
+          updated_at: string
+          url: string | null
+          videos: string[]
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          image?: string | null
+          images?: string[]
+          name: string
+          price_cents?: number
+          stock?: number | null
+          updated_at?: string
+          url?: string | null
+          videos?: string[]
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          image?: string | null
+          images?: string[]
+          name?: string
+          price_cents?: number
+          stock?: number | null
+          updated_at?: string
+          url?: string | null
+          videos?: string[]
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -304,6 +442,27 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       wallets: {
         Row: {
           balance_cents: number
@@ -330,10 +489,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      promote_self_to_admin: { Args: { _access_key: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -460,6 +626,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const

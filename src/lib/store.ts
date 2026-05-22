@@ -1,5 +1,11 @@
-// Lightweight client-side store for products, jobs, applications, inquiries & settings.
-// Persists to localStorage so the admin panel can manage content without a backend.
+// Hybrid store: products and job applications live in Lovable Cloud so they
+// sync across devices. Jobs, inquiries, settings and admin session helpers
+// remain client-side. The product/application APIs keep their synchronous
+// `.list()` surface (backed by an in-memory cache) so existing callers don't
+// need to change — writes are fire-and-forget against Supabase and the UI
+// re-renders via the existing `rpg:store-update` event after the refresh.
+
+import { supabase } from "@/integrations/supabase/client";
 
 export const PRODUCT_CATEGORIES = [
   "Motorcycles",
@@ -18,15 +24,10 @@ export type Product = {
   price: number;
   description?: string;
   category?: ProductCategory;
-  /** Primary image (kept for backward compatibility) */
   image?: string;
-  /** Additional gallery images */
   images?: string[];
-  /** Gallery videos (mp4 / webm URLs) */
   videos?: string[];
-  /** Available stock; undefined or null = unlimited */
   stock?: number | null;
-  /** External product page or hosted payment link */
   url?: string;
 };
 
@@ -48,8 +49,25 @@ export type Inquiry = {
   createdAt: string;
 };
 
+export type AppDocument = {
+  name: string;
+  /** Path in the `application-docs` bucket. */
+  path: string;
+  /** MIME or coarse "image" | "pdf" | "doc". */
+  kind: string;
+  size?: number;
+};
+
+export type ApplicationStatus =
+  | "submitted"
+  | "under_review"
+  | "interview"
+  | "accepted"
+  | "rejected";
+
 export type Application = {
   id: string;
+  userId?: string | null;
   roleId: string;
   roleTitle: string;
   name: string;
@@ -57,55 +75,37 @@ export type Application = {
   phone: string;
   message: string;
   createdAt: string;
-  // Personal
+  status: ApplicationStatus;
+  adminNote?: string | null;
+  documents: AppDocument[];
   cityState?: string;
   country?: string;
-  // Position
   workSchedule?: string;
   startDate?: string;
   desiredSalary?: string;
-  // Experience
   hasRemoteExperience?: string;
   recentEmployer?: string;
   jobTitle?: string;
   yearsExperience?: string;
   relevantSkills?: string;
-  // Additional
   hasInternetAndComputer?: string;
   legallyAuthorized?: string;
-  // Documents (file names only — files not uploaded without backend)
+  /** @deprecated kept for backwards compatibility */
   resumeName?: string;
+  /** @deprecated kept for backwards compatibility */
   idName?: string;
-  // Agreements
   agreedNoGuarantee?: boolean;
   agreedAccurate?: boolean;
 };
 
-export type Settings = {
-  shopEnabled: boolean;
-};
+export type Settings = { shopEnabled: boolean };
 
-const PRODUCTS_KEY = "rpg_products_v1";
-const PRODUCTS_SEEDED_KEY = "rpg_products_seeded_v6_empty";
-const PRODUCTS_PURGE_KEY = "rpg_products_purged_v1";
 const JOBS_KEY = "rpg_jobs_v1";
 const INQUIRIES_KEY = "rpg_inquiries_v1";
-const APPLICATIONS_KEY = "rpg_applications_v1";
 const SETTINGS_KEY = "rpg_settings_v1";
 
-const DEFAULT_PRODUCTS: Product[] = [];
-
-function ensureSeededProducts() {
-  if (typeof window === "undefined") return;
-  // One-time purge of legacy demo/seed products.
-  if (!localStorage.getItem(PRODUCTS_PURGE_KEY)) {
-    const existing = read<Product>(PRODUCTS_KEY);
-    const cleaned = existing.filter((p) => !p.id.startsWith("seed-"));
-    localStorage.setItem(PRODUCTS_KEY, JSON.stringify(cleaned));
-    localStorage.setItem(PRODUCTS_PURGE_KEY, "1");
-    localStorage.setItem(PRODUCTS_SEEDED_KEY, "1");
-    window.dispatchEvent(new Event("rpg:store-update"));
-  }
+function emit() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("rpg:store-update"));
 }
 
 function read<T>(key: string): T[] {
@@ -113,43 +113,206 @@ function read<T>(key: string): T[] {
   try {
     const raw = localStorage.getItem(key);
     return raw ? (JSON.parse(raw) as T[]) : [];
-  } catch {
-    return [];
-  }
+  } catch { return []; }
 }
-
 function write<T>(key: string, items: T[]) {
   if (typeof window === "undefined") return;
   localStorage.setItem(key, JSON.stringify(items));
-  window.dispatchEvent(new Event("rpg:store-update"));
+  emit();
+}
+
+// ============= PRODUCTS (cloud) =============
+let productsCache: Product[] = [];
+let productsLoaded = false;
+let productsLoading: Promise<void> | null = null;
+
+function rowToProduct(r: any): Product {
+  return {
+    id: r.id,
+    name: r.name,
+    price: (r.price_cents ?? 0) / 100,
+    description: r.description ?? undefined,
+    category: (r.category ?? undefined) as ProductCategory | undefined,
+    image: r.image ?? undefined,
+    images: r.images ?? [],
+    videos: r.videos ?? [],
+    stock: r.stock,
+    url: r.url ?? undefined,
+  };
+}
+function productToRow(p: Partial<Omit<Product, "id">>) {
+  const row: Record<string, any> = {};
+  if (p.name !== undefined) row.name = p.name;
+  if (p.price !== undefined) row.price_cents = Math.round((p.price || 0) * 100);
+  if (p.description !== undefined) row.description = p.description ?? null;
+  if (p.category !== undefined) row.category = p.category ?? null;
+  if (p.image !== undefined) row.image = p.image ?? null;
+  if (p.images !== undefined) row.images = p.images ?? [];
+  if (p.videos !== undefined) row.videos = p.videos ?? [];
+  if (p.stock !== undefined) row.stock = p.stock;
+  if (p.url !== undefined) row.url = p.url ?? null;
+  return row;
+}
+
+async function refreshProducts() {
+  const { data, error } = await supabase
+    .from("products")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) { console.error("[products] refresh", error); return; }
+  productsCache = (data ?? []).map(rowToProduct);
+  productsLoaded = true;
+  emit();
+}
+
+function ensureProductsLoaded() {
+  if (productsLoaded || productsLoading || typeof window === "undefined") return;
+  productsLoading = refreshProducts().finally(() => { productsLoading = null; });
 }
 
 export const productsStore = {
-  list: () => {
-    ensureSeededProducts();
-    const items = read<Product>(PRODUCTS_KEY);
-    return items.length > 0 ? items : DEFAULT_PRODUCTS;
+  list: (): Product[] => {
+    ensureProductsLoaded();
+    return productsCache;
   },
   get: (id: string) => {
-    ensureSeededProducts();
-    return read<Product>(PRODUCTS_KEY).find((p) => p.id === id) ?? DEFAULT_PRODUCTS.find((p) => p.id === id);
+    ensureProductsLoaded();
+    return productsCache.find((p) => p.id === id);
   },
-  add: (p: Omit<Product, "id">) => {
-    const items = read<Product>(PRODUCTS_KEY);
-    items.unshift({ ...p, id: crypto.randomUUID() });
-    write(PRODUCTS_KEY, items);
+  refresh: () => refreshProducts(),
+  add: async (p: Omit<Product, "id">) => {
+    const { error } = await supabase.from("products").insert(productToRow(p));
+    if (error) { console.error("[products] add", error); throw error; }
+    await refreshProducts();
   },
-  update: (id: string, patch: Partial<Omit<Product, "id">>) => {
-    write(
-      PRODUCTS_KEY,
-      read<Product>(PRODUCTS_KEY).map((p) => (p.id === id ? { ...p, ...patch } : p)),
-    );
+  update: async (id: string, patch: Partial<Omit<Product, "id">>) => {
+    const { error } = await supabase.from("products").update(productToRow(patch) as any).eq("id", id);
+    if (error) { console.error("[products] update", error); throw error; }
+    await refreshProducts();
   },
-  remove: (id: string) => {
-    write(PRODUCTS_KEY, read<Product>(PRODUCTS_KEY).filter((p) => p.id !== id));
+  remove: async (id: string) => {
+    const { error } = await supabase.from("products").delete().eq("id", id);
+    if (error) { console.error("[products] remove", error); throw error; }
+    await refreshProducts();
   },
 };
 
+// ============= APPLICATIONS (cloud) =============
+let appsCache: Application[] = [];
+let appsLoaded = false;
+let appsLoading: Promise<void> | null = null;
+
+function rowToApp(r: any): Application {
+  return {
+    id: r.id,
+    userId: r.user_id,
+    roleId: r.role_id ?? "",
+    roleTitle: r.role_title,
+    name: r.name,
+    email: r.email,
+    phone: r.phone ?? "",
+    message: r.message ?? "",
+    createdAt: r.created_at,
+    status: (r.status ?? "submitted") as ApplicationStatus,
+    adminNote: r.admin_note,
+    documents: Array.isArray(r.documents) ? (r.documents as AppDocument[]) : [],
+    cityState: r.city_state ?? undefined,
+    country: r.country ?? undefined,
+    workSchedule: r.work_schedule ?? undefined,
+    startDate: r.start_date ?? undefined,
+    desiredSalary: r.desired_salary ?? undefined,
+    hasRemoteExperience: r.has_remote_experience ?? undefined,
+    recentEmployer: r.recent_employer ?? undefined,
+    jobTitle: r.job_title ?? undefined,
+    yearsExperience: r.years_experience ?? undefined,
+    relevantSkills: r.relevant_skills ?? undefined,
+    hasInternetAndComputer: r.has_internet_and_computer ?? undefined,
+    legallyAuthorized: r.legally_authorized ?? undefined,
+    agreedNoGuarantee: r.agreed_no_guarantee ?? undefined,
+    agreedAccurate: r.agreed_accurate ?? undefined,
+  };
+}
+
+async function refreshApplications() {
+  const { data, error } = await supabase
+    .from("applications")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) { console.error("[applications] refresh", error); return; }
+  appsCache = (data ?? []).map(rowToApp);
+  appsLoaded = true;
+  emit();
+}
+function ensureAppsLoaded() {
+  if (appsLoaded || appsLoading || typeof window === "undefined") return;
+  appsLoading = refreshApplications().finally(() => { appsLoading = null; });
+}
+
+export type NewApplicationInput = Omit<Application, "id" | "createdAt" | "status" | "adminNote" | "documents" | "userId"> & {
+  userId?: string | null;
+  documents?: AppDocument[];
+};
+
+export const applicationsStore = {
+  list: (): Application[] => {
+    ensureAppsLoaded();
+    return appsCache;
+  },
+  refresh: () => refreshApplications(),
+  add: async (a: NewApplicationInput) => {
+    const row = {
+      user_id: a.userId ?? null,
+      role_id: a.roleId,
+      role_title: a.roleTitle,
+      name: a.name,
+      email: a.email,
+      phone: a.phone,
+      message: a.message,
+      city_state: a.cityState ?? null,
+      country: a.country ?? null,
+      work_schedule: a.workSchedule ?? null,
+      start_date: a.startDate ?? null,
+      desired_salary: a.desiredSalary ?? null,
+      has_remote_experience: a.hasRemoteExperience ?? null,
+      recent_employer: a.recentEmployer ?? null,
+      job_title: a.jobTitle ?? null,
+      years_experience: a.yearsExperience ?? null,
+      relevant_skills: a.relevantSkills ?? null,
+      has_internet_and_computer: a.hasInternetAndComputer ?? null,
+      legally_authorized: a.legallyAuthorized ?? null,
+      agreed_no_guarantee: a.agreedNoGuarantee ?? false,
+      agreed_accurate: a.agreedAccurate ?? false,
+      documents: (a.documents ?? []) as any,
+    };
+    const { error } = await supabase.from("applications").insert(row);
+    if (error) { console.error("[applications] add", error); throw error; }
+    await refreshApplications();
+  },
+  updateStatus: async (id: string, status: ApplicationStatus, adminNote?: string | null) => {
+    const patch: Record<string, any> = { status };
+    if (adminNote !== undefined) patch.admin_note = adminNote;
+    const { error } = await supabase.from("applications").update(patch as any).eq("id", id);
+    if (error) { console.error("[applications] updateStatus", error); throw error; }
+    await refreshApplications();
+  },
+  remove: async (id: string) => {
+    const { error } = await supabase.from("applications").delete().eq("id", id);
+    if (error) { console.error("[applications] remove", error); throw error; }
+    await refreshApplications();
+  },
+};
+
+// Subscribe to auth changes so caches reload as the right role.
+if (typeof window !== "undefined") {
+  supabase.auth.onAuthStateChange(() => {
+    productsLoaded = false;
+    appsLoaded = false;
+    ensureProductsLoaded();
+    ensureAppsLoaded();
+  });
+}
+
+// ============= JOBS (local) =============
 export const jobsStore = {
   list: () => read<Job>(JOBS_KEY),
   add: (j: Omit<Job, "id">) => {
@@ -158,16 +321,14 @@ export const jobsStore = {
     write(JOBS_KEY, items);
   },
   update: (id: string, patch: Partial<Omit<Job, "id">>) => {
-    write(
-      JOBS_KEY,
-      read<Job>(JOBS_KEY).map((j) => (j.id === id ? { ...j, ...patch } : j)),
-    );
+    write(JOBS_KEY, read<Job>(JOBS_KEY).map((j) => (j.id === id ? { ...j, ...patch } : j)));
   },
   remove: (id: string) => {
     write(JOBS_KEY, read<Job>(JOBS_KEY).filter((j) => j.id !== id));
   },
 };
 
+// ============= INQUIRIES (local) =============
 export const inquiriesStore = {
   list: () => read<Inquiry>(INQUIRIES_KEY),
   add: (i: Omit<Inquiry, "id" | "createdAt">) => {
@@ -180,43 +341,27 @@ export const inquiriesStore = {
   },
 };
 
-export const applicationsStore = {
-  list: () => read<Application>(APPLICATIONS_KEY),
-  add: (a: Omit<Application, "id" | "createdAt">) => {
-    const items = read<Application>(APPLICATIONS_KEY);
-    items.unshift({ ...a, id: crypto.randomUUID(), createdAt: new Date().toISOString() });
-    write(APPLICATIONS_KEY, items);
-  },
-  remove: (id: string) => {
-    write(APPLICATIONS_KEY, read<Application>(APPLICATIONS_KEY).filter((a) => a.id !== id));
-  },
-};
-
+// ============= SETTINGS =============
 const DEFAULT_SETTINGS: Settings = { shopEnabled: true };
-
 export const settingsStore = {
   get: (): Settings => {
     if (typeof window === "undefined") return DEFAULT_SETTINGS;
     try {
       const raw = localStorage.getItem(SETTINGS_KEY);
       return raw ? { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Settings) } : DEFAULT_SETTINGS;
-    } catch {
-      return DEFAULT_SETTINGS;
-    }
+    } catch { return DEFAULT_SETTINGS; }
   },
   set: (patch: Partial<Settings>) => {
     if (typeof window === "undefined") return;
     const next = { ...settingsStore.get(), ...patch };
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
-    window.dispatchEvent(new Event("rpg:store-update"));
+    emit();
   },
 };
 
-// Admin access key is stored in the database; the verified value is cached
-// in sessionStorage after the admin successfully authenticates.
+// ============= ADMIN SESSION =============
 export const ADMIN_SESSION_KEY = "rpg_admin_session";
 const ADMIN_KEY_STORAGE = "rpg_admin_key";
-
 export function setAdminKey(k: string) {
   if (typeof window === "undefined") return;
   sessionStorage.setItem(ADMIN_KEY_STORAGE, k);
@@ -231,11 +376,9 @@ export function clearAdminKey() {
   sessionStorage.removeItem(ADMIN_KEY_STORAGE);
   sessionStorage.removeItem(ADMIN_SESSION_KEY);
 }
-
-/** @deprecated Use getAdminKey() — kept only for legacy imports. */
+/** @deprecated */
 export const ADMIN_ACCESS_KEY = "0001";
 
-// Shared default jobs so /apply can show them in the role selector.
 export const DEFAULT_JOB_OPTIONS: { id: string; title: string }[] = [
   { id: "d1", title: "Remote Customer Support Representative" },
   { id: "d2", title: "Virtual Assistant" },

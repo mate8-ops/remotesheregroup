@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Country, State } from "country-state-city";
-import { applicationsStore, jobsStore, DEFAULT_JOB_OPTIONS, type Job } from "@/lib/store";
+import { applicationsStore, jobsStore, DEFAULT_JOB_OPTIONS, type Job, type AppDocument } from "@/lib/store";
+import { MultiDocPicker } from "@/components/MultiDocPicker";
+import { useAuth } from "@/lib/auth";
 import logoMark from "@/assets/logo-remotesphere.png";
 
 export const Route = createFileRoute("/apply")({
@@ -74,10 +76,14 @@ type StepNum = 1 | 2 | 3 | 4 | 5 | 6;
 
 function ApplyPage() {
   const { role } = Route.useSearch();
+  const { user } = useAuth();
   const [custom, setCustom] = useState<Job[]>([]);
   const [submitted, setSubmitted] = useState(false);
   const [step, setStep] = useState<StepNum>(1);
   const [form, setForm] = useState<FormState>(INITIAL);
+  const [docs, setDocs] = useState<AppDocument[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitErr, setSubmitErr] = useState<string | null>(null);
 
   useEffect(() => {
     const sync = () => setCustom(jobsStore.list());
@@ -110,40 +116,48 @@ function ApplyPage() {
     2: !!(form.roleId && form.workSchedule && form.startDate),
     3: !!(form.hasRemoteExperience && form.yearsExperience),
     4: !!(form.message.trim() && form.hasInternetAndComputer && form.legallyAuthorized),
-    5: !!form.resumeName,
+    5: docs.length > 0,
     6: form.agreedNoGuarantee && form.agreedAccurate,
   };
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!stepValid[6]) return;
+    if (!stepValid[6] || submitting) return;
     const selected = allRoles.find((r) => r.id === form.roleId);
     if (!selected) return;
-    applicationsStore.add({
-      roleId: selected.id,
-      roleTitle: selected.title,
-      name: form.name.trim().slice(0, 100),
-      email: form.email.trim().slice(0, 255),
-      phone: form.phone.trim().slice(0, 30),
-      message: form.message.trim().slice(0, 2000),
-      cityState: [form.city.trim(), form.cityState.trim()].filter(Boolean).join(", ").slice(0, 100),
-      country: form.country.trim().slice(0, 100),
-      workSchedule: form.workSchedule,
-      startDate: form.startDate,
-      desiredSalary: form.desiredSalary.trim().slice(0, 60),
-      hasRemoteExperience: form.hasRemoteExperience,
-      recentEmployer: form.recentEmployer.trim().slice(0, 120),
-      jobTitle: form.jobTitle.trim().slice(0, 120),
-      yearsExperience: form.yearsExperience,
-      relevantSkills: form.relevantSkills.trim().slice(0, 500),
-      hasInternetAndComputer: form.hasInternetAndComputer,
-      legallyAuthorized: form.legallyAuthorized,
-      resumeName: form.resumeName.slice(0, 200),
-      idName: [form.idType, form.idFrontName && `front: ${form.idFrontName}`, form.idBackName && `back: ${form.idBackName}`].filter(Boolean).join(" — ").slice(0, 300),
-      agreedNoGuarantee: form.agreedNoGuarantee,
-      agreedAccurate: form.agreedAccurate,
-    });
-    setSubmitted(true);
+    setSubmitting(true);
+    setSubmitErr(null);
+    try {
+      await applicationsStore.add({
+        userId: user?.id ?? null,
+        roleId: selected.id,
+        roleTitle: selected.title,
+        name: form.name.trim().slice(0, 100),
+        email: form.email.trim().slice(0, 255),
+        phone: form.phone.trim().slice(0, 30),
+        message: form.message.trim().slice(0, 2000),
+        cityState: [form.city.trim(), form.cityState.trim()].filter(Boolean).join(", ").slice(0, 100),
+        country: form.country.trim().slice(0, 100),
+        workSchedule: form.workSchedule,
+        startDate: form.startDate,
+        desiredSalary: form.desiredSalary.trim().slice(0, 60),
+        hasRemoteExperience: form.hasRemoteExperience,
+        recentEmployer: form.recentEmployer.trim().slice(0, 120),
+        jobTitle: form.jobTitle.trim().slice(0, 120),
+        yearsExperience: form.yearsExperience,
+        relevantSkills: form.relevantSkills.trim().slice(0, 500),
+        hasInternetAndComputer: form.hasInternetAndComputer,
+        legallyAuthorized: form.legallyAuthorized,
+        agreedNoGuarantee: form.agreedNoGuarantee,
+        agreedAccurate: form.agreedAccurate,
+        documents: docs,
+      });
+      setSubmitted(true);
+    } catch (err: any) {
+      setSubmitErr(err?.message ?? "Could not submit application. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const goNext = () => stepValid[step] && setStep((s) => Math.min(6, (s + 1) as StepNum) as StepNum);
