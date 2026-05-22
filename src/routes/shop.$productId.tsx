@@ -98,7 +98,7 @@ function ProductPage() {
             <p className="text-muted-foreground mb-6 leading-relaxed whitespace-pre-wrap">{product.description || "No description provided."}</p>
 
             {shopEnabled && (
-              <div className="mb-6 flex flex-col sm:flex-row gap-3">
+              <div className="mb-4 flex flex-col sm:flex-row gap-3">
                 <button
                   onClick={() => {
                     cart.add(user?.id ?? "guest", product, 1);
@@ -125,31 +125,41 @@ function ProductPage() {
             )}
 
             {product.url ? (
-              <a
-                href={product.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90"
-              >
-                Buy now →
-              </a>
-            ) : submitted ? (
-              <div className="border border-accent/30 bg-accent/5 rounded-xl p-6">
-                <p className="font-semibold mb-1">Request received</p>
-                <p className="text-sm text-muted-foreground">Thanks — our team will follow up by email with availability and payment details.</p>
+              <div className="space-y-2 mb-2">
+                {shopEnabled && (
+                  <div className="flex items-center gap-3 text-xs uppercase tracking-widest text-muted-foreground">
+                    <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
+                  </div>
+                )}
+                <a
+                  href={product.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90"
+                >
+                  {shopEnabled ? "Pay with secure link →" : "Buy now with secure link →"}
+                </a>
+                <p className="text-xs text-muted-foreground text-center">Opens our hosted checkout in a new tab.</p>
               </div>
-            ) : (
-              <form onSubmit={onSubmit} className="bg-surface border border-border rounded-2xl p-6 space-y-4">
-                <h2 className="font-bold text-lg">Request to buy</h2>
-                <p className="text-xs text-muted-foreground">No payment is taken here. We'll email you a secure checkout link.</p>
-                <input required maxLength={100} placeholder="Your name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-4 py-3 rounded-xl bg-background border border-border" />
-                <input required type="email" maxLength={255} placeholder="Your email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full px-4 py-3 rounded-xl bg-background border border-border" />
-                <textarea maxLength={1000} rows={3} placeholder="Notes (optional)" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} className="w-full px-4 py-3 rounded-xl bg-background border border-border resize-none" />
-                <button type="submit" className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90">
-                  Send purchase request
-                </button>
-              </form>
-            )}
+            ) : !shopEnabled ? (
+              submitted ? (
+                <div className="border border-accent/30 bg-accent/5 rounded-xl p-6">
+                  <p className="font-semibold mb-1">Request received</p>
+                  <p className="text-sm text-muted-foreground">Thanks — our team will follow up by email with availability and payment details.</p>
+                </div>
+              ) : (
+                <form onSubmit={onSubmit} className="bg-surface border border-border rounded-2xl p-6 space-y-4">
+                  <h2 className="font-bold text-lg">Request to buy</h2>
+                  <p className="text-xs text-muted-foreground">No payment is taken here. We'll email you a secure checkout link.</p>
+                  <input required maxLength={100} placeholder="Your name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-4 py-3 rounded-xl bg-background border border-border" />
+                  <input required type="email" maxLength={255} placeholder="Your email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full px-4 py-3 rounded-xl bg-background border border-border" />
+                  <textarea maxLength={1000} rows={3} placeholder="Notes (optional)" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} className="w-full px-4 py-3 rounded-xl bg-background border border-border resize-none" />
+                  <button type="submit" className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90">
+                    Send purchase request
+                  </button>
+                </form>
+              )
+            ) : null}
           </div>
         </div>
       </main>
