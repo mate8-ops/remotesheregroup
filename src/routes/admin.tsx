@@ -392,7 +392,11 @@ function UsersAdmin() {
   const adjust = useServerFn(adminAdjustBalance);
   const del = useServerFn(adminDeleteUser);
   const create = useServerFn(adminCreateUser);
+  const listSellers = useServerFn(adminListSellers);
+  const grantSeller = useServerFn(adminGrantSeller);
+  const revokeSeller = useServerFn(adminRevokeSeller);
   const [items, setItems] = useState<AdminUser[]>([]);
+  const [sellerIds, setSellerIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
@@ -403,8 +407,12 @@ function UsersAdmin() {
   const load = async () => {
     setLoading(true); setErr(null);
     try {
-      const r = await list({ data: { adminKey: getAdminKey() } });
+      const [r, s] = await Promise.all([
+        list({ data: { adminKey: getAdminKey() } }),
+        listSellers({ data: { adminKey: getAdminKey() } }),
+      ]);
       setItems(r.items as AdminUser[]);
+      setSellerIds(new Set(s.ids));
     } catch (e: any) { setErr(e?.message ?? "Failed to load users"); }
     finally { setLoading(false); }
   };
