@@ -91,9 +91,19 @@ function AdminPage() {
     setVerifying(true);
     setError("");
     try {
-      const r = await verify({ data: { key: key.trim() } });
+      const trimmed = key.trim();
+      const r = await verify({ data: { key: trimmed } });
       if (r.ok) {
-        setAdminKey(key.trim());
+        setAdminKey(trimmed);
+        // Grant admin role to the signed-in user (no-op if not signed in or already admin).
+        try {
+          const { data: sess } = await supabase.auth.getSession();
+          if (sess.session?.user) {
+            await supabase.rpc("promote_self_to_admin", { _access_key: trimmed });
+          }
+        } catch (err) {
+          console.warn("[admin] promote_self_to_admin", err);
+        }
         setAuthed(true);
       } else {
         setError("Invalid access key.");
@@ -104,6 +114,7 @@ function AdminPage() {
       setVerifying(false);
     }
   };
+
 
   const onLogout = () => {
     clearAdminKey();
