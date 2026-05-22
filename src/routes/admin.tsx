@@ -1479,9 +1479,16 @@ function ProductsAdmin() {
                           Sales: {salesByProduct[p.id] ?? 0}
                         </p>
                         <div className="mt-3 pt-3 border-t border-border flex gap-2 justify-end">
-                          <button onClick={() => startEdit(p)} className="text-xs font-bold text-accent hover:underline">Edit</button>
-                          <button onClick={() => { if (confirm(`Delete "${p.name}"? This cannot be undone.`)) productsStore.remove(p.id); }} className="text-xs font-bold text-destructive hover:underline">Delete</button>
+                          {(isAdmin || (p.createdBy && p.createdBy === currentUserId)) ? (
+                            <>
+                              <button onClick={() => startEdit(p)} className="text-xs font-bold text-accent hover:underline">Edit</button>
+                              <button onClick={() => { if (confirm(`Delete "${p.name}"? This cannot be undone.`)) productsStore.remove(p.id); }} className="text-xs font-bold text-destructive hover:underline">Delete</button>
+                            </>
+                          ) : (
+                            <span className="text-[10px] text-muted-foreground italic">Listed by another seller</span>
+                          )}
                         </div>
+
                       </div>
                     );
                   })}
