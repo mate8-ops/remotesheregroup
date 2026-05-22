@@ -13,19 +13,26 @@ export const Route = createFileRoute("/signup")({
   component: SignupPage,
 });
 
-const schema = z.object({
-  fullName: z.string().trim().min(2, "Enter your full name").max(100),
-  email: z.string().trim().email("Enter a valid email").max(255),
-  password: z.string().min(6, "Use at least 6 characters").max(128),
-});
+const schema = z
+  .object({
+    fullName: z.string().trim().min(2, "Enter your full name").max(100),
+    email: z.string().trim().email("Enter a valid email").max(255),
+    password: z.string().min(6, "Use at least 6 characters").max(128),
+    confirmPassword: z.string().min(6, "Confirm your password").max(128),
+  })
+  .refine((d) => d.password === d.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
 
 function SignupPage() {
   const { redirect } = Route.useSearch();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ fullName: "", email: "", password: "" });
+  const [form, setForm] = useState({ fullName: "", email: "", password: "", confirmPassword: "" });
   const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [showPw, setShowPw] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
