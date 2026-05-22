@@ -195,7 +195,7 @@ function AdminPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button onClick={() => setNavOpen((v) => !v)} className="lg:hidden size-10 inline-flex items-center justify-center rounded-lg border border-border" aria-label="Menu"><MenuIcon className="size-5" /></button>
-            <Link to="/" className="font-display text-xl sm:text-2xl font-bold italic">REMOTE SPHERE GROUP</Link>
+            <Link to="/" className="flex items-center" aria-label="Remote Sphere Group home"><img src={logoMark} alt="Remote Sphere Group logo" width={56} height={56} className="size-14 object-contain" /></Link>
             <span className="hidden sm:inline text-xs uppercase tracking-wider px-2 py-1 rounded bg-accent/10 text-accent font-bold">Admin</span>
           </div>
           <button onClick={onLogout} className="text-sm font-medium hover:text-accent">Sign out</button>
