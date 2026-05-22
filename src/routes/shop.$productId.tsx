@@ -148,16 +148,34 @@ function ProductPage() {
                   <p className="text-sm text-muted-foreground">Thanks — our team will follow up by email with availability and payment details.</p>
                 </div>
               ) : (
-                <form onSubmit={onSubmit} className="bg-surface border border-border rounded-2xl p-6 space-y-4">
+                <div className="bg-surface border border-border rounded-2xl p-6 space-y-4">
                   <h2 className="font-bold text-lg">Request to buy</h2>
-                  <p className="text-xs text-muted-foreground">No payment is taken here. We'll email you a secure checkout link.</p>
-                  <input required maxLength={100} placeholder="Your name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-4 py-3 rounded-xl bg-background border border-border" />
-                  <input required type="email" maxLength={255} placeholder="Your email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full px-4 py-3 rounded-xl bg-background border border-border" />
-                  <textarea maxLength={1000} rows={3} placeholder="Notes (optional)" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} className="w-full px-4 py-3 rounded-xl bg-background border border-border resize-none" />
-                  <button type="submit" className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90">
-                    Send purchase request
+                  <p className="text-xs text-muted-foreground">
+                    No payment is taken here. Submit your request and our team will follow up
+                    {user?.email ? <> at <span className="font-semibold">{user.email}</span></> : " by email"} with a secure checkout link.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      inquiriesStore.add({
+                        productId: product.id,
+                        productName: product.name,
+                        name: (user as any)?.user_metadata?.full_name?.slice(0, 100) || user?.email?.split("@")[0] || "Guest",
+                        email: user?.email ?? "",
+                        message: `Quick order request for ${product.name}`,
+                      });
+                      setSubmitted(true);
+                    }}
+                    className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90"
+                  >
+                    Send order request
                   </button>
-                </form>
+                  {!user && (
+                    <p className="text-xs text-muted-foreground text-center">
+                      <Link to="/login" className="underline">Sign in</Link> so we can reach you, or our team will use your account email on file.
+                    </p>
+                  )}
+                </div>
               )
             ) : null}
           </div>
