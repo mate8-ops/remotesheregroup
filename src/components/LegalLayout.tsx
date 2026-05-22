@@ -13,8 +13,8 @@ export function LegalLayout({ title, updated = "May 14, 2026", children }: Legal
     <div className="min-h-screen bg-background text-foreground">
       <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <Link to="/" className="font-display text-2xl font-bold italic tracking-tight">
-            REMOTE SPHERE GROUP
+          <Link to="/" className="flex items-center" aria-label="Remote Sphere Group home">
+            <img src={logoMark} alt="Remote Sphere Group logo" width={64} height={64} className="size-16 object-contain" />
           </Link>
           <Link
             to="/"
