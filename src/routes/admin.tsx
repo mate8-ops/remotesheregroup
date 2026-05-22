@@ -440,6 +440,20 @@ function UsersAdmin() {
     catch (e: any) { alert(e?.message ?? "Failed"); }
   };
 
+  const onToggleSeller = async (u: AdminUser) => {
+    const isSeller = sellerIds.has(u.id);
+    try {
+      if (isSeller) {
+        await revokeSeller({ data: { adminKey: getAdminKey(), userId: u.id } });
+        toast.success(`${u.email ?? "User"} can no longer add products`);
+      } else {
+        await grantSeller({ data: { adminKey: getAdminKey(), userId: u.id } });
+        toast.success(`${u.email ?? "User"} approved to add products`);
+      }
+      await load();
+    } catch (e: any) { toast.error(e?.message ?? "Failed"); }
+  };
+
   const onCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     setCreateBusy(true); setCreateMsg(null);
