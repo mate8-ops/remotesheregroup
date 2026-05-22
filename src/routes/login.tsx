@@ -8,7 +8,7 @@ export const Route = createFileRoute("/login")({
   validateSearch: (s: Record<string, unknown>) => ({
     redirect: typeof s.redirect === "string" ? s.redirect : "/shop",
   }),
-  head: () => ({ meta: [{ title: "Sign in — RemoteSpheregroup" }] }),
+  head: () => ({ meta: [{ title: "Sign in — Remote Sphere Group" }] }),
   component: LoginPage,
 });
 

@@ -9,7 +9,7 @@ import { getMyWallet, payWithBalance, recordManualOrder } from "@/lib/wallet.fun
 import { settingsStore } from "@/lib/store";
 
 export const Route = createFileRoute("/cart")({
-  head: () => ({ meta: [{ title: "Your cart — RemoteSpheregroup" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Your cart — Remote Sphere Group" }, { name: "robots", content: "noindex" }] }),
   component: CartPage,
 });
 

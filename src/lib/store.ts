@@ -97,7 +97,7 @@ function productArt(label: string, accent: string, icon: string) {
 }
 
 const DEFAULT_PRODUCTS: Product[] = [
-  { id: "seed-apparel-tee", name: "RemoteSphere Logo Tee", price: 28, category: "Apparel", description: "Soft cotton crewneck with embroidered logo. Unisex fit.", image: productArt("Logo Tee", "#7dd3fc", "👕") },
+  { id: "seed-apparel-tee", name: "Remote Sphere Group Logo Tee", price: 28, category: "Apparel", description: "Soft cotton crewneck with embroidered logo. Unisex fit.", image: productArt("Logo Tee", "#7dd3fc", "👕") },
   { id: "seed-apparel-hoodie", name: "Work-From-Anywhere Hoodie", price: 58, category: "Apparel", description: "Heavyweight fleece hoodie with kangaroo pocket.", image: productArt("Hoodie", "#a78bfa", "🧥") },
   { id: "seed-accessories-sleeve", name: "Canvas Laptop Sleeve", price: 34, category: "Accessories", description: "Padded 14\" sleeve with magnetic flap closure.", image: productArt("Laptop Sleeve", "#fda4af", "💼") },
   { id: "seed-accessories-tote", name: "Everyday Tote Bag", price: 22, category: "Accessories", description: "Heavy-duty canvas tote with reinforced straps.", image: productArt("Tote Bag", "#86efac", "🛍️") },
@@ -107,8 +107,8 @@ const DEFAULT_PRODUCTS: Product[] = [
   { id: "seed-office-chair", name: "Ergonomic Desk Chair", price: 289, category: "Home Office", description: "Mesh-back chair with lumbar support and 4D armrests.", image: productArt("Desk Chair", "#c4b5fd", "🪑") },
   { id: "seed-stationery-journal", name: "Hardcover Productivity Journal", price: 24, category: "Stationery", description: "Dotted A5 journal, 240 pages, lay-flat binding.", image: productArt("Journal", "#fdba74", "📓") },
   { id: "seed-stationery-pens", name: "Premium Gel Pen Set (6-pack)", price: 18, category: "Stationery", description: "Smooth-flow black ink pens, 0.5mm tip.", image: productArt("Gel Pens", "#f0abfc", "🖊️") },
-  { id: "seed-gift-25", name: "Digital Gift Card — $25", price: 25, category: "Gift Cards", description: "Delivered by email. Redeemable on any RemoteSphere product.", image: productArt("$25 Gift Card", "#bef264", "🎁") },
-  { id: "seed-gift-100", name: "Digital Gift Card — $100", price: 100, category: "Gift Cards", description: "Delivered by email. Redeemable on any RemoteSphere product.", image: productArt("$100 Gift Card", "#fca5a5", "💳") },
+  { id: "seed-gift-25", name: "Digital Gift Card — $25", price: 25, category: "Gift Cards", description: "Delivered by email. Redeemable on any Remote Sphere Group product.", image: productArt("$25 Gift Card", "#bef264", "🎁") },
+  { id: "seed-gift-100", name: "Digital Gift Card — $100", price: 100, category: "Gift Cards", description: "Delivered by email. Redeemable on any Remote Sphere Group product.", image: productArt("$100 Gift Card", "#fca5a5", "💳") },
 ];
 
 function ensureSeededProducts() {

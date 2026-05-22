@@ -9,8 +9,8 @@ export const Route = createFileRoute("/shop")({
   }),
   head: () => ({
     meta: [
-      { title: "Shop — RemoteSpheregroup" },
-      { name: "description", content: "Browse RemoteSpheregroup branded merchandise and remote-work essentials by category." },
+      { title: "Shop — Remote Sphere Group" },
+      { name: "description", content: "Browse Remote Sphere Group branded merchandise and remote-work essentials by category." },
     ],
   }),
   component: ShopPage,

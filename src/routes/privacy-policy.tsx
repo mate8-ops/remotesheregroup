@@ -2,10 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout, H2, P, UL } from "@/components/LegalLayout";
 
 export const Route = createFileRoute("/privacy-policy")({
-  head: () => ({ meta: [{ title: "Privacy Policy — RemoteSpheregroup" }, { name: "description", content: "How RemoteSpheregroup collects, uses, and protects your personal information." }] }),
+  head: () => ({ meta: [{ title: "Privacy Policy — Remote Sphere Group" }, { name: "description", content: "How Remote Sphere Group collects, uses, and protects your personal information." }] }),
   component: () => (
     <LegalLayout title="Privacy Policy">
-      <P>This Privacy Policy describes how RemoteSpheregroup, Inc. ("we", "us") collects and uses information when you visit remotespheregroups.com or interact with our services.</P>
+      <P>This Privacy Policy describes how Remote Sphere Group, Inc. ("we", "us") collects and uses information when you visit remotespheregroups.com or interact with our services.</P>
       <H2>Information we collect</H2>
       <UL items={[
         "Contact details you submit through forms (name, email, phone)",
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/privacy-policy")({
       <H2>Sharing</H2>
       <P>We may share submitted application data with the third-party employer associated with the listing you apply to. We do not sell personal information.</P>
       <H2>Your rights</H2>
-      <P>You may request access, correction, or deletion of your personal information at any time by emailing support@remotespheregroups.com.</P>
+      <P>You may request access, correction, or deletion of your personal information at any time by emailing help@remotespheregroup.com.</P>
       <H2>No guarantee</H2>
       <P>While we take reasonable measures to safeguard your data, no internet transmission is fully secure. We make no guarantee regarding the outcome of any application or third-party service referenced on this site.</P>
     </LegalLayout>

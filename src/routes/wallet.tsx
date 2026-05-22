@@ -17,7 +17,7 @@ import { CreditCard, Plus, Trash2, Star, ArrowDownCircle, ArrowUpCircle, Wallet 
 export const Route = createFileRoute("/wallet")({
   head: () => ({
     meta: [
-      { title: "Wallet — RemoteSpheregroup" },
+      { title: "Wallet — Remote Sphere Group" },
       { name: "robots", content: "noindex" },
     ],
   }),

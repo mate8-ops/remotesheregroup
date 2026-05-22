@@ -45,14 +45,9 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
   return (
     <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-6">
-        <Link to="/" className="flex items-center gap-2.5">
-          <img src={logoMark} alt="RemoteSphere logo" width={36} height={36} className="size-9 object-contain" />
-          <span className="font-display text-2xl font-bold italic tracking-tight">REMOTESPHERE</span>
+        <Link to="/" className="flex items-center gap-2.5" aria-label="Remote Sphere Group home">
+          <img src={logoMark} alt="Remote Sphere Group logo" width={36} height={36} className="size-9 object-contain" />
         </Link>
-        <div className="hidden md:flex items-center gap-6 text-sm font-medium">
-          <Link to="/shop" className="hover:text-accent">Shop</Link>
-          <Link to="/apply" className="hover:text-accent">Apply</Link>
-        </div>
         <div className="flex items-center gap-2">
           {rightSlot}
 
@@ -133,8 +128,7 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
             </SheetTrigger>
             <SheetContent side="right" className="w-full sm:max-w-sm bg-surface border-l border-border overflow-y-auto p-0">
               <div className="p-6 border-b border-border flex items-center gap-2.5">
-                <img src={logoMark} alt="RemoteSphere logo" width={32} height={32} className="size-8 object-contain" />
-                <span className="font-display text-xl font-bold italic">REMOTESPHERE</span>
+                <img src={logoMark} alt="Remote Sphere Group logo" width={32} height={32} className="size-8 object-contain" />
               </div>
               <div className="p-6 space-y-8">
                 <div>
@@ -143,26 +137,33 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                     <li><Link to="/" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Home</Link></li>
                     <li><Link to="/" hash="jobs" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Remote Jobs</Link></li>
                     <li><Link to="/shop" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Shop</Link></li>
-                    <li><Link to="/apply" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Apply</Link></li>
-                    <li><Link to="/cart" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Cart{cartCount > 0 ? ` (${cartCount})` : ""}</Link></li>
-                    {user ? (
-                      <>
-                        <li><Link to="/orders" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Orders</Link></li>
-                        <li><Link to="/wallet" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Wallet</Link></li>
-                       <li><Link to="/profile" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Profile</Link></li>
-                       <li><Link to="/addresses" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Delivery addresses</Link></li>
-                        <li><button onClick={() => { setOpen(false); signOut(); }} className="block py-2 text-lg font-semibold hover:text-accent text-left w-full">Sign out</button></li>
-                      </>
-                    ) : (
-                      <>
-                        <li><Link to="/login" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Sign in</Link></li>
-                        <li><Link to="/signup" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Sign up</Link></li>
-                      </>
-                    )}
                     <li><Link to="/" hash="about" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">About</Link></li>
                     <li><Link to="/" hash="contact" onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent">Contact</Link></li>
                   </ul>
                 </div>
+                {user && (
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Account</h3>
+                    <ul className="space-y-1">
+                      <li><Link to="/cart" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Cart{cartCount > 0 ? ` (${cartCount})` : ""}</Link></li>
+                      <li><Link to="/orders" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Orders</Link></li>
+                      <li><Link to="/wallet" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Wallet</Link></li>
+                      <li><Link to="/profile" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Profile</Link></li>
+                      <li><Link to="/addresses" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Delivery addresses</Link></li>
+                      <li><button onClick={() => { setOpen(false); signOut(); }} className="block py-2 text-base font-semibold hover:text-accent text-left w-full">Sign out</button></li>
+                    </ul>
+                  </div>
+                )}
+                {!user && (
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Account</h3>
+                    <ul className="space-y-1">
+                      <li><Link to="/login" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Sign in</Link></li>
+                      <li><Link to="/signup" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Sign up</Link></li>
+                    </ul>
+                  </div>
+                )}
+
 
                 <div>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Catalogs</h3>
@@ -210,11 +211,11 @@ export function ShopFooter() {
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
           <div>
             <div className="flex items-center gap-2.5 mb-4">
-              <img src={logoMark} alt="RemoteSphere logo" width={36} height={36} className="size-9 object-contain" />
-              <span className="font-display text-2xl font-bold italic">REMOTESPHERE</span>
+              <img src={logoMark} alt="Remote Sphere Group logo" width={36} height={36} className="size-9 object-contain" />
+              <span className="font-display text-2xl font-bold italic">REMOTE SPHERE GROUP</span>
             </div>
             <p className="text-primary-foreground/60 text-sm leading-relaxed">
-              Curated remote-work essentials and branded merchandise from RemoteSpheregroup.
+              Curated remote-work essentials and branded merchandise from Remote Sphere Group.
             </p>
           </div>
           <div className="space-y-2">
@@ -236,8 +237,8 @@ export function ShopFooter() {
               <br />
               United States
             </p>
-            <a href="mailto:support@remotespheregroups.com" className="text-sm text-primary-foreground/80 hover:text-accent block">
-              support@remotespheregroups.com
+            <a href="/#contact" className="text-sm text-primary-foreground/80 hover:text-accent block">
+              help@remotespheregroup.com
             </a>
           </div>
           <div className="space-y-2">
@@ -252,12 +253,12 @@ export function ShopFooter() {
           </div>
         </div>
         <div className="border-t border-primary-foreground/10 pt-6 text-xs text-primary-foreground/60 leading-relaxed">
-          <strong className="text-primary-foreground/80">Disclaimer:</strong> RemoteSpheregroup, Inc. does not
+          <strong className="text-primary-foreground/80">Disclaimer:</strong> Remote Sphere Group, Inc. does not
           guarantee product availability, fulfillment outcomes, or any specific results from purchases. See our{" "}
           <Link to="/terms" className="underline hover:text-accent">Terms & Conditions</Link>.
         </div>
         <div className="border-t border-primary-foreground/10 mt-6 pt-6 flex flex-col md:flex-row justify-between gap-3 text-xs text-primary-foreground/50">
-          <p>RemoteSpheregroup, Inc. © 2026 All Rights Reserved</p>
+          <p>Remote Sphere Group, Inc. © 2026 All Rights Reserved</p>
           <p className="italic">Your privacy is our priority.</p>
         </div>
       </div>

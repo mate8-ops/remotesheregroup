@@ -7,7 +7,7 @@ import { requestRefund, REFUND_WINDOW_LABEL } from "@/lib/wallet.functions";
 import { ArrowLeft, RefreshCw } from "lucide-react";
 
 export const Route = createFileRoute("/refund-request/$transactionId")({
-  head: () => ({ meta: [{ title: "Request return / refund — RemoteSpheregroup" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Request return / refund — Remote Sphere Group" }, { name: "robots", content: "noindex" }] }),
   beforeLoad: async ({ params }) => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/login", search: { redirect: `/refund-request/${params.transactionId}` } });
