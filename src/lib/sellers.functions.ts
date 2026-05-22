@@ -29,6 +29,43 @@ export const adminListSellers = createServerFn({ method: "POST" })
     return { ids: (rows ?? []).map((r) => r.user_id as string) };
   });
 
+/** List sellers with profile details for the admin Sellers tab. */
+export const adminListSellersDetailed = createServerFn({ method: "POST" })
+  .inputValidator((d: { adminKey: string }) =>
+    z.object({ adminKey: keySchema }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    await assertAdmin(data.adminKey);
+    const { data: rows, error } = await supabaseAdmin
+      .from("user_roles")
+      .select("user_id, created_at")
+      .eq("role", "seller");
+    if (error) throw new Error(error.message);
+    const ids = (rows ?? []).map((r) => r.user_id as string);
+    if (ids.length === 0) return { items: [] as Array<{ id: string; email: string | null; full_name: string | null; granted_at: string; product_count: number }> };
+
+    const [{ data: profs }, { data: prods }] = await Promise.all([
+      supabaseAdmin.from("profiles").select("id, email, full_name").in("id", ids),
+      supabaseAdmin.from("products").select("created_by").in("created_by", ids).is("deleted_at", null),
+    ]);
+    const profMap = new Map<string, { email: string | null; full_name: string | null }>();
+    (profs ?? []).forEach((p: any) => profMap.set(p.id, { email: p.email, full_name: p.full_name }));
+    const countMap = new Map<string, number>();
+    (prods ?? []).forEach((p: any) => countMap.set(p.created_by, (countMap.get(p.created_by) ?? 0) + 1));
+
+    const items = (rows ?? []).map((r) => {
+      const p = profMap.get(r.user_id as string);
+      return {
+        id: r.user_id as string,
+        email: p?.email ?? null,
+        full_name: p?.full_name ?? null,
+        granted_at: r.created_at as string,
+        product_count: countMap.get(r.user_id as string) ?? 0,
+      };
+    });
+    return { items };
+  });
+
 export const adminGrantSeller = createServerFn({ method: "POST" })
   .inputValidator((d: { adminKey: string; userId: string }) =>
     z.object({ adminKey: keySchema, userId: z.string().uuid() }).parse(d),
