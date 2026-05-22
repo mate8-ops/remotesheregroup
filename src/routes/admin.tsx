@@ -877,7 +877,7 @@ function ProductsAdmin() {
     return {
       name: v.name.trim().slice(0, 100),
       price: parseFloat(v.price) || 0,
-      description: v.description.trim().slice(0, 500) || undefined,
+      description: v.description.trim().slice(0, 5000) || undefined,
       category: (v.category || undefined) as ProductCategory | undefined,
       image: v.image.trim() || undefined,
       images: splitLines(v.images).slice(0, 12),
