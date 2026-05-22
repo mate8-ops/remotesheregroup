@@ -211,11 +211,11 @@ export function ShopFooter() {
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
           <div>
             <div className="flex items-center gap-2.5 mb-4">
-              <img src={logoMark} alt="RemoteSphere logo" width={36} height={36} className="size-9 object-contain" />
-              <span className="font-display text-2xl font-bold italic">REMOTESPHERE</span>
+              <img src={logoMark} alt="Remote Sphere Group logo" width={36} height={36} className="size-9 object-contain" />
+              <span className="font-display text-2xl font-bold italic">REMOTE SPHERE GROUP</span>
             </div>
             <p className="text-primary-foreground/60 text-sm leading-relaxed">
-              Curated remote-work essentials and branded merchandise from RemoteSpheregroup.
+              Curated remote-work essentials and branded merchandise from Remote Sphere Group.
             </p>
           </div>
           <div className="space-y-2">
@@ -253,12 +253,12 @@ export function ShopFooter() {
           </div>
         </div>
         <div className="border-t border-primary-foreground/10 pt-6 text-xs text-primary-foreground/60 leading-relaxed">
-          <strong className="text-primary-foreground/80">Disclaimer:</strong> RemoteSpheregroup, Inc. does not
+          <strong className="text-primary-foreground/80">Disclaimer:</strong> Remote Sphere Group, Inc. does not
           guarantee product availability, fulfillment outcomes, or any specific results from purchases. See our{" "}
           <Link to="/terms" className="underline hover:text-accent">Terms & Conditions</Link>.
         </div>
         <div className="border-t border-primary-foreground/10 mt-6 pt-6 flex flex-col md:flex-row justify-between gap-3 text-xs text-primary-foreground/50">
-          <p>RemoteSpheregroup, Inc. © 2026 All Rights Reserved</p>
+          <p>Remote Sphere Group, Inc. © 2026 All Rights Reserved</p>
           <p className="italic">Your privacy is our priority.</p>
         </div>
       </div>

@@ -12,13 +12,13 @@ import { jobsStore, type Job } from "@/lib/store";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "RemoteSpheregroup — Work From Home Customer Service Jobs" },
+      { title: "Remote Sphere Group — Work From Home Customer Service Jobs" },
       {
         name: "description",
         content:
-          "Discover verified work-from-home customer service positions. Apply for live chat, order processing, and moderation roles with RemoteSpheregroup.",
+          "Discover verified work-from-home customer service positions. Apply for live chat, order processing, and moderation roles with Remote Sphere Group.",
       },
-      { property: "og:title", content: "RemoteSpheregroup — Remote Customer Service Careers" },
+      { property: "og:title", content: "Remote Sphere Group — Remote Customer Service Careers" },
       {
         property: "og:description",
         content: "Verified remote customer service jobs. Apply today.",
@@ -73,8 +73,8 @@ function Header() {
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
         <div className="flex items-center gap-10">
           <Link to="/" className="flex items-center gap-2.5 group">
-            <img src={logoMark} alt="RemoteSphere logo" width={36} height={36} className="size-9 object-contain" />
-            <span className="font-display text-2xl font-bold italic tracking-tight">REMOTESPHERE</span>
+            <img src={logoMark} alt="Remote Sphere Group logo" width={36} height={36} className="size-9 object-contain" />
+            <span className="font-display text-2xl font-bold italic tracking-tight">REMOTE SPHERE GROUP</span>
           </Link>
           <div className="hidden lg:flex items-center gap-7 text-sm font-medium text-muted-foreground">
             {NAV.map((n) =>
@@ -105,8 +105,8 @@ function Header() {
             </SheetTrigger>
             <SheetContent side="right" className="w-full sm:max-w-sm bg-surface border-l border-border overflow-y-auto p-0">
               <div className="p-6 border-b border-border flex items-center gap-2.5">
-                <img src={logoMark} alt="RemoteSphere logo" width={32} height={32} className="size-8 object-contain" />
-                <span className="font-display text-xl font-bold italic">REMOTESPHERE</span>
+                <img src={logoMark} alt="Remote Sphere Group logo" width={32} height={32} className="size-8 object-contain" />
+                <span className="font-display text-xl font-bold italic">REMOTE SPHERE GROUP</span>
               </div>
               <div className="p-6 space-y-8">
                 <div>
@@ -366,8 +366,8 @@ function Footer() {
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
           <div>
             <div className="flex items-center gap-2.5 mb-5">
-              <img src={logoMark} alt="RemoteSphere logo" width={36} height={36} className="size-9 object-contain" />
-              <span className="font-display text-2xl font-bold italic">REMOTESPHERE</span>
+              <img src={logoMark} alt="Remote Sphere Group logo" width={36} height={36} className="size-9 object-contain" />
+              <span className="font-display text-2xl font-bold italic">REMOTE SPHERE GROUP</span>
             </div>
             <p className="text-primary-foreground/60 text-sm leading-relaxed">
               Empowering professionals to find freedom through verified remote work opportunities.
@@ -405,13 +405,13 @@ function Footer() {
 
         <div className="border-t border-primary-foreground/10 pt-8 mb-6">
           <p className="text-xs text-primary-foreground/60 leading-relaxed max-w-4xl">
-            <strong className="text-primary-foreground/80">Disclaimer:</strong> RemoteSpheregroup, Inc. operates as an information and referral platform. We do <strong>not</strong> guarantee employment, income, hiring outcomes, or the quality, availability, or results of any service, role, product, or third-party offering listed on this website. All listings and services are provided "as is" without warranty of any kind. See our <Link to="/terms" className="underline hover:text-accent">Terms & Conditions</Link> for details.
+            <strong className="text-primary-foreground/80">Disclaimer:</strong> Remote Sphere Group, Inc. operates as an information and referral platform. We do <strong>not</strong> guarantee employment, income, hiring outcomes, or the quality, availability, or results of any service, role, product, or third-party offering listed on this website. All listings and services are provided "as is" without warranty of any kind. See our <Link to="/terms" className="underline hover:text-accent">Terms & Conditions</Link> for details.
           </p>
         </div>
 
         <div className="border-t border-primary-foreground/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-primary-foreground/50">
           <p className="italic">Your privacy is our priority.</p>
-          <p>RemoteSpheregroup, Inc. © 2026 All Rights Reserved Worldwide</p>
+          <p>Remote Sphere Group, Inc. © 2026 All Rights Reserved Worldwide</p>
           <Link to="/privacy-policy" className="hover:text-accent underline decoration-primary-foreground/20">Your Privacy Choices</Link>
         </div>
       </div>
