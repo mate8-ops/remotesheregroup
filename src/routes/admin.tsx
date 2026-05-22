@@ -25,7 +25,7 @@ import {
   adminListPaymentMethods, adminListAddresses, adminListDeletedCards,
   adminRestoreCard, adminPurgeCard,
   verifyAdminKey, adminCreateUser, adminChangeAccessKey, adminGetSettings, adminSetOwnerEmail,
-  checkOwnerEmail,
+  checkOwnerEmail, getAccessKeyIfAdmin, adminUpdateOwnerCredentials,
 } from "@/lib/admin.functions";
 import { adminSendNotification } from "@/lib/notifications.functions";
 import { adminListSellers, adminGrantSeller, adminRevokeSeller } from "@/lib/sellers.functions";
@@ -81,12 +81,29 @@ function AdminPage() {
 
   const verify = useServerFn(verifyAdminKey);
   const checkOwner = useServerFn(checkOwnerEmail);
+  const fetchKeyIfAdmin = useServerFn(getAccessKeyIfAdmin);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && sessionStorage.getItem(ADMIN_SESSION_KEY) === "1" && getAdminKey()) {
+    if (typeof window === "undefined") return;
+    if (sessionStorage.getItem(ADMIN_SESSION_KEY) === "1" && getAdminKey()) {
       setAuthed(true);
+      return;
     }
-  }, []);
+    // Auto-admit anyone already signed in who has the admin role —
+    // works for any sign-in method (email/password, Google, etc).
+    (async () => {
+      try {
+        const { data: sess } = await supabase.auth.getSession();
+        if (!sess.session?.user) return;
+        const r = await fetchKeyIfAdmin({ data: {} as never });
+        if (r?.key) {
+          setAdminKey(r.key);
+          await Promise.all([productsStore.refresh(), applicationsStore.refresh()]);
+          setAuthed(true);
+        }
+      } catch { /* ignore */ }
+    })();
+  }, [fetchKeyIfAdmin]);
 
   const onLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -281,6 +298,7 @@ function SettingsAdmin() {
   const getSettings = useServerFn(adminGetSettings);
   const changeKey = useServerFn(adminChangeAccessKey);
   const setOwner = useServerFn(adminSetOwnerEmail);
+  const updateCreds = useServerFn(adminUpdateOwnerCredentials);
 
   const [ownerEmail, setOwnerEmail] = useState<string | null>(null);
   const [newOwner, setNewOwner] = useState("");
@@ -288,7 +306,31 @@ function SettingsAdmin() {
   const [confirmKey, setConfirmKey] = useState("");
   const [keyMsg, setKeyMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [ownerMsg, setOwnerMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [credsEmail, setCredsEmail] = useState("");
+  const [credsPassword, setCredsPassword] = useState("");
+  const [credsMsg, setCredsMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const onUpdateCreds = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCredsMsg(null);
+    if (!credsEmail && !credsPassword) {
+      return setCredsMsg({ ok: false, text: "Enter a new email or password." });
+    }
+    setBusy(true);
+    try {
+      await updateCreds({ data: {
+        adminKey: getAdminKey(),
+        newEmail: credsEmail.trim() || undefined,
+        newPassword: credsPassword || undefined,
+      } });
+      setCredsMsg({ ok: true, text: "Admin login updated. Use the new credentials next time." });
+      setCredsEmail(""); setCredsPassword("");
+      await loadSettings();
+    } catch (e: any) {
+      setCredsMsg({ ok: false, text: e?.message ?? "Failed to update credentials." });
+    } finally { setBusy(false); }
+  };
 
   const loadSettings = async () => {
     try {
@@ -379,6 +421,25 @@ function SettingsAdmin() {
           <button type="submit" disabled={busy || !newOwner} className="px-5 py-2.5 rounded-xl bg-secondary text-secondary-foreground font-bold disabled:opacity-60">Save</button>
         </form>
         {ownerMsg && <p className={`text-sm mt-3 ${ownerMsg.ok ? "text-accent" : "text-destructive"}`}>{ownerMsg.text}</p>}
+      </div>
+
+      <div className="bg-surface border border-border rounded-2xl p-6">
+        <div className="flex items-center gap-2 mb-1">
+          <KeyRound className="size-5 text-accent" />
+          <h3 className="font-bold">Admin login email & password</h3>
+        </div>
+        <p className="text-sm text-muted-foreground mb-4">
+          Updates the sign-in credentials for the registered owner account ({ownerEmail ?? "no owner set"}).
+          Leave a field blank to keep it unchanged.
+        </p>
+        <form onSubmit={onUpdateCreds} className="grid sm:grid-cols-2 gap-3">
+          <input type="email" value={credsEmail} onChange={(e) => setCredsEmail(e.target.value)} placeholder="New email (optional)" className="px-4 py-2.5 rounded-xl bg-background border border-border" />
+          <input type="password" value={credsPassword} onChange={(e) => setCredsPassword(e.target.value)} placeholder="New password (min 6, optional)" className="px-4 py-2.5 rounded-xl bg-background border border-border" />
+          <div className="sm:col-span-2 flex items-center justify-between gap-3">
+            {credsMsg ? <p className={`text-sm ${credsMsg.ok ? "text-accent" : "text-destructive"}`}>{credsMsg.text}</p> : <span />}
+            <button type="submit" disabled={busy || (!credsEmail && !credsPassword)} className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold disabled:opacity-60">Update login</button>
+          </div>
+        </form>
       </div>
     </section>
   );
