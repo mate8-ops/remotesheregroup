@@ -516,6 +516,9 @@ function UsersAdmin() {
                   <p className="font-bold">${(u.balance_cents / 100).toFixed(2)}</p>
                 </div>
                 <div className="flex gap-2">
+                  <button onClick={() => onToggleSeller(u)} className={`text-xs font-bold px-3 py-2 rounded-lg border ${sellerIds.has(u.id) ? "border-accent text-accent hover:bg-accent/10" : "border-border hover:bg-muted"}`}>
+                    {sellerIds.has(u.id) ? "Revoke seller" : "Approve seller"}
+                  </button>
                   <button onClick={() => onAdjust(u)} className="text-xs font-bold px-3 py-2 rounded-lg border border-border hover:bg-muted">Adjust</button>
                   <button onClick={() => onDelete(u)} className="text-xs font-bold px-3 py-2 rounded-lg border border-destructive/40 text-destructive hover:bg-destructive/10">Delete</button>
                 </div>
