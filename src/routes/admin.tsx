@@ -861,11 +861,19 @@ function ProductsAdmin() {
   const [form, setForm] = useState<ProductForm>(EMPTY_FORM);
   const [editing, setEditing] = useState<Record<string, ProductForm>>({});
   const [activeCat, setActiveCat] = useState<ProductCategory | "all" | "uncat">("all");
+  const [salesByProduct, setSalesByProduct] = useState<Record<string, number>>({});
 
   useEffect(() => {
     const sync = () => {
       setItems(productsStore.list());
       setShopEnabled(settingsStore.get().shopEnabled);
+      // Sales count = order requests/inquiries per product id.
+      const counts: Record<string, number> = {};
+      inquiriesStore.list().forEach((i) => {
+        if (!i.productId) return;
+        counts[i.productId] = (counts[i.productId] ?? 0) + 1;
+      });
+      setSalesByProduct(counts);
     };
     sync();
     window.addEventListener("rpg:store-update", sync);
