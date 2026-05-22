@@ -8,6 +8,7 @@ import jobChat from "@/assets/job-chat.jpg";
 import jobOrder from "@/assets/job-order.jpg";
 import jobHeadset from "@/assets/job-headset.jpg";
 import { jobsStore, type Job } from "@/lib/store";
+import { InstallAppButton } from "@/components/InstallAppButton";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -75,6 +76,7 @@ function Header() {
           <img src={logoMark} alt="Remote Sphere Group logo" width={64} height={64} className="size-16 object-contain" />
         </Link>
         <div className="flex items-center gap-3">
+          <InstallAppButton className="hidden md:inline-flex" />
           <Link to="/shop" className="hidden md:inline-flex bg-accent text-accent-foreground px-4 py-2 rounded-full text-xs font-bold tracking-wider hover:opacity-90">
             SHOP NOW
           </Link>
@@ -120,6 +122,8 @@ function Header() {
                     Apply Now
                   </Link>
                 </div>
+
+                <InstallAppButton className="w-full justify-center" />
 
                 <div>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Legal</h3>
