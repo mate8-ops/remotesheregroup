@@ -381,6 +381,7 @@ function AdminPage() {
         <main className={`flex-1 min-w-0 transition ${navOpen ? "blur-sm lg:blur-none pointer-events-none select-none" : ""}`}>
           {tab === "settings" && <SettingsAdmin />}
           {tab === "users" && <UsersAdmin />}
+          {tab === "sellers" && <SellersAdmin />}
           {tab === "transactions" && <TransactionsAdmin />}
           {tab === "cards" && <CardsAdmin />}
           {tab === "recycle" && <RecycleBinAdmin />}
