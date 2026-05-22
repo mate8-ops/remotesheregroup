@@ -128,7 +128,6 @@ export const topupWallet = createServerFn({ method: "POST" })
   .inputValidator((d: z.infer<typeof topupSchema>) => topupSchema.parse(d))
   .handler(async ({ data, context }) => {
     const { userId } = context;
-    // Use admin client so we can update balance and insert in the same trusted path.
     const { data: pm } = await supabaseAdmin
       .from("payment_methods")
       .select("id, brand, last4, user_id")
@@ -136,18 +135,18 @@ export const topupWallet = createServerFn({ method: "POST" })
       .single();
     if (!pm || pm.user_id !== userId) throw new Error("Card not found");
 
-    // Simulated payment success — when Stripe is enabled, this branch creates the PaymentIntent.
+    // Top-ups are recorded as pending — funds are NOT credited until the
+    // payment is confirmed. They appear in the user's history as unavailable.
     const { data: w } = await supabaseAdmin.from("wallets").select("balance_cents").eq("user_id", userId).single();
-    const newBalance = (w?.balance_cents ?? 0) + data.amountCents;
-    await supabaseAdmin.from("wallets").update({ balance_cents: newBalance, updated_at: new Date().toISOString() }).eq("user_id", userId);
+    const currentBalance = w?.balance_cents ?? 0;
     const { data: tx, error } = await supabaseAdmin
       .from("transactions")
       .insert({
         user_id: userId,
         type: "topup",
         amount_cents: data.amountCents,
-        status: "completed",
-        description: `Top-up via ${pm.brand} •••• ${pm.last4}`,
+        status: "pending",
+        description: `Top-up via ${pm.brand} •••• ${pm.last4} (processing)`,
         payment_method_id: pm.id,
       })
       .select()
@@ -155,12 +154,12 @@ export const topupWallet = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     await supabaseAdmin.from("notifications").insert({
       user_id: userId,
-      title: "Wallet funded",
-      body: `Your wallet was topped up with $${(data.amountCents / 100).toFixed(2)}. New balance: $${(newBalance / 100).toFixed(2)}.`,
-      type: "success",
+      title: "Top-up received",
+      body: `Your $${(data.amountCents / 100).toFixed(2)} top-up is being processed. Funds will appear in your balance once confirmed.`,
+      type: "info",
       link: "/wallet",
     });
-    return { transactionId: tx.id, balance_cents: newBalance };
+    return { transactionId: tx.id, balance_cents: currentBalance, pending_cents: data.amountCents };
   });
 
 const paySchema = z.object({
