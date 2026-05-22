@@ -495,8 +495,8 @@ function SettingsAdmin() {
           <h3 className="font-bold">Admin access key</h3>
         </div>
         <form onSubmit={onChangeKey} className="grid sm:grid-cols-2 gap-3">
-          <input type="password" value={newKey} onChange={(e) => setNewKey(e.target.value)} placeholder="New key (min 4 chars)" className="px-4 py-2.5 rounded-xl bg-background border border-border" />
-          <input type="password" value={confirmKey} onChange={(e) => setConfirmKey(e.target.value)} placeholder="Confirm new key" className="px-4 py-2.5 rounded-xl bg-background border border-border" />
+          <SecretInput value={newKey} onChange={setNewKey} placeholder="New key (min 4 chars)" />
+          <SecretInput value={confirmKey} onChange={setConfirmKey} placeholder="Confirm new key" />
           <div className="sm:col-span-2 flex items-center justify-between gap-3">
             {keyMsg ? <p className={`text-sm ${keyMsg.ok ? "text-accent" : "text-destructive"}`}>{keyMsg.text}</p> : <span />}
             <button type="submit" disabled={busy || !newKey} className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold disabled:opacity-60">Update key</button>
