@@ -1038,11 +1038,16 @@ function ProductsAdmin() {
       const { [id]: _omit, ...rest } = e;
       return rest;
     });
-  const saveEdit = (id: string) => {
+  const saveEdit = async (id: string) => {
     const v = editing[id];
     if (!v?.name.trim()) return;
-    productsStore.update(id, buildPatch(v));
-    cancelEdit(id);
+    try {
+      await productsStore.update(id, buildPatch(v));
+      cancelEdit(id);
+      toast.success("Product updated");
+    } catch (err: any) {
+      toast.error(err?.message ?? "Could not update product.");
+    }
   };
 
   const grouped = useMemo(() => {
