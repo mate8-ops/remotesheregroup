@@ -24,6 +24,7 @@ function CartPage() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [showRequest, setShowRequest] = useState(false);
+  const [payWithWallet, setPayWithWallet] = useState(true);
 
   useEffect(() => {
     const sync = () => setItems(cart.list(uid));
