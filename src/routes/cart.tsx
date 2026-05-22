@@ -114,7 +114,7 @@ function CartPage() {
         <main className="flex-1 max-w-2xl w-full mx-auto px-6 py-16 text-center">
           <div className="bg-surface border border-border rounded-2xl p-10">
             <h1 className="text-3xl font-bold mb-2">Order placed 🎉</h1>
-            <p className="text-muted-foreground mb-6">Thank you for your purchase. Your order number is:</p>
+            <p className="text-muted-foreground mb-6">Thank you for your purchase. Check your email to continue with your payment. Your order number is:</p>
             <p className="text-2xl font-mono font-bold text-accent mb-8">{orderId}</p>
             <Link to="/shop" className="inline-block px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90">
               Continue shopping
