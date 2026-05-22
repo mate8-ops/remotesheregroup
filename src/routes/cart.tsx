@@ -40,19 +40,15 @@ function CartPage() {
   const totalCents = Math.round(total * 100);
   const [orderId, setOrderId] = useState<string | null>(null);
 
-  const completeOrder = async (useBalance: boolean) => {
+  const completeOrder = async () => {
     const id = `RSG-${Date.now().toString(36).toUpperCase()}`;
     const orderMeta = { orderId: id, items: items.map((i) => ({ id: i.productId, qty: i.qty, name: i.name, image: i.image, price: i.price })) };
-    if (useBalance) {
-      const r = await pay({ data: { amountCents: totalCents, description: `Order ${id}`, metadata: orderMeta } });
-      setBalance(r.balance_cents);
-    } else {
-      await recordOrder({ data: { amountCents: totalCents, description: `Order ${id}`, metadata: orderMeta } });
-    }
+    const r = await pay({ data: { amountCents: totalCents, description: `Order ${id}`, metadata: orderMeta } });
+    setBalance(r.balance_cents);
     try {
       const key = `rpg_orders_${uid}`;
       const prev = JSON.parse(localStorage.getItem(key) || "[]");
-      prev.push({ id, items, total, placedAt: new Date().toISOString(), paidWith: useBalance ? "balance" : "stripe" });
+      prev.push({ id, items, total, placedAt: new Date().toISOString(), paidWith: "balance" });
       localStorage.setItem(key, JSON.stringify(prev));
     } catch {}
     cart.clear(uid);
@@ -67,37 +63,13 @@ function CartPage() {
     if (items.length === 0) return;
     setErr(null);
 
-    if (payMethod === "wallet") {
-      if (balance === null || balance < totalCents) {
-        setErr("Insufficient wallet balance. Top up your wallet to continue.");
-        return;
-      }
-      setBusy(true);
-      try {
-        await completeOrder(true);
-      } catch (e: any) {
-        setErr(e?.message ?? "Could not place order");
-      } finally {
-        setBusy(false);
-      }
+    if (balance === null || balance < totalCents) {
+      setErr("Insufficient wallet balance. Top up your wallet to continue.");
       return;
     }
-
-    // Stripe path — simulated. Succeeds when shop checkout is enabled, fails when admin turned it off.
-    const shopEnabled = settingsStore.get().shopEnabled;
-    setStripeStatus("loading");
-    await new Promise((r) => setTimeout(r, 2500));
-    if (!shopEnabled) {
-      setStripeStatus("failed");
-      await new Promise((r) => setTimeout(r, 3500));
-      setStripeStatus("idle");
-      setErr("Stripe payment service is currently unavailable. Please try again later or pay with your wallet balance.");
-      return;
-    }
-    setStripeStatus("idle");
     setBusy(true);
     try {
-      await completeOrder(false);
+      await completeOrder();
     } catch (e: any) {
       setErr(e?.message ?? "Could not place order");
     } finally {
