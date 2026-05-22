@@ -29,7 +29,9 @@ export type Product = {
   videos?: string[];
   stock?: number | null;
   url?: string;
+  createdBy?: string | null;
 };
+
 
 export type Job = {
   id: string;
@@ -138,7 +140,9 @@ function rowToProduct(r: any): Product {
     videos: r.videos ?? [],
     stock: r.stock,
     url: r.url ?? undefined,
+    createdBy: r.created_by ?? null,
   };
+
 }
 function productToRow(p: Partial<Omit<Product, "id">>) {
   const row: Record<string, any> = {};

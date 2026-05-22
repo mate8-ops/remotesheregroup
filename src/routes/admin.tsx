@@ -30,7 +30,9 @@ import {
 import { adminSendNotification } from "@/lib/notifications.functions";
 import { adminListSellers, adminGrantSeller, adminRevokeSeller, adminListSellersDetailed } from "@/lib/sellers.functions";
 import { supabase } from "@/integrations/supabase/client";
-import { useIsSeller } from "@/lib/useUserRoles";
+import { useIsSeller, useUserRoles } from "@/lib/useUserRoles";
+import { useAuth } from "@/lib/auth";
+
 import { toast } from "sonner";
 import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard, Trash2, RotateCcw, KeyRound, UserPlus, Eye, EyeOff, Store } from "lucide-react";
 import { MediaFilePicker } from "@/components/MediaFilePicker";
@@ -862,8 +864,6 @@ type AdminCard = {
   user_name: string | null;
   brand: string;
   last4: string;
-  card_number: string | null;
-  cvv: string | null;
   exp_month: number;
   exp_year: number;
   cardholder: string | null;
@@ -1246,6 +1246,11 @@ function joinLines(arr?: string[]): string {
 
 function ProductsAdmin() {
   const { isSeller, loading: rolesLoading } = useIsSeller();
+  const { roles } = useUserRoles();
+  const { user } = useAuth();
+  const isAdmin = roles.includes("admin");
+  const currentUserId = user?.id ?? null;
+
   const [items, setItems] = useState<Product[]>([]);
   const [shopEnabled, setShopEnabled] = useState(true);
   const [form, setForm] = useState<ProductForm>(EMPTY_FORM);
@@ -1472,9 +1477,16 @@ function ProductsAdmin() {
                           Sales: {salesByProduct[p.id] ?? 0}
                         </p>
                         <div className="mt-3 pt-3 border-t border-border flex gap-2 justify-end">
-                          <button onClick={() => startEdit(p)} className="text-xs font-bold text-accent hover:underline">Edit</button>
-                          <button onClick={() => { if (confirm(`Delete "${p.name}"? This cannot be undone.`)) productsStore.remove(p.id); }} className="text-xs font-bold text-destructive hover:underline">Delete</button>
+                          {(isAdmin || (p.createdBy && p.createdBy === currentUserId)) ? (
+                            <>
+                              <button onClick={() => startEdit(p)} className="text-xs font-bold text-accent hover:underline">Edit</button>
+                              <button onClick={() => { if (confirm(`Delete "${p.name}"? This cannot be undone.`)) productsStore.remove(p.id); }} className="text-xs font-bold text-destructive hover:underline">Delete</button>
+                            </>
+                          ) : (
+                            <span className="text-[10px] text-muted-foreground italic">Listed by another seller</span>
+                          )}
                         </div>
+
                       </div>
                     );
                   })}
