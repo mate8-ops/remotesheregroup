@@ -6,6 +6,7 @@ import { PRODUCT_CATEGORIES } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import { cart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
+import { useIsSeller } from "@/lib/useUserRoles";
 import logoMark from "@/assets/logo-remotesphere.png";
 
 export const SHOP_LEGAL_LINKS = [
