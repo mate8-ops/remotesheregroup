@@ -541,8 +541,8 @@ function TransactionsAdmin() {
             <li key={t.id} className="flex items-center gap-3 bg-surface border border-border rounded-xl p-4">
               <div className={`text-[10px] uppercase font-bold px-2 py-1 rounded-full ${t.type === "topup" ? "bg-emerald-500/15 text-emerald-700" : t.type === "purchase" ? "bg-rose-500/15 text-rose-700" : "bg-amber-500/15 text-amber-700"}`}>{t.type}</div>
               <div className="flex-1 min-w-0">
-                <p className="font-semibold truncate">{t.description ?? t.type}</p>
-                <p className="text-xs text-muted-foreground truncate">{t.user_email ?? t.user_id} · {new Date(t.created_at).toLocaleString()}</p>
+                <p className="font-semibold break-words">{t.description ?? t.type}</p>
+                <p className="text-xs text-muted-foreground break-words">{t.user_email ?? t.user_id} · {new Date(t.created_at).toLocaleString()}</p>
               </div>
               <p className={`font-bold ${t.amount_cents < 0 ? "text-rose-600" : "text-emerald-600"}`}>{t.amount_cents > 0 ? "+" : ""}${(t.amount_cents / 100).toFixed(2)}</p>
             </li>
