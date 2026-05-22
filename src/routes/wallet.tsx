@@ -136,16 +136,20 @@ function WalletPage() {
             <ul className="space-y-2">
               {txs.map((t) => {
                 const positive = t.amount_cents > 0;
+                const pending = t.status === "pending";
                 return (
-                  <li key={t.id} className="flex items-center gap-3 bg-surface border border-border rounded-xl p-4">
+                  <li key={t.id} className={`flex items-center gap-3 bg-surface border rounded-xl p-4 ${pending ? "border-amber-500/40" : "border-border"}`}>
                     <div className={`size-10 rounded-full inline-flex items-center justify-center ${positive ? "bg-emerald-500/15 text-emerald-600" : "bg-rose-500/15 text-rose-600"}`}>
                       {positive ? <ArrowDownCircle className="size-5" /> : <ArrowUpCircle className="size-5" />}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold truncate">{t.description ?? t.type}</p>
-                      <p className="text-xs text-muted-foreground">{new Date(t.created_at).toLocaleString()} · {t.type}</p>
+                      <p className="font-semibold truncate flex items-center gap-2">
+                        {t.description ?? t.type}
+                        {pending && <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600">Unavailable</span>}
+                      </p>
+                      <p className="text-xs text-muted-foreground">{new Date(t.created_at).toLocaleString()} · {t.type}{pending ? " · processing" : ""}</p>
                     </div>
-                    <p className={`font-bold ${positive ? "text-emerald-600" : "text-rose-600"}`}>{positive ? "+" : ""}{fmt(t.amount_cents)}</p>
+                    <p className={`font-bold ${pending ? "text-muted-foreground line-through" : positive ? "text-emerald-600" : "text-rose-600"}`}>{positive ? "+" : ""}{fmt(t.amount_cents)}</p>
                   </li>
                 );
               })}
