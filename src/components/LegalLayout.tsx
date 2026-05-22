@@ -13,7 +13,7 @@ export function LegalLayout({ title, updated = "May 14, 2026", children }: Legal
       <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <Link to="/" className="font-display text-2xl font-bold italic tracking-tight">
-            REMOTESPHERE
+            REMOTE SPHERE GROUP
           </Link>
           <Link
             to="/"
