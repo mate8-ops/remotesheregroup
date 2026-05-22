@@ -1358,38 +1358,44 @@ function ProductsAdmin() {
         }
       />
 
-      <form onSubmit={submit} className="bg-surface border border-border rounded-2xl p-6 mb-6 grid sm:grid-cols-2 gap-4">
-        <input required maxLength={100} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Product name *" className="px-4 py-3 rounded-xl bg-background border border-border" />
-        <input type="number" step="0.01" min="0" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="Price USD (optional)" className="px-4 py-3 rounded-xl bg-background border border-border" />
-        <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as ProductCategory | "" })} className="px-4 py-3 rounded-xl bg-background border border-border">
-          <option value="">— No category (optional) —</option>
-          {PRODUCT_CATEGORIES.map((c) => (
-            <option key={c} value={c}>{c}</option>
-          ))}
-        </select>
-        <input type="number" min="0" step="1" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} placeholder="Stock available (blank = unlimited)" className="px-4 py-3 rounded-xl bg-background border border-border" />
-        <div className="sm:col-span-2 space-y-2">
-          <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Main image</label>
-          <MediaFilePicker accept="image/*" label="Upload main image from device" onAdd={(urls) => setForm((f) => ({ ...f, image: urls[0] ?? f.image }))} />
-          {form.image && <img src={form.image} alt="" className="size-20 rounded-lg object-cover border border-border" />}
-          <input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="…or paste image URL (optional)" className="w-full px-3 py-2 rounded-lg bg-background border border-border text-xs" />
+      {rolesLoading ? null : isSeller ? (
+        <form onSubmit={submit} className="bg-surface border border-border rounded-2xl p-6 mb-6 grid sm:grid-cols-2 gap-4">
+          <input required maxLength={100} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Product name *" className="px-4 py-3 rounded-xl bg-background border border-border" />
+          <input type="number" step="0.01" min="0" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="Price USD (optional)" className="px-4 py-3 rounded-xl bg-background border border-border" />
+          <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as ProductCategory | "" })} className="px-4 py-3 rounded-xl bg-background border border-border">
+            <option value="">— No category (optional) —</option>
+            {PRODUCT_CATEGORIES.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+          <input type="number" min="0" step="1" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} placeholder="Stock available (blank = unlimited)" className="px-4 py-3 rounded-xl bg-background border border-border" />
+          <div className="sm:col-span-2 space-y-2">
+            <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Main image</label>
+            <MediaFilePicker accept="image/*" label="Upload main image from device" onAdd={(urls) => setForm((f) => ({ ...f, image: urls[0] ?? f.image }))} />
+            {form.image && <img src={form.image} alt="" className="size-20 rounded-lg object-cover border border-border" />}
+            <input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="…or paste image URL (optional)" className="w-full px-3 py-2 rounded-lg bg-background border border-border text-xs" />
+          </div>
+          <div className="sm:col-span-2 space-y-2">
+            <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Gallery images</label>
+            <MediaFilePicker accept="image/*" label="Upload gallery images from device" onAdd={(urls) => setForm((f) => ({ ...f, images: appendLines(f.images, urls) }))} />
+            <textarea rows={2} value={form.images} onChange={(e) => setForm({ ...form, images: e.target.value })} placeholder="…or paste image URLs (one per line, optional)" className="w-full px-3 py-2 rounded-lg bg-background border border-border resize-none font-mono text-xs" />
+          </div>
+          <div className="sm:col-span-2 space-y-2">
+            <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Videos</label>
+            <MediaFilePicker accept="video/*" maxMb={10} label="Upload videos from device" onAdd={(urls) => setForm((f) => ({ ...f, videos: appendLines(f.videos, urls) }))} />
+            <textarea rows={2} value={form.videos} onChange={(e) => setForm({ ...form, videos: e.target.value })} placeholder="…or paste video URLs — mp4 / webm (one per line, optional)" className="w-full px-3 py-2 rounded-lg bg-background border border-border resize-none font-mono text-xs" />
+          </div>
+          <input value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="Payment / Product URL (optional)" className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border" />
+          <textarea maxLength={5000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Custom product description — supports long-form details, specs, line breaks" rows={5} className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border resize-y" />
+          <button type="submit" className="sm:col-span-2 bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90">
+            Add product
+          </button>
+        </form>
+      ) : (
+        <div className="bg-surface border border-dashed border-border rounded-2xl p-6 mb-6 text-sm text-muted-foreground">
+          Only admin-approved sellers can add products. Approve a user from the <b>Sellers</b> tab to grant access.
         </div>
-        <div className="sm:col-span-2 space-y-2">
-          <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Gallery images</label>
-          <MediaFilePicker accept="image/*" label="Upload gallery images from device" onAdd={(urls) => setForm((f) => ({ ...f, images: appendLines(f.images, urls) }))} />
-          <textarea rows={2} value={form.images} onChange={(e) => setForm({ ...form, images: e.target.value })} placeholder="…or paste image URLs (one per line, optional)" className="w-full px-3 py-2 rounded-lg bg-background border border-border resize-none font-mono text-xs" />
-        </div>
-        <div className="sm:col-span-2 space-y-2">
-          <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Videos</label>
-          <MediaFilePicker accept="video/*" maxMb={10} label="Upload videos from device" onAdd={(urls) => setForm((f) => ({ ...f, videos: appendLines(f.videos, urls) }))} />
-          <textarea rows={2} value={form.videos} onChange={(e) => setForm({ ...form, videos: e.target.value })} placeholder="…or paste video URLs — mp4 / webm (one per line, optional)" className="w-full px-3 py-2 rounded-lg bg-background border border-border resize-none font-mono text-xs" />
-        </div>
-        <input value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="Payment / Product URL (optional)" className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border" />
-        <textarea maxLength={5000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Custom product description — supports long-form details, specs, line breaks" rows={5} className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border resize-y" />
-        <button type="submit" className="sm:col-span-2 bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90">
-          Add product
-        </button>
-      </form>
+      )}
 
       <div className="flex flex-wrap gap-2 mb-6">
         <button onClick={() => setActiveCat("all")} className={`px-3 py-1.5 rounded-full text-xs font-bold border ${activeCat === "all" ? "bg-primary text-primary-foreground border-primary" : "border-border hover:bg-muted"}`}>All ({items.length})</button>
