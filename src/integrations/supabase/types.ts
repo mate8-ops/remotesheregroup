@@ -450,6 +450,7 @@ export type Database = {
         Row: {
           address: string
           created_at: string
+          delivered_at: string | null
           email: string
           emailed: boolean
           full_name: string
@@ -457,14 +458,22 @@ export type Database = {
           items: Json
           notes: string | null
           phone: string
+          shipped_at: string | null
           source: string
           status: string
           subtotal_cents: number
+          tracking_carrier: string | null
+          tracking_location: string | null
+          tracking_number: string | null
+          tracking_status: string
+          tracking_updates: Json
+          tracking_url: string | null
           user_id: string | null
         }
         Insert: {
           address: string
           created_at?: string
+          delivered_at?: string | null
           email: string
           emailed?: boolean
           full_name: string
@@ -472,14 +481,22 @@ export type Database = {
           items?: Json
           notes?: string | null
           phone: string
+          shipped_at?: string | null
           source?: string
           status?: string
           subtotal_cents?: number
+          tracking_carrier?: string | null
+          tracking_location?: string | null
+          tracking_number?: string | null
+          tracking_status?: string
+          tracking_updates?: Json
+          tracking_url?: string | null
           user_id?: string | null
         }
         Update: {
           address?: string
           created_at?: string
+          delivered_at?: string | null
           email?: string
           emailed?: boolean
           full_name?: string
@@ -487,9 +504,16 @@ export type Database = {
           items?: Json
           notes?: string | null
           phone?: string
+          shipped_at?: string | null
           source?: string
           status?: string
           subtotal_cents?: number
+          tracking_carrier?: string | null
+          tracking_location?: string | null
+          tracking_number?: string | null
+          tracking_status?: string
+          tracking_updates?: Json
+          tracking_url?: string | null
           user_id?: string | null
         }
         Relationships: []
