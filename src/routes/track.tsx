@@ -16,7 +16,7 @@ export const Route = createFileRoute("/track")({
 });
 
 const STATUS_META: Record<string, { label: string; Icon: typeof Package; tone: string }> = {
-  pending:           { label: "Order received",      Icon: Clock,         tone: "text-muted-foreground" },
+  pending:           { label: "Processing",          Icon: Package,       tone: "text-amber-500" },
   processing:        { label: "Processing",          Icon: Package,       tone: "text-amber-500" },
   shipped:           { label: "Shipped",             Icon: Truck,         tone: "text-blue-500" },
   in_transit:        { label: "In transit",          Icon: Truck,         tone: "text-blue-500" },
