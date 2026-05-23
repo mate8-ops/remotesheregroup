@@ -359,7 +359,7 @@ function AdminPage() {
               : "hidden"
           } lg:static lg:block lg:w-60 lg:max-w-none lg:p-0 lg:shrink-0 lg:mb-0 lg:bg-transparent lg:border-0 lg:shadow-none mb-6`}
         >
-          <nav className="bg-surface border border-border rounded-2xl p-2 lg:sticky lg:top-24">
+          <nav className="bg-surface border border-border rounded-2xl p-2 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
             <ul className="space-y-1">
               {TABS.map((t) => {
                 const active = tab === t.id;
