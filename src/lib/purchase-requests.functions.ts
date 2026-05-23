@@ -123,16 +123,16 @@ export const updatePurchaseRequestTracking = createServerFn({ method: "POST" })
       note: data.note ?? null,
     });
 
-    const patch: Record<string, unknown> = {
+    const patch = {
       tracking_status: data.tracking_status,
       tracking_carrier: data.tracking_carrier ?? null,
       tracking_number: data.tracking_number ?? null,
       tracking_location: data.tracking_location ?? null,
       tracking_url: data.tracking_url || null,
       tracking_updates: updates.slice(0, 50),
+      shipped_at: data.tracking_status === "shipped" && !existing?.shipped_at ? new Date().toISOString() : (existing?.shipped_at ?? null),
+      delivered_at: data.tracking_status === "delivered" && !existing?.delivered_at ? new Date().toISOString() : (existing?.delivered_at ?? null),
     };
-    if (data.tracking_status === "shipped" && !existing?.shipped_at) patch.shipped_at = new Date().toISOString();
-    if (data.tracking_status === "delivered" && !existing?.delivered_at) patch.delivered_at = new Date().toISOString();
 
     const { error } = await supabaseAdmin
       .from("purchase_requests")
