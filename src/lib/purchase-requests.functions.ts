@@ -55,12 +55,93 @@ export const listMyPurchaseRequests = createServerFn({ method: "GET" })
     const { supabase, userId } = context;
     const { data, error } = await supabase
       .from("purchase_requests")
-      .select("id,created_at,status,full_name,email,phone,address,notes,items,subtotal_cents,source")
+      .select("id,created_at,status,full_name,email,phone,address,notes,items,subtotal_cents,source,tracking_status,tracking_carrier,tracking_number,tracking_location,tracking_url,tracking_updates,shipped_at,delivered_at")
       .eq("user_id", userId)
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     return data ?? [];
   });
+
+export const lookupOrderTracking = createServerFn({ method: "POST" })
+  .inputValidator((input) =>
+    z.object({
+      orderId: z.string().trim().min(4).max(64),
+      email: z.string().trim().email().max(255),
+    }).parse(input),
+  )
+  .handler(async ({ data }) => {
+    const idLower = data.orderId.trim().toLowerCase();
+    const emailLower = data.email.trim().toLowerCase();
+    let query = supabaseAdmin
+      .from("purchase_requests")
+      .select("id,created_at,status,full_name,email,address,items,subtotal_cents,tracking_status,tracking_carrier,tracking_number,tracking_location,tracking_url,tracking_updates,shipped_at,delivered_at")
+      .ilike("email", emailLower)
+      .limit(1);
+    if (idLower.length >= 32) query = query.eq("id", idLower);
+    else query = query.ilike("id", `${idLower}%`);
+    const { data: row, error } = await query.maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!row) return { found: false as const };
+    return { found: true as const, order: row };
+  });
+
+export const updatePurchaseRequestTracking = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z.object({
+      id: z.string().uuid(),
+      tracking_status: z.enum(["pending", "processing", "shipped", "in_transit", "out_for_delivery", "delivered", "returned"]),
+      tracking_carrier: z.string().trim().max(80).optional().nullable(),
+      tracking_number: z.string().trim().max(120).optional().nullable(),
+      tracking_location: z.string().trim().max(255).optional().nullable(),
+      tracking_url: z.string().trim().url().max(500).optional().nullable().or(z.literal("")),
+      note: z.string().trim().max(500).optional().nullable(),
+    }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { userId } = context;
+    const { data: role } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (!role) throw new Error("Forbidden");
+
+    const { data: existing, error: getErr } = await supabaseAdmin
+      .from("purchase_requests")
+      .select("tracking_updates,shipped_at,delivered_at")
+      .eq("id", data.id)
+      .single();
+    if (getErr) throw new Error(getErr.message);
+
+    const updates = Array.isArray(existing?.tracking_updates) ? (existing!.tracking_updates as any[]) : [];
+    updates.unshift({
+      at: new Date().toISOString(),
+      status: data.tracking_status,
+      location: data.tracking_location ?? null,
+      note: data.note ?? null,
+    });
+
+    const patch = {
+      tracking_status: data.tracking_status,
+      tracking_carrier: data.tracking_carrier ?? null,
+      tracking_number: data.tracking_number ?? null,
+      tracking_location: data.tracking_location ?? null,
+      tracking_url: data.tracking_url || null,
+      tracking_updates: updates.slice(0, 50),
+      shipped_at: data.tracking_status === "shipped" && !existing?.shipped_at ? new Date().toISOString() : (existing?.shipped_at ?? null),
+      delivered_at: data.tracking_status === "delivered" && !existing?.delivered_at ? new Date().toISOString() : (existing?.delivered_at ?? null),
+    };
+
+    const { error } = await supabaseAdmin
+      .from("purchase_requests")
+      .update(patch)
+      .eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
 
 export const listAllPurchaseRequests = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

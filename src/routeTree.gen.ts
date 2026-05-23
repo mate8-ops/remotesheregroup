@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as TrackRouteImport } from './routes/track'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as ShopRouteImport } from './routes/shop'
@@ -42,6 +43,11 @@ import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/em
 const WalletRoute = WalletRouteImport.update({
   id: '/wallet',
   path: '/wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrackRoute = TrackRouteImport.update({
+  id: '/track',
+  path: '/track',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -210,6 +216,7 @@ export interface FileRoutesByFullPath {
   '/shop': typeof ShopRouteWithChildren
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
+  '/track': typeof TrackRoute
   '/wallet': typeof WalletRoute
   '/admin/reset-key': typeof AdminResetKeyRoute
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
@@ -241,6 +248,7 @@ export interface FileRoutesByTo {
   '/shop': typeof ShopRouteWithChildren
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
+  '/track': typeof TrackRoute
   '/wallet': typeof WalletRoute
   '/admin/reset-key': typeof AdminResetKeyRoute
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
@@ -273,6 +281,7 @@ export interface FileRoutesById {
   '/shop': typeof ShopRouteWithChildren
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
+  '/track': typeof TrackRoute
   '/wallet': typeof WalletRoute
   '/admin/reset-key': typeof AdminResetKeyRoute
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
@@ -306,6 +315,7 @@ export interface FileRouteTypes {
     | '/shop'
     | '/signup'
     | '/terms'
+    | '/track'
     | '/wallet'
     | '/admin/reset-key'
     | '/refund-request/$transactionId'
@@ -337,6 +347,7 @@ export interface FileRouteTypes {
     | '/shop'
     | '/signup'
     | '/terms'
+    | '/track'
     | '/wallet'
     | '/admin/reset-key'
     | '/refund-request/$transactionId'
@@ -368,6 +379,7 @@ export interface FileRouteTypes {
     | '/shop'
     | '/signup'
     | '/terms'
+    | '/track'
     | '/wallet'
     | '/admin/reset-key'
     | '/refund-request/$transactionId'
@@ -400,6 +412,7 @@ export interface RootRouteChildren {
   ShopRoute: typeof ShopRouteWithChildren
   SignupRoute: typeof SignupRoute
   TermsRoute: typeof TermsRoute
+  TrackRoute: typeof TrackRoute
   WalletRoute: typeof WalletRoute
   RefundRequestTransactionIdRoute: typeof RefundRequestTransactionIdRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -414,6 +427,13 @@ declare module '@tanstack/react-router' {
       path: '/wallet'
       fullPath: '/wallet'
       preLoaderRoute: typeof WalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/track': {
+      id: '/track'
+      path: '/track'
+      fullPath: '/track'
+      preLoaderRoute: typeof TrackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -658,6 +678,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShopRoute: ShopRouteWithChildren,
   SignupRoute: SignupRoute,
   TermsRoute: TermsRoute,
+  TrackRoute: TrackRoute,
   WalletRoute: WalletRoute,
   RefundRequestTransactionIdRoute: RefundRequestTransactionIdRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
