@@ -40,10 +40,18 @@ function TrackPage() {
     setBusy(true); setErr(null); setNotFound(false); setOrder(null);
     try {
       const r = await lookup({ data: { orderId: orderId.trim(), email: email.trim() } });
-      if (!r.found) setNotFound(true);
-      else setOrder(r.order);
+      if (!r.found) {
+        setNotFound(true);
+        toast.error("Invalid order ID", {
+          description: "We couldn't find an order matching that ID and email. Double-check both and try again.",
+        });
+      } else {
+        setOrder(r.order);
+      }
     } catch (e: any) {
-      setErr(e?.message ?? "Could not look up that order.");
+      const msg = e?.message ?? "Could not look up that order.";
+      setErr(msg);
+      toast.error("Invalid order ID", { description: msg });
     } finally { setBusy(false); }
   };
 
