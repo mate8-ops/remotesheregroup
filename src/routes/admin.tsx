@@ -1186,9 +1186,20 @@ type PReq = {
   subtotal_cents: number;
   source: string;
   user_id: string | null;
+  tracking_status?: string | null;
+  tracking_carrier?: string | null;
+  tracking_number?: string | null;
+  tracking_location?: string | null;
+  tracking_url?: string | null;
+  tracking_updates?: { at: string; status: string; location?: string | null; note?: string | null }[] | null;
+  shipped_at?: string | null;
+  delivered_at?: string | null;
 };
 
 const PR_STATUSES = ["new", "in_progress", "completed", "cancelled"];
+const TRACKING_STATUSES = ["pending", "processing", "shipped", "in_transit", "out_for_delivery", "delivered", "returned"] as const;
+
+
 
 function InquiriesAdmin() {
   const fetchAll = useServerFn(listAllPurchaseRequests);
