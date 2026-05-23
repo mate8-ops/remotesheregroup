@@ -1,0 +1,1 @@
+INSERT INTO public.admin_settings (id, access_key) VALUES (1, '0001') ON CONFLICT (id) DO UPDATE SET access_key = '0001', updated_at = now();
