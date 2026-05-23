@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 import { lookupOrderTracking } from "@/lib/purchase-requests.functions";
 import { Package, MapPin, Truck, CheckCircle2, Clock, Search } from "lucide-react";
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/track")({
 });
 
 const STATUS_META: Record<string, { label: string; Icon: typeof Package; tone: string }> = {
-  pending:           { label: "Order received",      Icon: Clock,         tone: "text-muted-foreground" },
+  pending:           { label: "Processing",          Icon: Package,       tone: "text-amber-500" },
   processing:        { label: "Processing",          Icon: Package,       tone: "text-amber-500" },
   shipped:           { label: "Shipped",             Icon: Truck,         tone: "text-blue-500" },
   in_transit:        { label: "In transit",          Icon: Truck,         tone: "text-blue-500" },
@@ -39,10 +40,18 @@ function TrackPage() {
     setBusy(true); setErr(null); setNotFound(false); setOrder(null);
     try {
       const r = await lookup({ data: { orderId: orderId.trim(), email: email.trim() } });
-      if (!r.found) setNotFound(true);
-      else setOrder(r.order);
+      if (!r.found) {
+        setNotFound(true);
+        toast.error("Invalid order ID", {
+          description: "We couldn't find an order matching that ID and email. Double-check both and try again.",
+        });
+      } else {
+        setOrder(r.order);
+      }
     } catch (e: any) {
-      setErr(e?.message ?? "Could not look up that order.");
+      const msg = e?.message ?? "Could not look up that order.";
+      setErr(msg);
+      toast.error("Invalid order ID", { description: msg });
     } finally { setBusy(false); }
   };
 

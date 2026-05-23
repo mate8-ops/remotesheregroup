@@ -70,15 +70,26 @@ export const lookupOrderTracking = createServerFn({ method: "POST" })
     }).parse(input),
   )
   .handler(async ({ data }) => {
-    const idLower = data.orderId.trim().toLowerCase();
+    const idTrim = data.orderId.trim().toLowerCase();
     const emailLower = data.email.trim().toLowerCase();
+    const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+    const hexRe = /^[0-9a-f]{4,}$/;
+
     let query = supabaseAdmin
       .from("purchase_requests")
       .select("id,created_at,status,full_name,email,address,items,subtotal_cents,tracking_status,tracking_carrier,tracking_number,tracking_location,tracking_url,tracking_updates,shipped_at,delivered_at")
       .ilike("email", emailLower)
       .limit(1);
-    if (idLower.length >= 32) query = query.eq("id", idLower);
-    else query = query.ilike("id", `${idLower}%`);
+
+    if (uuidRe.test(idTrim)) {
+      query = query.eq("id", idTrim);
+    } else if (hexRe.test(idTrim)) {
+      // Cast uuid to text so we can prefix-match short order IDs (e.g. "a1b2c3d4")
+      query = query.filter("id::text", "ilike", `${idTrim}%`);
+    } else {
+      return { found: false as const };
+    }
+
     const { data: row, error } = await query.maybeSingle();
     if (error) throw new Error(error.message);
     if (!row) return { found: false as const };
