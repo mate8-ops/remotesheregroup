@@ -1277,7 +1277,7 @@ function InquiriesAdmin() {
                   </li>
                 ))}
               </ul>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <label className="text-xs text-muted-foreground">Status</label>
                 <select
                   value={i.status}
@@ -1286,7 +1286,33 @@ function InquiriesAdmin() {
                 >
                   {PR_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
+                <span className="text-xs text-muted-foreground ml-2">
+                  Tracking: <span className="font-semibold">{i.tracking_status ?? "pending"}</span>
+                  {i.tracking_location ? <> · 📍 {i.tracking_location}</> : null}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setOpenTrack((cur) => (cur === i.id ? null : i.id))}
+                  className="ml-auto text-xs font-bold px-3 py-1.5 rounded-lg border border-border hover:bg-muted"
+                >
+                  {openTrack === i.id ? "Hide tracking" : "Update tracking"}
+                </button>
               </div>
+              {openTrack === i.id && (
+                <TrackingEditor
+                  pr={i}
+                  onSave={async (patch) => {
+                    try {
+                      await setTracking({ data: { id: i.id, ...patch } });
+                      setItems((prev) => prev.map((p) => (p.id === i.id ? { ...p, ...patch, tracking_updates: [{ at: new Date().toISOString(), status: patch.tracking_status, location: patch.tracking_location ?? null, note: patch.note ?? null }, ...(p.tracking_updates ?? [])] } : p)));
+                      toast.success("Tracking updated");
+                      setOpenTrack(null);
+                    } catch (e: any) {
+                      toast.error(e?.message ?? "Could not update tracking");
+                    }
+                  }}
+                />
+              )}
             </li>
           ))}
         </ul>
@@ -1294,6 +1320,74 @@ function InquiriesAdmin() {
     </section>
   );
 }
+
+function TrackingEditor({
+  pr,
+  onSave,
+}: {
+  pr: PReq;
+  onSave: (patch: {
+    tracking_status: (typeof TRACKING_STATUSES)[number];
+    tracking_carrier?: string | null;
+    tracking_number?: string | null;
+    tracking_location?: string | null;
+    tracking_url?: string | null;
+    note?: string | null;
+  }) => Promise<void>;
+}) {
+  const [status, setStatus] = useState<(typeof TRACKING_STATUSES)[number]>((pr.tracking_status as any) || "pending");
+  const [carrier, setCarrier] = useState(pr.tracking_carrier ?? "");
+  const [number, setNumber] = useState(pr.tracking_number ?? "");
+  const [location, setLocation] = useState(pr.tracking_location ?? "");
+  const [url, setUrl] = useState(pr.tracking_url ?? "");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="mt-3 grid sm:grid-cols-2 gap-2 p-3 rounded-xl border border-accent/30 bg-accent/5">
+      <select value={status} onChange={(e) => setStatus(e.target.value as any)} className="px-3 py-2 rounded-lg bg-background border border-border text-sm">
+        {TRACKING_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+      </select>
+      <input value={carrier} onChange={(e) => setCarrier(e.target.value)} placeholder="Carrier (UPS, DHL…)" className="px-3 py-2 rounded-lg bg-background border border-border text-sm" />
+      <input value={number} onChange={(e) => setNumber(e.target.value)} placeholder="Tracking number" className="px-3 py-2 rounded-lg bg-background border border-border text-sm" />
+      <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Carrier tracking URL (optional)" className="px-3 py-2 rounded-lg bg-background border border-border text-sm" />
+      <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Current location (city, hub, depot…)" className="sm:col-span-2 px-3 py-2 rounded-lg bg-background border border-border text-sm" />
+      <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Update note (optional)" className="sm:col-span-2 px-3 py-2 rounded-lg bg-background border border-border text-sm" />
+      <div className="sm:col-span-2 flex gap-2 justify-end">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              await onSave({
+                tracking_status: status,
+                tracking_carrier: carrier.trim() || null,
+                tracking_number: number.trim() || null,
+                tracking_location: location.trim() || null,
+                tracking_url: url.trim() || null,
+                note: note.trim() || null,
+              });
+            } finally { setBusy(false); }
+          }}
+          className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold disabled:opacity-60"
+        >
+          {busy ? "Saving…" : "Save tracking update"}
+        </button>
+      </div>
+      {pr.tracking_updates && pr.tracking_updates.length > 0 && (
+        <div className="sm:col-span-2 mt-2 border-t border-border pt-2">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">History</p>
+          <ul className="space-y-1 text-xs text-muted-foreground max-h-40 overflow-y-auto">
+            {pr.tracking_updates.slice(0, 10).map((u, k) => (
+              <li key={k}><span className="font-semibold text-foreground">{u.status}</span> · {new Date(u.at).toLocaleString()}{u.location ? ` · 📍 ${u.location}` : ""}{u.note ? ` — ${u.note}` : ""}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
 
 // ============= PRODUCTS =============
 type ProductForm = {
