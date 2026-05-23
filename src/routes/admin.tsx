@@ -1205,8 +1205,11 @@ function InquiriesAdmin() {
   const fetchAll = useServerFn(listAllPurchaseRequests);
   const setStatus = useServerFn(updatePurchaseRequestStatus);
   const removeReq = useServerFn(deletePurchaseRequest);
+  const setTracking = useServerFn(updatePurchaseRequestTracking);
   const [items, setItems] = useState<PReq[]>([]);
   const [loading, setLoading] = useState(true);
+  const [openTrack, setOpenTrack] = useState<string | null>(null);
+
 
   const load = async () => {
     setLoading(true);
