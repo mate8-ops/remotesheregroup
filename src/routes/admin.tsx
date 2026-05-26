@@ -1393,6 +1393,7 @@ function TrackingEditor({
 type ProductForm = {
   name: string;
   price: string;
+  discountPrice: string;
   description: string;
   image: string;
   images: string;   // newline-separated additional image URLs
@@ -1405,6 +1406,7 @@ type ProductForm = {
 const EMPTY_FORM: ProductForm = {
   name: "",
   price: "",
+  discountPrice: "",
   description: "",
   image: "",
   images: "",
