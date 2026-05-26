@@ -182,7 +182,7 @@ function CartPage() {
                           ? "Loading…"
                           : balance >= totalCents
                           ? `Available: $${(balance / 100).toFixed(2)} — will be charged at checkout.`
-                          : <>Insufficient funds (${(balance / 100).toFixed(2)} available). Use 'Request to buy' below to place this order.</>}
+                          : <>Insufficient funds (${(balance / 100).toFixed(2)} available). Use 'Order' below to place this order.</>}
                       </p>
                     </div>
                   </label>
@@ -201,7 +201,7 @@ function CartPage() {
                   onClick={() => setShowRequest(true)}
                   className="px-6 py-3 rounded-xl border border-primary text-primary font-bold hover:bg-primary/10"
                 >
-                  Request to buy
+                  Order
                 </button>
                 <button
                   disabled={busy || (!!user && (balance === null || balance < totalCents))}

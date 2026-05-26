@@ -7,6 +7,7 @@ import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import { useAuth } from "@/lib/auth";
 import { cart } from "@/lib/cart";
 import { submitPurchaseRequest } from "@/lib/purchase-requests.functions";
+import { listMyAddresses } from "@/lib/addresses.functions";
 import { Minus, Plus } from "lucide-react";
 
 export const Route = createFileRoute("/shop/$productId")({
@@ -194,7 +195,7 @@ function ProductPage() {
                 onClick={() => setShowRequest(true)}
                 className="flex-1 bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-50"
               >
-                Request to buy now
+                Order now
               </button>
               <Link to="/cart" className="flex-1 inline-flex items-center justify-center border border-border py-3 rounded-xl font-bold hover:bg-muted">
                 View cart
@@ -267,7 +268,37 @@ export function RequestModal({
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [done, setDone] = useState<{ id: string; emailed: boolean } | null>(null);
+  const [savedAddresses, setSavedAddresses] = useState<any[] | null>(null);
+  const [selectedAddrId, setSelectedAddrId] = useState<string>("");
   const submit = useServerFn(submitPurchaseRequest);
+  const fetchAddresses = useServerFn(listMyAddresses);
+
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    fetchAddresses()
+      .then((r) => {
+        if (cancelled) return;
+        const items = r?.items ?? [];
+        setSavedAddresses(items);
+        const def = items.find((a: any) => a.is_default) ?? items[0];
+        if (def) {
+          setSelectedAddrId(def.id);
+          applyAddress(def);
+        }
+      })
+      .catch(() => { if (!cancelled) setSavedAddresses([]); });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
+
+  const applyAddress = (a: any) => {
+    if (a.recipient) setFullName(a.recipient);
+    if (a.phone) setPhone(a.phone);
+    const lines = [a.line1, a.line2, [a.city, a.state, a.postal_code].filter(Boolean).join(", "), a.country]
+      .filter(Boolean).join("\n");
+    setAddress(lines);
+  };
 
   const subtotal = items.reduce((n, i) => n + i.qty * i.price, 0);
 
@@ -306,7 +337,7 @@ export function RequestModal({
     <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
       <div className="bg-surface border border-border rounded-2xl w-full max-w-lg my-8">
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
-          <h2 className="font-bold text-lg">{done ? "Request received" : "Request to buy now"}</h2>
+          <h2 className="font-bold text-lg">{done ? "Request received" : "Order now"}</h2>
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground" aria-label="Close">✕</button>
         </div>
 
@@ -341,6 +372,33 @@ export function RequestModal({
             <input required value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={120} placeholder="Full name" className="w-full px-4 py-2.5 rounded-xl bg-background border border-border" />
             <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} placeholder="Email" className="w-full px-4 py-2.5 rounded-xl bg-background border border-border" />
             <input required value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={40} placeholder="Phone number" className="w-full px-4 py-2.5 rounded-xl bg-background border border-border" />
+            {userId && savedAddresses && savedAddresses.length > 0 && (
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-muted-foreground">Use a saved address</label>
+                <select
+                  value={selectedAddrId}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    setSelectedAddrId(id);
+                    if (id === "") {
+                      setAddress("");
+                    } else {
+                      const a = savedAddresses.find((x: any) => x.id === id);
+                      if (a) applyAddress(a);
+                    }
+                  }}
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border"
+                >
+                  <option value="">Enter a new address…</option>
+                  {savedAddresses.map((a: any) => (
+                    <option key={a.id} value={a.id}>
+                      {(a.label ? `${a.label} — ` : "") + [a.line1, a.city, a.country].filter(Boolean).join(", ")}
+                      {a.is_default ? " (default)" : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <AddressAutocomplete value={address} onChange={setAddress} required placeholder="Delivery address" rows={3} />
             <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} placeholder="Notes (optional)" rows={2} className="w-full px-4 py-2.5 rounded-xl bg-background border border-border resize-none" />
 
