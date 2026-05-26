@@ -195,7 +195,7 @@ function ProductPage() {
                 onClick={() => setShowRequest(true)}
                 className="flex-1 bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-50"
               >
-                Request to buy now
+                Order now
               </button>
               <Link to="/cart" className="flex-1 inline-flex items-center justify-center border border-border py-3 rounded-xl font-bold hover:bg-muted">
                 View cart
