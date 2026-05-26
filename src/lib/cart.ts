@@ -58,7 +58,7 @@ export const cart = {
     const items = read(uid);
     const existing = items.find((i) => i.productId === p.id);
     if (existing) existing.qty += qty;
-    else items.push({ productId: p.id, name: p.name, price: p.price, image: p.image, qty });
+    else items.push({ productId: p.id, name: p.name, price: effectivePrice(p), image: p.image, qty });
     write(uid, items);
   },
   setQty: (uid: string, productId: string, qty: number) => {
