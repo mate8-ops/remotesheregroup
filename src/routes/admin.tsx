@@ -1457,9 +1457,11 @@ function ProductsAdmin() {
 
   const buildPatch = (v: ProductForm) => {
     const stockNum = v.stock.trim() === "" ? null : Math.max(0, Math.floor(Number(v.stock) || 0));
+    const discountNum = v.discountPrice.trim() === "" ? null : Math.max(0, parseFloat(v.discountPrice) || 0);
     return {
       name: v.name.trim().slice(0, 100),
       price: parseFloat(v.price) || 0,
+      discountPrice: discountNum,
       description: v.description.trim().slice(0, 5000) || undefined,
       category: (v.category || undefined) as ProductCategory | undefined,
       image: v.image.trim() || undefined,
