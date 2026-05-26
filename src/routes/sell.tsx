@@ -29,6 +29,7 @@ export const Route = createFileRoute("/sell")({
 type Form = {
   name: string;
   price: string;
+  discountPrice: string;
   description: string;
   image: string;
   images: string;
@@ -38,7 +39,7 @@ type Form = {
   category: ProductCategory | "";
 };
 const EMPTY: Form = {
-  name: "", price: "", description: "", image: "",
+  name: "", price: "", discountPrice: "", description: "", image: "",
   images: "", videos: "", stock: "", url: "", category: "",
 };
 
