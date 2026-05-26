@@ -100,10 +100,12 @@ function SellPage() {
     e.preventDefault();
     if (!form.name.trim()) return;
     const stockNum = form.stock.trim() === "" ? null : Math.max(0, Math.floor(Number(form.stock) || 0));
+    const discountNum = form.discountPrice.trim() === "" ? null : Math.max(0, parseFloat(form.discountPrice) || 0);
     try {
       await productsStore.add({
         name: form.name.trim().slice(0, 100),
         price: parseFloat(form.price) || 0,
+        discountPrice: discountNum,
         description: form.description.trim().slice(0, 5000) || undefined,
         category: (form.category || undefined) as ProductCategory | undefined,
         image: form.image.trim() || undefined,
