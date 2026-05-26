@@ -213,7 +213,7 @@ function CartPage() {
               </div>
             </div>
             <p className="text-xs text-muted-foreground mt-4">
-              Orders are paid from your wallet balance. Top up your wallet with a card to add funds.
+              Orders are paid from your wallet balance, or you can request to buy and arrange payment with our team.
             </p>
           </>
         )}
