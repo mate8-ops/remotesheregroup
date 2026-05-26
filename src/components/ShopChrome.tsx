@@ -129,8 +129,8 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                 <Menu className="size-5" />
               </button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-full sm:max-w-sm bg-surface border-l border-border overflow-y-auto p-0">
-              <div className="p-6 border-b border-border flex items-center gap-2.5">
+            <SheetContent side="right" className="w-full sm:max-w-sm bg-surface border-l border-border overflow-y-auto overscroll-contain p-0 flex flex-col">
+              <div className="p-6 border-b border-border flex items-center gap-2.5 shrink-0">
                 <img src={logoMark} alt="Remote Sphere Group logo" width={56} height={56} className="size-14 object-contain" />
                 <span className="font-display text-lg font-bold italic tracking-tight">REMOTE SPHERE GROUP</span>
               </div>
