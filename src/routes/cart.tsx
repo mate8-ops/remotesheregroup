@@ -65,7 +65,7 @@ function CartPage() {
     setErr(null);
 
     if (balance === null || balance < totalCents) {
-      setErr("Insufficient wallet balance. Top up your wallet to continue.");
+      setErr("Insufficient wallet balance. Please contact support to add funds or use 'Request to buy'.");
       return;
     }
     setBusy(true);
@@ -182,7 +182,7 @@ function CartPage() {
                           ? "Loading…"
                           : balance >= totalCents
                           ? `Available: $${(balance / 100).toFixed(2)} — will be charged at checkout.`
-                          : <>Insufficient funds (${(balance / 100).toFixed(2)} available). <Link to="/wallet" className="underline">Top up</Link> to use this option.</>}
+                          : <>Insufficient funds (${(balance / 100).toFixed(2)} available). Use 'Request to buy' below to place this order.</>}
                       </p>
                     </div>
                   </label>
@@ -213,7 +213,7 @@ function CartPage() {
               </div>
             </div>
             <p className="text-xs text-muted-foreground mt-4">
-              Orders are paid from your wallet balance. Top up your wallet with a card to add funds.
+              Orders are paid from your wallet balance, or you can request to buy and arrange payment with our team.
             </p>
           </>
         )}

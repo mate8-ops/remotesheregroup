@@ -1537,7 +1537,7 @@ function ProductsAdmin() {
         subtitle={
           shopEnabled
             ? "Shop checkout is ON. All fields except name & price are optional. Add gallery images and videos to enrich the product page."
-            : "Shop checkout is OFF. Add a payment / product URL below so visitors can buy via your hosted Stripe / Gumroad / external link."
+            : "Shop checkout is OFF. Add a payment / product URL below so visitors can buy via your hosted external link."
         }
       />
 
