@@ -108,3 +108,16 @@
     letter-spacing: -0.02em;
   }
 }
+
+@layer base {
+  /* Make typed text in form inputs blue across the app */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  textarea,
+  select {
+    color: #2563eb;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-muted-foreground);
+  }
+}
