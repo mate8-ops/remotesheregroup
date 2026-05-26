@@ -194,6 +194,7 @@ function SellPage() {
             <form onSubmit={submit} className="bg-surface border border-border rounded-2xl p-6 mt-8 grid sm:grid-cols-2 gap-4">
               <input required maxLength={100} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Product name *" className="px-4 py-3 rounded-xl bg-background border border-border" />
               <input type="number" step="0.01" min="0" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="Price USD" className="px-4 py-3 rounded-xl bg-background border border-border" />
+              <input type="number" step="0.01" min="0" value={form.discountPrice} onChange={(e) => setForm({ ...form, discountPrice: e.target.value })} placeholder="Discount / sale price (optional)" className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border" />
               <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as ProductCategory | "" })} className="px-4 py-3 rounded-xl bg-background border border-border">
                 <option value="">— No category —</option>
                 {PRODUCT_CATEGORIES.map((c) => (<option key={c} value={c}>{c}</option>))}
