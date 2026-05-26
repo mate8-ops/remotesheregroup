@@ -1,4 +1,4 @@
-import type { Product } from "./store";
+import { effectivePrice, type Product } from "./store";
 
 export type CartItem = { productId: string; name: string; price: number; image?: string; qty: number };
 
