@@ -7,6 +7,7 @@ import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import { useAuth } from "@/lib/auth";
 import { cart } from "@/lib/cart";
 import { submitPurchaseRequest } from "@/lib/purchase-requests.functions";
+import { listMyAddresses } from "@/lib/addresses.functions";
 import { Minus, Plus } from "lucide-react";
 
 export const Route = createFileRoute("/shop/$productId")({
