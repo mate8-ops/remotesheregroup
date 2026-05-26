@@ -307,7 +307,7 @@ export function RequestModal({
     <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
       <div className="bg-surface border border-border rounded-2xl w-full max-w-lg my-8">
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
-          <h2 className="font-bold text-lg">{done ? "Request received" : "Request to buy now"}</h2>
+          <h2 className="font-bold text-lg">{done ? "Request received" : "Order now"}</h2>
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground" aria-label="Close">✕</button>
         </div>
 
