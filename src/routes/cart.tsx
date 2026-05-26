@@ -65,7 +65,7 @@ function CartPage() {
     setErr(null);
 
     if (balance === null || balance < totalCents) {
-      setErr("Insufficient wallet balance. Top up your wallet to continue.");
+      setErr("Insufficient wallet balance. Please contact support to add funds or use 'Request to buy'.");
       return;
     }
     setBusy(true);
