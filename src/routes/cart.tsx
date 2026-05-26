@@ -182,7 +182,7 @@ function CartPage() {
                           ? "Loading…"
                           : balance >= totalCents
                           ? `Available: $${(balance / 100).toFixed(2)} — will be charged at checkout.`
-                          : <>Insufficient funds (${(balance / 100).toFixed(2)} available). <Link to="/wallet" className="underline">Top up</Link> to use this option.</>}
+                          : <>Insufficient funds (${(balance / 100).toFixed(2)} available). Use 'Request to buy' below to place this order.</>}
                       </p>
                     </div>
                   </label>
