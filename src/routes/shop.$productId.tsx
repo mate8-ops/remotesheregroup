@@ -268,7 +268,37 @@ export function RequestModal({
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [done, setDone] = useState<{ id: string; emailed: boolean } | null>(null);
+  const [savedAddresses, setSavedAddresses] = useState<any[] | null>(null);
+  const [selectedAddrId, setSelectedAddrId] = useState<string>("");
   const submit = useServerFn(submitPurchaseRequest);
+  const fetchAddresses = useServerFn(listMyAddresses);
+
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    fetchAddresses()
+      .then((r) => {
+        if (cancelled) return;
+        const items = r?.items ?? [];
+        setSavedAddresses(items);
+        const def = items.find((a: any) => a.is_default) ?? items[0];
+        if (def) {
+          setSelectedAddrId(def.id);
+          applyAddress(def);
+        }
+      })
+      .catch(() => { if (!cancelled) setSavedAddresses([]); });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
+
+  const applyAddress = (a: any) => {
+    if (a.recipient) setFullName(a.recipient);
+    if (a.phone) setPhone(a.phone);
+    const lines = [a.line1, a.line2, [a.city, a.state, a.postal_code].filter(Boolean).join(", "), a.country]
+      .filter(Boolean).join("\n");
+    setAddress(lines);
+  };
 
   const subtotal = items.reduce((n, i) => n + i.qty * i.price, 0);
 
