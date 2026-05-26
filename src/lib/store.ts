@@ -22,6 +22,8 @@ export type Product = {
   id: string;
   name: string;
   price: number;
+  /** Optional sale price. When set, this is the price charged to shoppers; `price` is shown crossed out. */
+  discountPrice?: number | null;
   description?: string;
   category?: ProductCategory;
   image?: string;
@@ -31,6 +33,12 @@ export type Product = {
   url?: string;
   createdBy?: string | null;
 };
+
+/** Effective price shoppers pay: discount price if set & lower, else regular price. */
+export function effectivePrice(p: { price: number; discountPrice?: number | null }) {
+  const d = p.discountPrice;
+  return d != null && d >= 0 && d < p.price ? d : p.price;
+}
 
 
 export type Job = {
