@@ -1490,6 +1490,7 @@ function ProductsAdmin() {
       [p.id]: {
         name: p.name,
         price: String(p.price ?? ""),
+        discountPrice: p.discountPrice == null ? "" : String(p.discountPrice),
         description: p.description ?? "",
         image: p.image || "",
         images: joinLines(p.images),
