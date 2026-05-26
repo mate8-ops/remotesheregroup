@@ -141,7 +141,15 @@ function ProductPage() {
           <div>
             <p className="text-xs uppercase tracking-[0.25em] text-accent font-bold mb-2">{product.category}</p>
             <h1 className="text-4xl font-bold mb-3 break-words">{product.name}</h1>
-            <p className="text-2xl font-bold text-accent mb-2">${product.price.toFixed(2)}</p>
+            {product.discountPrice != null && product.discountPrice < product.price ? (
+              <p className="mb-2">
+                <span className="text-2xl font-bold text-accent">${product.discountPrice.toFixed(2)}</span>
+                <span className="ml-3 text-lg text-muted-foreground line-through font-semibold">${product.price.toFixed(2)}</span>
+                <span className="ml-2 text-xs font-bold uppercase tracking-wider text-emerald-500">Sale</span>
+              </p>
+            ) : (
+              <p className="text-2xl font-bold text-accent mb-2">${product.price.toFixed(2)}</p>
+            )}
             <p className={`text-sm font-semibold mb-6 ${inStock ? "text-emerald-500" : "text-destructive"}`}>
               {stockLabel}
             </p>
