@@ -372,6 +372,33 @@ export function RequestModal({
             <input required value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={120} placeholder="Full name" className="w-full px-4 py-2.5 rounded-xl bg-background border border-border" />
             <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} placeholder="Email" className="w-full px-4 py-2.5 rounded-xl bg-background border border-border" />
             <input required value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={40} placeholder="Phone number" className="w-full px-4 py-2.5 rounded-xl bg-background border border-border" />
+            {userId && savedAddresses && savedAddresses.length > 0 && (
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-muted-foreground">Use a saved address</label>
+                <select
+                  value={selectedAddrId}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    setSelectedAddrId(id);
+                    if (id === "") {
+                      setAddress("");
+                    } else {
+                      const a = savedAddresses.find((x: any) => x.id === id);
+                      if (a) applyAddress(a);
+                    }
+                  }}
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border"
+                >
+                  <option value="">Enter a new address…</option>
+                  {savedAddresses.map((a: any) => (
+                    <option key={a.id} value={a.id}>
+                      {(a.label ? `${a.label} — ` : "") + [a.line1, a.city, a.country].filter(Boolean).join(", ")}
+                      {a.is_default ? " (default)" : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <AddressAutocomplete value={address} onChange={setAddress} required placeholder="Delivery address" rows={3} />
             <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} placeholder="Notes (optional)" rows={2} className="w-full px-4 py-2.5 rounded-xl bg-background border border-border resize-none" />
 
