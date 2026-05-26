@@ -1627,6 +1627,7 @@ function ProductsAdmin() {
                               {PRODUCT_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                             </select>
                             <input type="number" min="0" step="1" value={e.stock} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, stock: ev.target.value } }))} placeholder="Stock (blank = unlimited)" className="px-3 py-2 rounded-lg bg-background border border-border" />
+                            <input type="number" step="0.01" min="0" value={e.discountPrice} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, discountPrice: ev.target.value } }))} placeholder="Discount / sale price (optional)" className="sm:col-span-2 px-3 py-2 rounded-lg bg-background border border-border" />
                           </div>
                           <input value={e.image} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, image: ev.target.value } }))} placeholder="Main image URL" className="px-3 py-2 rounded-lg bg-background border border-border" />
                           <MediaFilePicker accept="image/*" label="Pick main image from device" onAdd={(urls) => setEditing((s) => ({ ...s, [p.id]: { ...e, image: urls[0] ?? e.image } }))} />
