@@ -369,6 +369,7 @@ export type Database = {
           created_by: string | null
           deleted_at: string | null
           description: string | null
+          discount_price_cents: number | null
           id: string
           image: string | null
           images: string[]
@@ -385,6 +386,7 @@ export type Database = {
           created_by?: string | null
           deleted_at?: string | null
           description?: string | null
+          discount_price_cents?: number | null
           id?: string
           image?: string | null
           images?: string[]
@@ -401,6 +403,7 @@ export type Database = {
           created_by?: string | null
           deleted_at?: string | null
           description?: string | null
+          discount_price_cents?: number | null
           id?: string
           image?: string | null
           images?: string[]

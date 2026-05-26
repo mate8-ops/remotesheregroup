@@ -1393,6 +1393,7 @@ function TrackingEditor({
 type ProductForm = {
   name: string;
   price: string;
+  discountPrice: string;
   description: string;
   image: string;
   images: string;   // newline-separated additional image URLs
@@ -1405,6 +1406,7 @@ type ProductForm = {
 const EMPTY_FORM: ProductForm = {
   name: "",
   price: "",
+  discountPrice: "",
   description: "",
   image: "",
   images: "",
@@ -1455,9 +1457,11 @@ function ProductsAdmin() {
 
   const buildPatch = (v: ProductForm) => {
     const stockNum = v.stock.trim() === "" ? null : Math.max(0, Math.floor(Number(v.stock) || 0));
+    const discountNum = v.discountPrice.trim() === "" ? null : Math.max(0, parseFloat(v.discountPrice) || 0);
     return {
       name: v.name.trim().slice(0, 100),
       price: parseFloat(v.price) || 0,
+      discountPrice: discountNum,
       description: v.description.trim().slice(0, 5000) || undefined,
       category: (v.category || undefined) as ProductCategory | undefined,
       image: v.image.trim() || undefined,
@@ -1486,6 +1490,7 @@ function ProductsAdmin() {
       [p.id]: {
         name: p.name,
         price: String(p.price ?? ""),
+        discountPrice: p.discountPrice == null ? "" : String(p.discountPrice),
         description: p.description ?? "",
         image: p.image || "",
         images: joinLines(p.images),
@@ -1545,6 +1550,7 @@ function ProductsAdmin() {
         <form onSubmit={submit} className="bg-surface border border-border rounded-2xl p-6 mb-6 grid sm:grid-cols-2 gap-4">
           <input required maxLength={100} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Product name *" className="px-4 py-3 rounded-xl bg-background border border-border" />
           <input type="number" step="0.01" min="0" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="Price USD (optional)" className="px-4 py-3 rounded-xl bg-background border border-border" />
+          <input type="number" step="0.01" min="0" value={form.discountPrice} onChange={(e) => setForm({ ...form, discountPrice: e.target.value })} placeholder="Discount / sale price (optional)" className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border" />
           <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as ProductCategory | "" })} className="px-4 py-3 rounded-xl bg-background border border-border">
             <option value="">— No category (optional) —</option>
             {PRODUCT_CATEGORIES.map((c) => (
@@ -1621,6 +1627,7 @@ function ProductsAdmin() {
                               {PRODUCT_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                             </select>
                             <input type="number" min="0" step="1" value={e.stock} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, stock: ev.target.value } }))} placeholder="Stock (blank = unlimited)" className="px-3 py-2 rounded-lg bg-background border border-border" />
+                            <input type="number" step="0.01" min="0" value={e.discountPrice} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, discountPrice: ev.target.value } }))} placeholder="Discount / sale price (optional)" className="sm:col-span-2 px-3 py-2 rounded-lg bg-background border border-border" />
                           </div>
                           <input value={e.image} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, image: ev.target.value } }))} placeholder="Main image URL" className="px-3 py-2 rounded-lg bg-background border border-border" />
                           <MediaFilePicker accept="image/*" label="Pick main image from device" onAdd={(urls) => setEditing((s) => ({ ...s, [p.id]: { ...e, image: urls[0] ?? e.image } }))} />
@@ -1647,7 +1654,15 @@ function ProductsAdmin() {
                           )}
                         </div>
                         <p className="font-bold text-sm leading-tight break-words">{p.name}</p>
-                        <p className="text-accent font-bold text-sm mt-1">${(p.price ?? 0).toFixed(2)} {p.url && <span className="ml-1 text-[9px] text-muted-foreground uppercase">link</span>}</p>
+                        {p.discountPrice != null && p.discountPrice < p.price ? (
+                          <p className="text-sm mt-1">
+                            <span className="text-accent font-bold">${p.discountPrice.toFixed(2)}</span>
+                            <span className="ml-2 text-muted-foreground line-through">${p.price.toFixed(2)}</span>
+                            {p.url && <span className="ml-1 text-[9px] text-muted-foreground uppercase">link</span>}
+                          </p>
+                        ) : (
+                          <p className="text-accent font-bold text-sm mt-1">${(p.price ?? 0).toFixed(2)} {p.url && <span className="ml-1 text-[9px] text-muted-foreground uppercase">link</span>}</p>
+                        )}
                         <p className="text-[10px] text-muted-foreground mt-1">
                           Stock: {p.stock == null ? "Unlimited" : p.stock === 0 ? <span className="text-destructive font-bold">Out of stock</span> : p.stock}
                         </p>

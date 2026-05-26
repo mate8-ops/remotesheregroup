@@ -117,7 +117,14 @@ function ShopPage() {
                 <div className="p-1.5 sm:p-5">
                   <p className="hidden sm:block text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-1">{p.category}</p>
                   <h3 className="font-bold text-[11px] sm:text-lg leading-tight line-clamp-2 mb-1">{p.name}</h3>
-                  <p className="text-accent font-bold text-xs sm:text-base mb-0 sm:mb-2">${p.price.toFixed(2)}</p>
+                  {p.discountPrice != null && p.discountPrice < p.price ? (
+                    <p className="text-xs sm:text-base mb-0 sm:mb-2">
+                      <span className="text-accent font-bold">${p.discountPrice.toFixed(2)}</span>
+                      <span className="ml-2 text-muted-foreground line-through font-semibold">${p.price.toFixed(2)}</span>
+                    </p>
+                  ) : (
+                    <p className="text-accent font-bold text-xs sm:text-base mb-0 sm:mb-2">${p.price.toFixed(2)}</p>
+                  )}
                   <p className="hidden sm:block text-sm text-muted-foreground line-clamp-2">{p.description}</p>
                   <p className="hidden sm:block mt-4 text-sm font-semibold text-accent">View details →</p>
                 </div>

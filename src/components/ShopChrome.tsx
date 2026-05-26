@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Menu, ShoppingCart, LogOut, User as UserIcon, Bell } from "lucide-react";
+import { Menu, ShoppingCart, LogOut, User as UserIcon, Bell, Settings } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { PRODUCT_CATEGORIES } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
@@ -129,8 +129,8 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                 <Menu className="size-5" />
               </button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-full sm:max-w-sm bg-surface border-l border-border overflow-y-auto p-0">
-              <div className="p-6 border-b border-border flex items-center gap-2.5">
+            <SheetContent side="right" className="w-full sm:max-w-sm bg-surface border-l border-border overflow-y-auto overscroll-contain p-0 flex flex-col">
+              <div className="p-6 border-b border-border flex items-center gap-2.5 shrink-0">
                 <img src={logoMark} alt="Remote Sphere Group logo" width={56} height={56} className="size-14 object-contain" />
                 <span className="font-display text-lg font-bold italic tracking-tight">REMOTE SPHERE GROUP</span>
               </div>
@@ -156,6 +156,11 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                       <li><Link to="/profile" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Profile</Link></li>
                       <li><Link to="/applications" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">My applications</Link></li>
                       <li><Link to="/addresses" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Delivery addresses</Link></li>
+                      <li>
+                        <Link to="/profile" onClick={() => setOpen(false)} className="flex items-center gap-2 py-2 text-base font-semibold hover:text-accent">
+                          <Settings className="size-4" /> Settings
+                        </Link>
+                      </li>
                       {isSeller && (
                         <li><Link to="/sell" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold text-accent hover:opacity-80">Add products</Link></li>
                       )}

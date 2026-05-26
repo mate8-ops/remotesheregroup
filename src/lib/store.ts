@@ -22,6 +22,8 @@ export type Product = {
   id: string;
   name: string;
   price: number;
+  /** Optional sale price. When set, this is the price charged to shoppers; `price` is shown crossed out. */
+  discountPrice?: number | null;
   description?: string;
   category?: ProductCategory;
   image?: string;
@@ -31,6 +33,12 @@ export type Product = {
   url?: string;
   createdBy?: string | null;
 };
+
+/** Effective price shoppers pay: discount price if set & lower, else regular price. */
+export function effectivePrice(p: { price: number; discountPrice?: number | null }) {
+  const d = p.discountPrice;
+  return d != null && d >= 0 && d < p.price ? d : p.price;
+}
 
 
 export type Job = {
@@ -133,6 +141,7 @@ function rowToProduct(r: any): Product {
     id: r.id,
     name: r.name,
     price: (r.price_cents ?? 0) / 100,
+    discountPrice: r.discount_price_cents == null ? null : r.discount_price_cents / 100,
     description: r.description ?? undefined,
     category: (r.category ?? undefined) as ProductCategory | undefined,
     image: r.image ?? undefined,
@@ -148,6 +157,8 @@ function productToRow(p: Partial<Omit<Product, "id">>) {
   const row: Record<string, any> = {};
   if (p.name !== undefined) row.name = p.name;
   if (p.price !== undefined) row.price_cents = Math.round((p.price || 0) * 100);
+  if (p.discountPrice !== undefined)
+    row.discount_price_cents = p.discountPrice == null ? null : Math.round(p.discountPrice * 100);
   if (p.description !== undefined) row.description = p.description ?? null;
   if (p.category !== undefined) row.category = p.category ?? null;
   if (p.image !== undefined) row.image = p.image ?? null;
