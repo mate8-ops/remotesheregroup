@@ -141,6 +141,7 @@ function rowToProduct(r: any): Product {
     id: r.id,
     name: r.name,
     price: (r.price_cents ?? 0) / 100,
+    discountPrice: r.discount_price_cents == null ? null : r.discount_price_cents / 100,
     description: r.description ?? undefined,
     category: (r.category ?? undefined) as ProductCategory | undefined,
     image: r.image ?? undefined,
@@ -156,6 +157,8 @@ function productToRow(p: Partial<Omit<Product, "id">>) {
   const row: Record<string, any> = {};
   if (p.name !== undefined) row.name = p.name;
   if (p.price !== undefined) row.price_cents = Math.round((p.price || 0) * 100);
+  if (p.discountPrice !== undefined)
+    row.discount_price_cents = p.discountPrice == null ? null : Math.round(p.discountPrice * 100);
   if (p.description !== undefined) row.description = p.description ?? null;
   if (p.category !== undefined) row.category = p.category ?? null;
   if (p.image !== undefined) row.image = p.image ?? null;
