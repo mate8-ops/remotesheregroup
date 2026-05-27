@@ -213,6 +213,78 @@ if (typeof window !== "undefined") {
   }
 }
 
+// ----- Lazy product image loader -----
+// The list query no longer fetches the (possibly huge base64) `image` column.
+// Cards call useProductImage(id) which batches requests across the tick and
+// caches results so each image is fetched exactly once per session.
+const imageCache = new Map<string, string | null>();
+const imageWaiters = new Map<string, ((v: string | null) => void)[]>();
+let imageQueue = new Set<string>();
+let imageFlushTimer: ReturnType<typeof setTimeout> | null = null;
+
+async function flushImageQueue() {
+  imageFlushTimer = null;
+  const ids = Array.from(imageQueue);
+  imageQueue = new Set();
+  if (!ids.length) return;
+  // chunk to keep response sizes sane
+  const CHUNK = 12;
+  for (let i = 0; i < ids.length; i += CHUNK) {
+    const slice = ids.slice(i, i + CHUNK);
+    try {
+      const { data, error } = await supabase
+        .from("products")
+        .select("id,image")
+        .in("id", slice);
+      if (error) throw error;
+      const got = new Map<string, string | null>();
+      (data ?? []).forEach((r: any) => got.set(r.id, r.image ?? null));
+      for (const id of slice) {
+        const v = got.has(id) ? got.get(id)! : null;
+        imageCache.set(id, v);
+        const ws = imageWaiters.get(id);
+        imageWaiters.delete(id);
+        ws?.forEach((fn) => fn(v));
+      }
+    } catch (e) {
+      console.warn("[products] image batch failed", e);
+      for (const id of slice) {
+        const ws = imageWaiters.get(id);
+        imageWaiters.delete(id);
+        ws?.forEach((fn) => fn(null));
+      }
+    }
+  }
+}
+
+function requestImage(id: string): Promise<string | null> {
+  if (imageCache.has(id)) return Promise.resolve(imageCache.get(id)!);
+  return new Promise((resolve) => {
+    const arr = imageWaiters.get(id) ?? [];
+    arr.push(resolve);
+    imageWaiters.set(id, arr);
+    imageQueue.add(id);
+    if (!imageFlushTimer) imageFlushTimer = setTimeout(flushImageQueue, 60);
+  });
+}
+
+export function useProductImage(id: string | undefined): string | null | undefined {
+  const [src, setSrc] = useState<string | null | undefined>(() =>
+    id && imageCache.has(id) ? imageCache.get(id)! : undefined,
+  );
+  useEffect(() => {
+    if (!id) { setSrc(null); return; }
+    if (imageCache.has(id)) { setSrc(imageCache.get(id)!); return; }
+    let cancelled = false;
+    setSrc(undefined);
+    requestImage(id).then((v) => { if (!cancelled) setSrc(v); });
+    return () => { cancelled = true; };
+  }, [id]);
+  return src;
+}
+
+
+
 
 function rowToProduct(r: any): Product {
   return {
