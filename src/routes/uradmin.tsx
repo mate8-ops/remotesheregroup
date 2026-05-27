@@ -284,6 +284,12 @@ function AdminPage() {
             </form>
           ) : (
             <form onSubmit={onLogin} className="space-y-3">
+              {!hasSession && (
+                <div className="text-xs p-3 rounded-lg bg-accent/10 border border-accent/30 text-foreground">
+                  You must sign in with your email & password first, then enter the access key here to be granted admin.
+                  <button type="button" onClick={() => setMode("password")} className="ml-1 font-bold text-accent hover:underline">Switch to sign in</button>
+                </div>
+              )}
               <SecretInput
                 value={key}
                 onChange={setKey}
@@ -291,7 +297,7 @@ function AdminPage() {
                 autoFocus
               />
               {error && <p className="text-sm text-destructive">{error}</p>}
-              <button type="submit" disabled={verifying} className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-60">
+              <button type="submit" disabled={verifying || !hasSession} className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-60">
                 {verifying ? "Checking…" : "Enter"}
               </button>
             </form>
