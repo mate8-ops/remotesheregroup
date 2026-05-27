@@ -543,6 +543,27 @@ export const requestAdminOwnerReset = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const email = data.email.trim().toLowerCase();
+
+    // Restrict redirectTo to the app's own origins to prevent open-redirect
+    // theft of password-recovery tokens. If the client-supplied URL is not
+    // on an allowlisted origin, fall back to the canonical app reset page.
+    const ALLOWED_ORIGINS = new Set([
+      "https://remotespheregroup.com",
+      "https://www.remotespheregroup.com",
+      "https://remotesheregroup.lovable.app",
+    ]);
+    let safeRedirect = "https://remotespheregroup.com/reset-password";
+    try {
+      const u = new URL(data.redirectTo);
+      const originOk =
+        ALLOWED_ORIGINS.has(u.origin) ||
+        u.hostname.endsWith(".lovable.app") ||
+        u.hostname.endsWith(".lovable.dev");
+      if (originOk) safeRedirect = u.toString();
+    } catch {
+      // keep fallback
+    }
+
     const { data: row } = await supabaseAdmin
       .from("admin_settings")
       .select("owner_email")
@@ -551,7 +572,7 @@ export const requestAdminOwnerReset = createServerFn({ method: "POST" })
     const match = !!row?.owner_email && row.owner_email.toLowerCase() === email;
     if (match) {
       try {
-        await supabaseAdmin.auth.resetPasswordForEmail(email, { redirectTo: data.redirectTo });
+        await supabaseAdmin.auth.resetPasswordForEmail(email, { redirectTo: safeRedirect });
       } catch (e) {
         console.error("[admin] reset email failed", e);
       }
