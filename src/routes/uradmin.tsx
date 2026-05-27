@@ -31,6 +31,7 @@ import {
 import { adminSendNotification } from "@/lib/notifications.functions";
 import { listAllPurchaseRequests, updatePurchaseRequestStatus, deletePurchaseRequest, updatePurchaseRequestTracking } from "@/lib/purchase-requests.functions";
 import { adminListSellers, adminGrantSeller, adminRevokeSeller, adminListSellersDetailed, adminAddSellerByEmail } from "@/lib/sellers.functions";
+import { migrateProductImagesToStorage } from "@/lib/migrate-images.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useIsSeller, useUserRoles } from "@/lib/useUserRoles";
 import { useAuth } from "@/lib/auth";
