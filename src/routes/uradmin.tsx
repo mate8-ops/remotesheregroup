@@ -136,6 +136,7 @@ function AdminPage() {
   const [hasSession, setHasSession] = useState(false);
 
   const verify = useServerFn(verifyAdminKey);
+  const signInWithKey = useServerFn(signInAdminWithAccessKey);
   const requestOwnerReset = useServerFn(requestAdminOwnerReset);
   const fetchKeyIfAdmin = useServerFn(getAccessKeyIfAdmin);
 
