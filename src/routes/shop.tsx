@@ -117,8 +117,8 @@ function ShopPage() {
                 key={p.id}
                 to="/shop/$productId"
                 params={{ productId: p.id }}
-                style={{ animationDelay: `${Math.min(idx, 12) * 60}ms` }}
-                className="group bg-surface border border-border rounded-lg sm:rounded-2xl overflow-hidden hover:border-accent/40 hover:shadow-lg transition-all animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both"
+                style={{ animationDelay: `${Math.min(idx, 10) * 25}ms` }}
+                className="group bg-surface border border-border rounded-lg sm:rounded-2xl overflow-hidden hover:border-accent/40 hover:shadow-lg transition-all animate-in fade-in slide-in-from-bottom-3 duration-300 fill-mode-both"
               >
                 {p.image ? (
                   <img src={p.image} alt={p.name} className="w-full aspect-square object-cover group-hover:scale-[1.02] transition-transform" />
