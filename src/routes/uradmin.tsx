@@ -1767,7 +1767,7 @@ function ProductsAdmin() {
                       <RevealOnScroll key={p.id} delay={Math.min(idx, 8) * 60}>
                         <div className="bg-surface border border-border rounded-xl p-3 flex flex-col h-full">
                           <div className="aspect-square w-full rounded-lg overflow-hidden bg-muted mb-3 relative">
-                            {p.image ? <img src={p.image} alt="" className="w-full h-full object-cover" /> : null}
+                            <AdminProductThumb id={p.id} />
                             {galleryCount > 1 && (
                               <span className="absolute top-2 right-2 text-[10px] font-bold bg-black/60 text-white px-2 py-0.5 rounded-full">+{galleryCount - 1}</span>
                             )}
