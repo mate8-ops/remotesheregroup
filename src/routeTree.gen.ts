@@ -13,7 +13,6 @@ import { Route as UradminRouteImport } from './routes/uradmin'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as TermsRouteImport } from './routes/terms'
-import { Route as SignupRouteImport } from './routes/signup'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as ShippingPolicyRouteImport } from './routes/shipping-policy'
 import { Route as SellRouteImport } from './routes/sell'
@@ -62,11 +61,6 @@ const TrackRoute = TrackRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SignupRoute = SignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShopRoute = ShopRouteImport.update({
@@ -239,7 +233,6 @@ export interface FileRoutesByFullPath {
   '/sell': typeof SellRoute
   '/shipping-policy': typeof ShippingPolicyRoute
   '/shop': typeof ShopRouteWithChildren
-  '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -275,7 +268,6 @@ export interface FileRoutesByTo {
   '/sell': typeof SellRoute
   '/shipping-policy': typeof ShippingPolicyRoute
   '/shop': typeof ShopRouteWithChildren
-  '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -312,7 +304,6 @@ export interface FileRoutesById {
   '/sell': typeof SellRoute
   '/shipping-policy': typeof ShippingPolicyRoute
   '/shop': typeof ShopRouteWithChildren
-  '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -350,7 +341,6 @@ export interface FileRouteTypes {
     | '/sell'
     | '/shipping-policy'
     | '/shop'
-    | '/signup'
     | '/terms'
     | '/track'
     | '/unsubscribe'
@@ -386,7 +376,6 @@ export interface FileRouteTypes {
     | '/sell'
     | '/shipping-policy'
     | '/shop'
-    | '/signup'
     | '/terms'
     | '/track'
     | '/unsubscribe'
@@ -422,7 +411,6 @@ export interface FileRouteTypes {
     | '/sell'
     | '/shipping-policy'
     | '/shop'
-    | '/signup'
     | '/terms'
     | '/track'
     | '/unsubscribe'
@@ -459,7 +447,6 @@ export interface RootRouteChildren {
   SellRoute: typeof SellRoute
   ShippingPolicyRoute: typeof ShippingPolicyRoute
   ShopRoute: typeof ShopRouteWithChildren
-  SignupRoute: typeof SignupRoute
   TermsRoute: typeof TermsRoute
   TrackRoute: typeof TrackRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
@@ -502,13 +489,6 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/signup': {
-      id: '/signup'
-      path: '/signup'
-      fullPath: '/signup'
-      preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shop': {
@@ -758,7 +738,6 @@ const rootRouteChildren: RootRouteChildren = {
   SellRoute: SellRoute,
   ShippingPolicyRoute: ShippingPolicyRoute,
   ShopRoute: ShopRouteWithChildren,
-  SignupRoute: SignupRoute,
   TermsRoute: TermsRoute,
   TrackRoute: TrackRoute,
   UnsubscribeRoute: UnsubscribeRoute,
@@ -775,3 +754,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
