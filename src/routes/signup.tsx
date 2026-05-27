@@ -147,9 +147,10 @@ function SignupPage() {
               </button>
             </div>
           </label>
+          <HumanCaptcha verified={captchaOk} onChange={setCaptchaOk} />
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || !captchaOk}
             className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-60"
           >
             {loading ? "Creating account..." : "Create account"}
