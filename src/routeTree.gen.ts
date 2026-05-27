@@ -15,6 +15,7 @@ import { Route as TrackRouteImport } from './routes/track'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as ShippingPolicyRouteImport } from './routes/shipping-policy'
+import { Route as SellnowRouteImport } from './routes/sellnow'
 import { Route as SellRouteImport } from './routes/sell'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
@@ -71,6 +72,11 @@ const ShopRoute = ShopRouteImport.update({
 const ShippingPolicyRoute = ShippingPolicyRouteImport.update({
   id: '/shipping-policy',
   path: '/shipping-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SellnowRoute = SellnowRouteImport.update({
+  id: '/sellnow',
+  path: '/sellnow',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SellRoute = SellRouteImport.update({
@@ -231,6 +237,7 @@ export interface FileRoutesByFullPath {
   '/refund-policy': typeof RefundPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sell': typeof SellRoute
+  '/sellnow': typeof SellnowRoute
   '/shipping-policy': typeof ShippingPolicyRoute
   '/shop': typeof ShopRouteWithChildren
   '/terms': typeof TermsRoute
@@ -266,6 +273,7 @@ export interface FileRoutesByTo {
   '/refund-policy': typeof RefundPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sell': typeof SellRoute
+  '/sellnow': typeof SellnowRoute
   '/shipping-policy': typeof ShippingPolicyRoute
   '/shop': typeof ShopRouteWithChildren
   '/terms': typeof TermsRoute
@@ -302,6 +310,7 @@ export interface FileRoutesById {
   '/refund-policy': typeof RefundPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sell': typeof SellRoute
+  '/sellnow': typeof SellnowRoute
   '/shipping-policy': typeof ShippingPolicyRoute
   '/shop': typeof ShopRouteWithChildren
   '/terms': typeof TermsRoute
@@ -339,6 +348,7 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/reset-password'
     | '/sell'
+    | '/sellnow'
     | '/shipping-policy'
     | '/shop'
     | '/terms'
@@ -374,6 +384,7 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/reset-password'
     | '/sell'
+    | '/sellnow'
     | '/shipping-policy'
     | '/shop'
     | '/terms'
@@ -409,6 +420,7 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/reset-password'
     | '/sell'
+    | '/sellnow'
     | '/shipping-policy'
     | '/shop'
     | '/terms'
@@ -445,6 +457,7 @@ export interface RootRouteChildren {
   RefundPolicyRoute: typeof RefundPolicyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SellRoute: typeof SellRoute
+  SellnowRoute: typeof SellnowRoute
   ShippingPolicyRoute: typeof ShippingPolicyRoute
   ShopRoute: typeof ShopRouteWithChildren
   TermsRoute: typeof TermsRoute
@@ -503,6 +516,13 @@ declare module '@tanstack/react-router' {
       path: '/shipping-policy'
       fullPath: '/shipping-policy'
       preLoaderRoute: typeof ShippingPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sellnow': {
+      id: '/sellnow'
+      path: '/sellnow'
+      fullPath: '/sellnow'
+      preLoaderRoute: typeof SellnowRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sell': {
@@ -736,6 +756,7 @@ const rootRouteChildren: RootRouteChildren = {
   RefundPolicyRoute: RefundPolicyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SellRoute: SellRoute,
+  SellnowRoute: SellnowRoute,
   ShippingPolicyRoute: ShippingPolicyRoute,
   ShopRoute: ShopRouteWithChildren,
   TermsRoute: TermsRoute,
