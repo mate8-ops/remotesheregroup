@@ -50,7 +50,9 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
       .eq("id", user.id)
       .maybeSingle()
       .then(({ data }) => {
-        if (!cancelled && data) setProfile(data as any);
+        if (!cancelled && data) {
+          setProfile(data as { full_name: string | null; avatar_url: string | null });
+        }
       });
     return () => {
       cancelled = true;
