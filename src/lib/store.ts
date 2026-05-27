@@ -480,8 +480,8 @@ if (typeof window !== "undefined") {
   // Silent background refresh — keeps data fresh without unmounting the page.
   const silentRefresh = () => {
     if (document.hidden) return;
-    void refreshProducts();
-    void refreshApplications();
+    void loadProductsOnce(false);
+    void refreshApplications(false);
   };
   // Refresh when the tab regains focus / becomes visible.
   window.addEventListener("focus", silentRefresh);
