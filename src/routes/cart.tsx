@@ -121,12 +121,15 @@ function CartPage() {
                   <div className="p-2">
                     <StripeEmbeddedCheckout
                       items={items.map((i) => ({
+                        productId: i.productId,
                         name: i.name,
                         amountCents: Math.round(i.price * 100),
                         quantity: i.qty,
                         image: i.image,
                       }))}
                       customerEmail={user?.email ?? ""}
+                      customerName={(user as any)?.user_metadata?.full_name ?? ""}
+                      userId={user?.id ?? ""}
                       returnUrl={`${window.location.origin}/checkout/return?session_id={CHECKOUT_SESSION_ID}`}
                     />
                   </div>
