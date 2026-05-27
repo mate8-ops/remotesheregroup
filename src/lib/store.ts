@@ -132,9 +132,44 @@ function write<T>(key: string, items: T[]) {
 }
 
 // ============= PRODUCTS (cloud) =============
-let productsCache: Product[] = [];
-let productsLoaded = false;
+const PRODUCTS_CACHE_KEY = "rpg_products_cache_v1";
+
+function readCachedProducts(): Product[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(PRODUCTS_CACHE_KEY);
+    return raw ? (JSON.parse(raw) as Product[]) : [];
+  } catch { return []; }
+}
+function writeCachedProducts(items: Product[]) {
+  if (typeof window === "undefined") return;
+  try { localStorage.setItem(PRODUCTS_CACHE_KEY, JSON.stringify(items)); } catch {}
+}
+
+let productsCache: Product[] = readCachedProducts();
+let productsLoaded = productsCache.length > 0;
 let productsLoading: Promise<void> | null = null;
+
+// Kick off a background fetch immediately so products are ready by the time
+// the user navigates to /shop (instead of waiting for the route to mount).
+if (typeof window !== "undefined") {
+  productsLoading = (async () => {
+    try {
+      const { data, error } = await supabase
+        .from("products")
+        .select("id,name,price_cents,discount_price_cents,description,category,image,stock,url,created_by,created_at")
+        .is("deleted_at", null)
+        .order("created_at", { ascending: false });
+      if (error) { console.error("[products] preload", error); return; }
+      productsCache = (data ?? []).map(rowToProduct);
+      productsLoaded = true;
+      writeCachedProducts(productsCache);
+      emit();
+    } finally {
+      productsLoading = null;
+    }
+  })();
+}
 
 function rowToProduct(r: any): Product {
   return {
@@ -185,6 +220,7 @@ async function refreshProducts() {
   if (error) { console.error("[products] refresh", error); return; }
   productsCache = (data ?? []).map(rowToProduct);
   productsLoaded = true;
+  writeCachedProducts(productsCache);
   emit();
 }
 
