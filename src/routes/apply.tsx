@@ -239,6 +239,8 @@ function ApplyPage() {
               <p className="text-xs text-muted-foreground text-right mt-1">{form.reason.length} / 2000</p>
             </Field>
 
+            <HumanCaptcha verified={captchaOk} onChange={setCaptchaOk} />
+
             {submitErr && <p className="text-sm text-destructive">{submitErr}</p>}
 
             <button
