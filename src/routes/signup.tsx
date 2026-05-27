@@ -4,6 +4,7 @@ import { z } from "zod";
 import { Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
+import { HumanCaptcha } from "@/components/HumanCaptcha";
 
 export const Route = createFileRoute("/signup")({
   validateSearch: (s: Record<string, unknown>) => ({
