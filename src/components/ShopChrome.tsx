@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Menu, ShoppingCart, LogOut, User as UserIcon, Bell, Settings, Shield } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { PRODUCT_CATEGORIES } from "@/lib/store";
+import { ADMIN_SESSION_KEY } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import { cart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,6 +25,8 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
   const [profile, setProfile] = useState<{ full_name: string | null; avatar_url: string | null } | null>(null);
   const { isSeller } = useIsSeller();
   const { isAdmin } = useIsAdmin();
+  const [hasAdminSession, setHasAdminSession] = useState(false);
+  const canSeeAdminMenu = isAdmin || hasAdminSession;
 
   useEffect(() => {
     const uid = user?.id ?? "guest";
@@ -44,6 +47,14 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
       .then(({ data }) => { if (!cancelled && data) setProfile(data as any); });
     return () => { cancelled = true; };
   }, [user]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sync = () => setHasAdminSession(sessionStorage.getItem(ADMIN_SESSION_KEY) === "1");
+    sync();
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, [open]);
 
   return (
     <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
@@ -110,12 +121,12 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                 <Menu className="size-5" />
               </button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-full sm:max-w-sm bg-surface border-l border-border overflow-y-auto overscroll-contain p-0 flex flex-col">
+            <SheetContent side="right" className="w-full sm:max-w-sm bg-surface border-l border-border p-0 flex max-h-dvh flex-col overflow-hidden">
               <div className="p-6 border-b border-border flex items-center gap-2.5 shrink-0">
                 <img src={logoMark} alt="Remote Sphere Group logo" width={56} height={56} className="size-14 object-contain" />
                 <span className="font-display text-lg font-bold italic tracking-tight">REMOTE SPHERE GROUP</span>
               </div>
-              <div className="p-6 space-y-8">
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-6 space-y-8">
                 <div>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Menu</h3>
                   <ul className="space-y-1">
@@ -143,11 +154,11 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                     </ul>
                   </div>
                 )}
-                {isAdmin && (
+                {canSeeAdminMenu && (
                   <div>
                     <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-1.5"><Shield className="size-3.5" /> Admin</h3>
                     <ul className="space-y-1">
-                      <li><Link to="/uradmin" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold text-accent hover:opacity-80 flex items-center gap-2"><Settings className="size-4" /> Settings & admin dashboard</Link></li>
+                      <li><Link to="/uradmin" onClick={() => setOpen(false)} className="flex items-center gap-2 py-2 text-base font-semibold text-accent hover:opacity-80"><Settings className="size-4 shrink-0" /> <span>Settings & admin dashboard</span></Link></li>
                     </ul>
                   </div>
                 )}
