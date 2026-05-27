@@ -136,7 +136,7 @@ function ProfilePage() {
 
   const referralUrl =
     profile?.referral_code && typeof window !== "undefined"
-      ? `${window.location.origin}/signup?ref=${profile.referral_code}`
+      ? `${window.location.origin}/?ref=${profile.referral_code}`
       : "";
 
   const copyReferral = async () => {
