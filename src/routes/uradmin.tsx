@@ -30,7 +30,7 @@ import {
 } from "@/lib/admin.functions";
 import { adminSendNotification } from "@/lib/notifications.functions";
 import { listAllPurchaseRequests, updatePurchaseRequestStatus, deletePurchaseRequest, updatePurchaseRequestTracking } from "@/lib/purchase-requests.functions";
-import { adminListSellers, adminGrantSeller, adminRevokeSeller, adminListSellersDetailed } from "@/lib/sellers.functions";
+import { adminListSellers, adminGrantSeller, adminRevokeSeller, adminListSellersDetailed, adminAddSellerByEmail } from "@/lib/sellers.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useIsSeller, useUserRoles } from "@/lib/useUserRoles";
 import { useAuth } from "@/lib/auth";
