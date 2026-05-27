@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { applicationsStore, jobsStore, DEFAULT_JOB_OPTIONS, type Job } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import logoMark from "@/assets/logo-remotesphere.png";
+import { HumanCaptcha } from "@/components/HumanCaptcha";
 
 export const Route = createFileRoute("/apply")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -45,6 +46,7 @@ function ApplyPage() {
   const [form, setForm] = useState<FormState>(INITIAL);
   const [submitting, setSubmitting] = useState(false);
   const [submitErr, setSubmitErr] = useState<string | null>(null);
+  const [captchaOk, setCaptchaOk] = useState(false);
 
   useEffect(() => {
     const sync = () => setCustom(jobsStore.list());
@@ -77,6 +79,7 @@ function ApplyPage() {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!valid || submitting) return;
+    if (!captchaOk) { setSubmitErr("Please complete the human verification."); return; }
     const selected = allRoles.find((r) => r.id === form.roleId);
     if (!selected) return;
     setSubmitting(true);
@@ -236,11 +239,13 @@ function ApplyPage() {
               <p className="text-xs text-muted-foreground text-right mt-1">{form.reason.length} / 2000</p>
             </Field>
 
+            <HumanCaptcha verified={captchaOk} onChange={setCaptchaOk} />
+
             {submitErr && <p className="text-sm text-destructive">{submitErr}</p>}
 
             <button
               type="submit"
-              disabled={!valid || submitting}
+              disabled={!valid || submitting || !captchaOk}
               className="w-full px-8 py-3 rounded-xl bg-accent text-accent-foreground font-bold text-sm hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {submitting ? "Submitting…" : "Submit application"}

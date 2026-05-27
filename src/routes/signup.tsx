@@ -4,6 +4,7 @@ import { z } from "zod";
 import { Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
+import { HumanCaptcha } from "@/components/HumanCaptcha";
 
 export const Route = createFileRoute("/signup")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -33,10 +34,12 @@ function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [showPw, setShowPw] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [captchaOk, setCaptchaOk] = useState(false);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr(null);
+    if (!captchaOk) { setErr("Please complete the human verification."); return; }
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
       setErr(parsed.error.issues[0].message);
@@ -144,9 +147,10 @@ function SignupPage() {
               </button>
             </div>
           </label>
+          <HumanCaptcha verified={captchaOk} onChange={setCaptchaOk} />
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || !captchaOk}
             className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-60"
           >
             {loading ? "Creating account..." : "Create account"}

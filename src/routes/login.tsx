@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
+import { HumanCaptcha } from "@/components/HumanCaptcha";
 
 export const Route = createFileRoute("/login")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -19,10 +20,12 @@ function LoginPage() {
   const [showPw, setShowPw] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [captchaOk, setCaptchaOk] = useState(false);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr(null);
+    if (!captchaOk) { setErr("Please complete the human verification."); return; }
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({
       email: form.email.trim(),
@@ -78,9 +81,10 @@ function LoginPage() {
               </button>
             </div>
           </label>
+          <HumanCaptcha verified={captchaOk} onChange={setCaptchaOk} />
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || !captchaOk}
             className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-60"
           >
             {loading ? "Signing in..." : "Sign in"}
