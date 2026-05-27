@@ -131,10 +131,18 @@ function AdminPage() {
   const [pwPassword, setPwPassword] = useState("");
   const [pwBusy, setPwBusy] = useState(false);
   const [pwError, setPwError] = useState("");
+  const [hasSession, setHasSession] = useState(false);
 
   const verify = useServerFn(verifyAdminKey);
   const requestOwnerReset = useServerFn(requestAdminOwnerReset);
   const fetchKeyIfAdmin = useServerFn(getAccessKeyIfAdmin);
+
+  useEffect(() => {
+    let alive = true;
+    supabase.auth.getSession().then(({ data }) => { if (alive) setHasSession(!!data.session?.user); });
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setHasSession(!!s?.user));
+    return () => { alive = false; sub.subscription.unsubscribe(); };
+  }, []);
 
   const tryAutoAdmit = async () => {
     const { data: sess } = await supabase.auth.getSession();
