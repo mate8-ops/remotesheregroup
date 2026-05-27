@@ -88,7 +88,7 @@ function SecretInput({
   );
 }
 
-export const Route = createFileRoute("/admin")({
+export const Route = createFileRoute("/uradmin")({
   head: () => ({
     meta: [
       { title: "Admin — Remote Sphere Group" },

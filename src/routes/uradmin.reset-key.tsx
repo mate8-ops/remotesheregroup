@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { setAccessKeyAsOwner } from "@/lib/admin.functions";
 import { setAdminKey } from "@/lib/store";
 
-export const Route = createFileRoute("/admin/reset-key")({
+export const Route = createFileRoute("/uradmin/reset-key")({
   head: () => ({ meta: [{ title: "Reset admin access key" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: ResetKeyPage,
 });
