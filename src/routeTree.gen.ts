@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as UradminRouteImport } from './routes/uradmin'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
-import { Route as TrackRouteImport } from './routes/track'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as ShippingPolicyRouteImport } from './routes/shipping-policy'
@@ -53,11 +52,6 @@ const UradminRoute = UradminRouteImport.update({
 const UnsubscribeRoute = UnsubscribeRouteImport.update({
   id: '/unsubscribe',
   path: '/unsubscribe',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TrackRoute = TrackRouteImport.update({
-  id: '/track',
-  path: '/track',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -247,7 +241,6 @@ export interface FileRoutesByFullPath {
   '/shipping-policy': typeof ShippingPolicyRoute
   '/shop': typeof ShopRouteWithChildren
   '/terms': typeof TermsRoute
-  '/track': typeof TrackRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/uradmin': typeof UradminRouteWithChildren
   '/checkout/return': typeof CheckoutReturnRoute
@@ -284,7 +277,6 @@ export interface FileRoutesByTo {
   '/shipping-policy': typeof ShippingPolicyRoute
   '/shop': typeof ShopRouteWithChildren
   '/terms': typeof TermsRoute
-  '/track': typeof TrackRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/uradmin': typeof UradminRouteWithChildren
   '/checkout/return': typeof CheckoutReturnRoute
@@ -322,7 +314,6 @@ export interface FileRoutesById {
   '/shipping-policy': typeof ShippingPolicyRoute
   '/shop': typeof ShopRouteWithChildren
   '/terms': typeof TermsRoute
-  '/track': typeof TrackRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/uradmin': typeof UradminRouteWithChildren
   '/checkout/return': typeof CheckoutReturnRoute
@@ -361,7 +352,6 @@ export interface FileRouteTypes {
     | '/shipping-policy'
     | '/shop'
     | '/terms'
-    | '/track'
     | '/unsubscribe'
     | '/uradmin'
     | '/checkout/return'
@@ -398,7 +388,6 @@ export interface FileRouteTypes {
     | '/shipping-policy'
     | '/shop'
     | '/terms'
-    | '/track'
     | '/unsubscribe'
     | '/uradmin'
     | '/checkout/return'
@@ -435,7 +424,6 @@ export interface FileRouteTypes {
     | '/shipping-policy'
     | '/shop'
     | '/terms'
-    | '/track'
     | '/unsubscribe'
     | '/uradmin'
     | '/checkout/return'
@@ -473,7 +461,6 @@ export interface RootRouteChildren {
   ShippingPolicyRoute: typeof ShippingPolicyRoute
   ShopRoute: typeof ShopRouteWithChildren
   TermsRoute: typeof TermsRoute
-  TrackRoute: typeof TrackRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
   UradminRoute: typeof UradminRouteWithChildren
   CheckoutReturnRoute: typeof CheckoutReturnRoute
@@ -501,13 +488,6 @@ declare module '@tanstack/react-router' {
       path: '/unsubscribe'
       fullPath: '/unsubscribe'
       preLoaderRoute: typeof UnsubscribeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/track': {
-      id: '/track'
-      path: '/track'
-      fullPath: '/track'
-      preLoaderRoute: typeof TrackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -780,7 +760,6 @@ const rootRouteChildren: RootRouteChildren = {
   ShippingPolicyRoute: ShippingPolicyRoute,
   ShopRoute: ShopRouteWithChildren,
   TermsRoute: TermsRoute,
-  TrackRoute: TrackRoute,
   UnsubscribeRoute: UnsubscribeRoute,
   UradminRoute: UradminRouteWithChildren,
   CheckoutReturnRoute: CheckoutReturnRoute,
@@ -796,3 +775,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
