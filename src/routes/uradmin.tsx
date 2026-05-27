@@ -1634,7 +1634,7 @@ function ProductsAdmin() {
                   <span className="size-1.5 rounded-full bg-accent" /> {label} <span className="text-foreground/50">· {list.length}</span>
                 </h3>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {list.map((p) => {
+                  {list.map((p, idx) => {
                     const e = editing[p.id];
                     if (e) {
                       return (
