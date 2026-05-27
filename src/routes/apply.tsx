@@ -46,6 +46,7 @@ function ApplyPage() {
   const [form, setForm] = useState<FormState>(INITIAL);
   const [submitting, setSubmitting] = useState(false);
   const [submitErr, setSubmitErr] = useState<string | null>(null);
+  const [captchaOk, setCaptchaOk] = useState(false);
 
   useEffect(() => {
     const sync = () => setCustom(jobsStore.list());
