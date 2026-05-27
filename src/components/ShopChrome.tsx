@@ -207,15 +207,6 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                         Contact
                       </Link>
                     </li>
-                    <li>
-                      <Link
-                        to="/track"
-                        onClick={() => setOpen(false)}
-                        className="block py-2 text-lg font-semibold hover:text-accent"
-                      >
-                        Track order
-                      </Link>
-                    </li>
                   </ul>
                 </div>
                 {user && (
