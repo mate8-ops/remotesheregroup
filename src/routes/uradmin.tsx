@@ -781,9 +781,49 @@ function SellersAdmin() {
     } catch (e: any) { toast.error(e?.message ?? "Failed"); }
   };
 
+  const onAdd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const email = newEmail.trim().toLowerCase();
+    if (!email) return;
+    setAdding(true);
+    setCreatedInfo(null);
+    try {
+      const r = await addSeller({ data: { adminKey: getAdminKey(), email, fullName: newName.trim() || undefined, password: newPassword.trim() || undefined } });
+      if (r.created) {
+        toast.success("Seller account created");
+        setCreatedInfo({ email, password: r.tempPassword ?? newPassword.trim() });
+      } else {
+        toast.success("Seller access granted");
+      }
+      setNewEmail(""); setNewName(""); setNewPassword("");
+      await load();
+    } catch (err: any) {
+      toast.error(err?.message ?? "Failed to add seller");
+    } finally { setAdding(false); }
+  };
+
   return (
     <section>
       <SectionHeader title="Approved sellers" subtitle="Users who can add products to the store." />
+
+      <div className="bg-surface border border-border rounded-2xl p-4 mb-4">
+        <h3 className="text-sm font-bold mb-3">Add seller</h3>
+        <form onSubmit={onAdd} className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
+          <input type="email" required value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="Email *" className="px-3 py-2 rounded-lg bg-background border border-border" />
+          <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Full name (optional)" className="px-3 py-2 rounded-lg bg-background border border-border" />
+          <input value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Password (optional)" className="px-3 py-2 rounded-lg bg-background border border-border" />
+          <button type="submit" disabled={adding} className="px-4 py-2 rounded-lg bg-accent text-accent-foreground font-semibold disabled:opacity-50">{adding ? "Adding…" : "Add seller"}</button>
+        </form>
+        <p className="text-[11px] text-muted-foreground mt-2">If the email already exists, the seller role is granted. Otherwise a new account is created; leave password blank to auto-generate one.</p>
+        {createdInfo && (
+          <div className="mt-3 p-3 rounded-lg bg-accent/10 border border-accent/30 text-xs">
+            <p className="font-bold mb-1">New seller credentials (share securely):</p>
+            <p>Email: <span className="font-mono">{createdInfo.email}</span></p>
+            <p>Password: <span className="font-mono">{createdInfo.password}</span></p>
+          </div>
+        )}
+      </div>
+
       <div className="flex flex-wrap gap-3 mb-4">
         <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search by name or email" className="flex-1 min-w-[200px] px-4 py-2.5 rounded-xl bg-surface border border-border" />
         <button onClick={load} className="px-4 py-2.5 rounded-xl border border-border font-semibold hover:bg-muted">Refresh</button>
