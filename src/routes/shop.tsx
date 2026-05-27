@@ -116,39 +116,60 @@ function ShopPage() {
             <p className="text-muted-foreground text-sm">Check back soon — new items are added by our team.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-3 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-6 lg:gap-8">
-            {visible.map((p, idx) => (
-              <RevealOnScroll key={p.id} delay={Math.min(idx, 8) * 60}>
-                <Link
-                  to="/shop/$productId"
-                  params={{ productId: p.id }}
-                  className="group block bg-surface border border-border rounded-lg sm:rounded-2xl overflow-hidden hover:border-accent/40 hover:shadow-lg hover:-translate-y-0.5 transition-all"
-                >
-                  {p.image ? (
-                    <img src={p.image} alt={p.name} className="w-full aspect-square object-cover group-hover:scale-[1.02] transition-transform" />
-                  ) : (
-                    <div className="w-full aspect-square bg-muted flex items-center justify-center text-muted-foreground text-xs">
-                      No image
-                    </div>
-                  )}
-                  <div className="p-1.5 sm:p-5">
-                    <p className="hidden sm:block text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-1">{p.category}</p>
-                    <h3 className="font-bold text-[11px] sm:text-lg leading-tight line-clamp-2 mb-1">{p.name}</h3>
-                    {p.discountPrice != null && p.discountPrice < p.price ? (
-                      <p className="text-xs sm:text-base mb-0 sm:mb-2">
-                        <span className="text-accent font-bold">${p.discountPrice.toFixed(2)}</span>
-                        <span className="ml-2 text-muted-foreground line-through font-semibold">${p.price.toFixed(2)}</span>
-                      </p>
+          <>
+            <div className="grid grid-cols-3 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-6 lg:gap-8">
+              {visible.slice(0, visibleCount).map((p, idx) => (
+                <RevealOnScroll key={p.id} delay={Math.min(idx, 8) * 60}>
+                  <Link
+                    to="/shop/$productId"
+                    params={{ productId: p.id }}
+                    className="group block bg-surface border border-border rounded-lg sm:rounded-2xl overflow-hidden hover:border-accent/40 hover:shadow-lg hover:-translate-y-0.5 transition-all"
+                  >
+                    {p.image ? (
+                      <img src={p.image} alt={p.name} className="w-full aspect-square object-cover group-hover:scale-[1.02] transition-transform" />
                     ) : (
-                      <p className="text-accent font-bold text-xs sm:text-base mb-0 sm:mb-2">${p.price.toFixed(2)}</p>
+                      <div className="w-full aspect-square bg-muted flex items-center justify-center text-muted-foreground text-xs">
+                        No image
+                      </div>
                     )}
-                    <p className="hidden sm:block text-sm text-muted-foreground line-clamp-2">{p.description}</p>
-                    <p className="hidden sm:block mt-4 text-sm font-semibold text-accent">View details →</p>
-                  </div>
-                </Link>
-              </RevealOnScroll>
-            ))}
-          </div>
+                    <div className="p-1.5 sm:p-5">
+                      <p className="hidden sm:block text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-1">{p.category}</p>
+                      <h3 className="font-bold text-[11px] sm:text-lg leading-tight line-clamp-2 mb-1">{p.name}</h3>
+                      {p.discountPrice != null && p.discountPrice < p.price ? (
+                        <p className="text-xs sm:text-base mb-0 sm:mb-2">
+                          <span className="text-accent font-bold">${p.discountPrice.toFixed(2)}</span>
+                          <span className="ml-2 text-muted-foreground line-through font-semibold">${p.price.toFixed(2)}</span>
+                        </p>
+                      ) : (
+                        <p className="text-accent font-bold text-xs sm:text-base mb-0 sm:mb-2">${p.price.toFixed(2)}</p>
+                      )}
+                      <p className="hidden sm:block text-sm text-muted-foreground line-clamp-2">{p.description}</p>
+                      <p className="hidden sm:block mt-4 text-sm font-semibold text-accent">View details →</p>
+                    </div>
+                  </Link>
+                </RevealOnScroll>
+              ))}
+            </div>
+
+            {visibleCount < visible.length && (
+              <div className="mt-10 flex flex-col items-center gap-3">
+                <p className="text-xs text-muted-foreground">
+                  Showing {visibleCount} of {visible.length}
+                </p>
+                <button
+                  onClick={() => {
+                    setVisibleCount((c) => Math.min(c + PAGE_SIZE, visible.length));
+                    requestAnimationFrame(() => {
+                      window.scrollBy({ top: 200, behavior: "smooth" });
+                    });
+                  }}
+                  className="px-8 py-3 rounded-full bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 hover:shadow-lg transition-all"
+                >
+                  Show next {Math.min(PAGE_SIZE, visible.length - visibleCount)} products →
+                </button>
+              </div>
+            )}
+          </>
         )}
       </main>
 
