@@ -12,6 +12,7 @@ import {
   setAdminKey,
   clearAdminKey,
   PRODUCT_CATEGORIES,
+  useProductImage,
   type Product,
   type ProductCategory,
   type Job,
