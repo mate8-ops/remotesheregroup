@@ -114,7 +114,7 @@ const TABS: { id: Tab; label: string; icon: React.ComponentType<{ className?: st
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "jobs", label: "Featured opportunities", icon: Briefcase },
   { id: "applications", label: "Applications", icon: FileText },
-  { id: "inquiries", label: "Inquiries", icon: MessageSquare },
+  { id: "inquiries", label: "Purchase requests", icon: MessageSquare },
 ];
 
 function AdminPage() {
