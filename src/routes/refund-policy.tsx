@@ -24,7 +24,7 @@ export const Route = createFileRoute("/refund-policy")({
       <H2>Refunds</H2>
       <P>Once your return is received and inspected, we will notify you of approval. If approved:</P>
       <UL items={[
-        "Refunds are sent to your original payment method (or wallet, if you choose)",
+        "Refunds are sent only to your original payment method",
         "Processing time: 3–10 business days after the item is returned and cleared for refund",
       ]} />
       <P>You can submit a refund request directly from the Orders page in your account. Our team manually reviews every request and will respond within the processing window.</P>

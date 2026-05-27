@@ -34,3 +34,8 @@ export function useIsSeller() {
   const { roles, loading } = useUserRoles();
   return { isSeller: roles.includes("seller") || roles.includes("admin"), loading };
 }
+
+export function useIsAdmin() {
+  const { roles, loading } = useUserRoles();
+  return { isAdmin: roles.includes("admin"), loading };
+}

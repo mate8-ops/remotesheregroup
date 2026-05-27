@@ -9,7 +9,8 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as UradminRouteImport } from './routes/uradmin'
+import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SignupRouteImport } from './routes/signup'
@@ -30,19 +31,27 @@ import { Route as CookiePolicyRouteImport } from './routes/cookie-policy'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as ApplyRouteImport } from './routes/apply'
 import { Route as ApplicationsRouteImport } from './routes/applications'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AddressesRouteImport } from './routes/addresses'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as UradminResetKeyRouteImport } from './routes/uradmin.reset-key'
 import { Route as ShopProductIdRouteImport } from './routes/shop.$productId'
 import { Route as RefundRequestTransactionIdRouteImport } from './routes/refund-request.$transactionId'
-import { Route as AdminResetKeyRouteImport } from './routes/admin.reset-key'
+import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
+import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
+import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
+import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 
-const WalletRoute = WalletRouteImport.update({
-  id: '/wallet',
-  path: '/wallet',
+const UradminRoute = UradminRouteImport.update({
+  id: '/uradmin',
+  path: '/uradmin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnsubscribeRoute = UnsubscribeRouteImport.update({
+  id: '/unsubscribe',
+  path: '/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TrackRoute = TrackRouteImport.update({
@@ -145,11 +154,6 @@ const ApplicationsRoute = ApplicationsRouteImport.update({
   path: '/applications',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AddressesRoute = AddressesRouteImport.update({
   id: '/addresses',
   path: '/addresses',
@@ -159,6 +163,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const UradminResetKeyRoute = UradminResetKeyRouteImport.update({
+  id: '/reset-key',
+  path: '/reset-key',
+  getParentRoute: () => UradminRoute,
 } as any)
 const ShopProductIdRoute = ShopProductIdRouteImport.update({
   id: '/$productId',
@@ -171,11 +180,28 @@ const RefundRequestTransactionIdRoute =
     path: '/refund-request/$transactionId',
     getParentRoute: () => rootRouteImport,
   } as any)
-const AdminResetKeyRoute = AdminResetKeyRouteImport.update({
-  id: '/reset-key',
-  path: '/reset-key',
-  getParentRoute: () => AdminRoute,
+const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
+  id: '/email/unsubscribe',
+  path: '/email/unsubscribe',
+  getParentRoute: () => rootRouteImport,
 } as any)
+const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
+  id: '/lovable/email/suppression',
+  path: '/lovable/email/suppression',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LovableEmailTransactionalSendRoute =
+  LovableEmailTransactionalSendRouteImport.update({
+    id: '/lovable/email/transactional/send',
+    path: '/lovable/email/transactional/send',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const LovableEmailTransactionalPreviewRoute =
+  LovableEmailTransactionalPreviewRouteImport.update({
+    id: '/lovable/email/transactional/preview',
+    path: '/lovable/email/transactional/preview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LovableEmailQueueProcessRoute =
   LovableEmailQueueProcessRouteImport.update({
     id: '/lovable/email/queue/process',
@@ -196,7 +222,6 @@ const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/addresses': typeof AddressesRoute
-  '/admin': typeof AdminRouteWithChildren
   '/applications': typeof ApplicationsRoute
   '/apply': typeof ApplyRoute
   '/cart': typeof CartRoute
@@ -217,18 +242,22 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
-  '/wallet': typeof WalletRoute
-  '/admin/reset-key': typeof AdminResetKeyRoute
+  '/unsubscribe': typeof UnsubscribeRoute
+  '/uradmin': typeof UradminRouteWithChildren
+  '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
   '/shop/$productId': typeof ShopProductIdRoute
+  '/uradmin/reset-key': typeof UradminResetKeyRoute
+  '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
+  '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/addresses': typeof AddressesRoute
-  '/admin': typeof AdminRouteWithChildren
   '/applications': typeof ApplicationsRoute
   '/apply': typeof ApplyRoute
   '/cart': typeof CartRoute
@@ -249,19 +278,23 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
-  '/wallet': typeof WalletRoute
-  '/admin/reset-key': typeof AdminResetKeyRoute
+  '/unsubscribe': typeof UnsubscribeRoute
+  '/uradmin': typeof UradminRouteWithChildren
+  '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
   '/shop/$productId': typeof ShopProductIdRoute
+  '/uradmin/reset-key': typeof UradminResetKeyRoute
+  '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
+  '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/addresses': typeof AddressesRoute
-  '/admin': typeof AdminRouteWithChildren
   '/applications': typeof ApplicationsRoute
   '/apply': typeof ApplyRoute
   '/cart': typeof CartRoute
@@ -282,20 +315,24 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
-  '/wallet': typeof WalletRoute
-  '/admin/reset-key': typeof AdminResetKeyRoute
+  '/unsubscribe': typeof UnsubscribeRoute
+  '/uradmin': typeof UradminRouteWithChildren
+  '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
   '/shop/$productId': typeof ShopProductIdRoute
+  '/uradmin/reset-key': typeof UradminResetKeyRoute
+  '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
+  '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/addresses'
-    | '/admin'
     | '/applications'
     | '/apply'
     | '/cart'
@@ -316,18 +353,22 @@ export interface FileRouteTypes {
     | '/signup'
     | '/terms'
     | '/track'
-    | '/wallet'
-    | '/admin/reset-key'
+    | '/unsubscribe'
+    | '/uradmin'
+    | '/email/unsubscribe'
     | '/refund-request/$transactionId'
     | '/shop/$productId'
+    | '/uradmin/reset-key'
+    | '/lovable/email/suppression'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
+    | '/lovable/email/transactional/preview'
+    | '/lovable/email/transactional/send'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/addresses'
-    | '/admin'
     | '/applications'
     | '/apply'
     | '/cart'
@@ -348,18 +389,22 @@ export interface FileRouteTypes {
     | '/signup'
     | '/terms'
     | '/track'
-    | '/wallet'
-    | '/admin/reset-key'
+    | '/unsubscribe'
+    | '/uradmin'
+    | '/email/unsubscribe'
     | '/refund-request/$transactionId'
     | '/shop/$productId'
+    | '/uradmin/reset-key'
+    | '/lovable/email/suppression'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
+    | '/lovable/email/transactional/preview'
+    | '/lovable/email/transactional/send'
   id:
     | '__root__'
     | '/'
     | '/addresses'
-    | '/admin'
     | '/applications'
     | '/apply'
     | '/cart'
@@ -380,19 +425,23 @@ export interface FileRouteTypes {
     | '/signup'
     | '/terms'
     | '/track'
-    | '/wallet'
-    | '/admin/reset-key'
+    | '/unsubscribe'
+    | '/uradmin'
+    | '/email/unsubscribe'
     | '/refund-request/$transactionId'
     | '/shop/$productId'
+    | '/uradmin/reset-key'
+    | '/lovable/email/suppression'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
+    | '/lovable/email/transactional/preview'
+    | '/lovable/email/transactional/send'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AddressesRoute: typeof AddressesRoute
-  AdminRoute: typeof AdminRouteWithChildren
   ApplicationsRoute: typeof ApplicationsRoute
   ApplyRoute: typeof ApplyRoute
   CartRoute: typeof CartRoute
@@ -413,20 +462,32 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   TermsRoute: typeof TermsRoute
   TrackRoute: typeof TrackRoute
-  WalletRoute: typeof WalletRoute
+  UnsubscribeRoute: typeof UnsubscribeRoute
+  UradminRoute: typeof UradminRouteWithChildren
+  EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   RefundRequestTransactionIdRoute: typeof RefundRequestTransactionIdRoute
+  LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
+  LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
+  LovableEmailTransactionalSendRoute: typeof LovableEmailTransactionalSendRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/wallet': {
-      id: '/wallet'
-      path: '/wallet'
-      fullPath: '/wallet'
-      preLoaderRoute: typeof WalletRouteImport
+    '/uradmin': {
+      id: '/uradmin'
+      path: '/uradmin'
+      fullPath: '/uradmin'
+      preLoaderRoute: typeof UradminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/unsubscribe': {
+      id: '/unsubscribe'
+      path: '/unsubscribe'
+      fullPath: '/unsubscribe'
+      preLoaderRoute: typeof UnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/track': {
@@ -569,13 +630,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApplicationsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/addresses': {
       id: '/addresses'
       path: '/addresses'
@@ -589,6 +643,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/uradmin/reset-key': {
+      id: '/uradmin/reset-key'
+      path: '/reset-key'
+      fullPath: '/uradmin/reset-key'
+      preLoaderRoute: typeof UradminResetKeyRouteImport
+      parentRoute: typeof UradminRoute
     }
     '/shop/$productId': {
       id: '/shop/$productId'
@@ -604,12 +665,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RefundRequestTransactionIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/reset-key': {
-      id: '/admin/reset-key'
-      path: '/reset-key'
-      fullPath: '/admin/reset-key'
-      preLoaderRoute: typeof AdminResetKeyRouteImport
-      parentRoute: typeof AdminRoute
+    '/email/unsubscribe': {
+      id: '/email/unsubscribe'
+      path: '/email/unsubscribe'
+      fullPath: '/email/unsubscribe'
+      preLoaderRoute: typeof EmailUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/suppression': {
+      id: '/lovable/email/suppression'
+      path: '/lovable/email/suppression'
+      fullPath: '/lovable/email/suppression'
+      preLoaderRoute: typeof LovableEmailSuppressionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/transactional/send': {
+      id: '/lovable/email/transactional/send'
+      path: '/lovable/email/transactional/send'
+      fullPath: '/lovable/email/transactional/send'
+      preLoaderRoute: typeof LovableEmailTransactionalSendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/transactional/preview': {
+      id: '/lovable/email/transactional/preview'
+      path: '/lovable/email/transactional/preview'
+      fullPath: '/lovable/email/transactional/preview'
+      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/lovable/email/queue/process': {
       id: '/lovable/email/queue/process'
@@ -635,16 +717,6 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface AdminRouteChildren {
-  AdminResetKeyRoute: typeof AdminResetKeyRoute
-}
-
-const AdminRouteChildren: AdminRouteChildren = {
-  AdminResetKeyRoute: AdminResetKeyRoute,
-}
-
-const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
-
 interface ShopRouteChildren {
   ShopProductIdRoute: typeof ShopProductIdRoute
 }
@@ -655,10 +727,20 @@ const ShopRouteChildren: ShopRouteChildren = {
 
 const ShopRouteWithChildren = ShopRoute._addFileChildren(ShopRouteChildren)
 
+interface UradminRouteChildren {
+  UradminResetKeyRoute: typeof UradminResetKeyRoute
+}
+
+const UradminRouteChildren: UradminRouteChildren = {
+  UradminResetKeyRoute: UradminResetKeyRoute,
+}
+
+const UradminRouteWithChildren =
+  UradminRoute._addFileChildren(UradminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AddressesRoute: AddressesRoute,
-  AdminRoute: AdminRouteWithChildren,
   ApplicationsRoute: ApplicationsRoute,
   ApplyRoute: ApplyRoute,
   CartRoute: CartRoute,
@@ -679,22 +761,17 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   TermsRoute: TermsRoute,
   TrackRoute: TrackRoute,
-  WalletRoute: WalletRoute,
+  UnsubscribeRoute: UnsubscribeRoute,
+  UradminRoute: UradminRouteWithChildren,
+  EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   RefundRequestTransactionIdRoute: RefundRequestTransactionIdRoute,
+  LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
+  LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
+  LovableEmailTransactionalSendRoute: LovableEmailTransactionalSendRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

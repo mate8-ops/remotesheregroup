@@ -146,7 +146,7 @@ function OrdersPage() {
                   <div className="flex items-center justify-between gap-3 flex-wrap pt-2 border-t border-border">
                     {tx.status === "refunded" ? (
                       <p className="text-xs text-muted-foreground">
-                        Refunded{latest?.payout_method ? ` to your ${latest.payout_method}` : ""}.
+                        Refunded to your original payment method.
                       </p>
                     ) : pending ? (
                       <p className="text-xs"><span className="inline-block px-2 py-0.5 rounded-full bg-accent/10 text-accent font-semibold">Refund requested</span> — under review by our team.</p>
