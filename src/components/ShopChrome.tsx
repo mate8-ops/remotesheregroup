@@ -99,16 +99,7 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                 <LogOut className="size-4" />
               </button>
             </>
-          ) : (
-            <>
-              <Link
-                to="/login"
-                className="hidden sm:inline-flex px-3 py-2 rounded-full text-xs font-bold border border-border hover:bg-muted"
-              >
-                Sign in
-              </Link>
-            </>
-          )}
+          ) : null}
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
