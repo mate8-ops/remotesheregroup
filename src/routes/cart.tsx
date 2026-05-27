@@ -86,15 +86,9 @@ function CartPage() {
                 </button>
                 <button
                   onClick={() => setShowRequest(true)}
-                  className="px-6 py-3 rounded-xl border border-primary text-primary font-bold hover:bg-primary/10"
-                >
-                  Order
-                </button>
-                <button
-                  onClick={() => setShowRequest(true)}
                   className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90"
                 >
-                  Buy now
+                  Request to Buy
                 </button>
               </div>
             </div>

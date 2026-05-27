@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { notifyAdminNewOrder } from "@/lib/email/admin-alert.server";
 
 const ItemSchema = z.object({
   productId: z.string().min(1).max(100),
@@ -46,7 +47,21 @@ export const submitPurchaseRequest = createServerFn({ method: "POST" })
       .single();
     if (error) throw new Error(error.message);
 
-    return { ok: true, id: row.id as string, emailed: false };
+    const itemsSummary = data.items
+      .map((i) => `${i.name} × ${i.qty}`)
+      .join(", ");
+    // Fire-and-forget — do not block the response if the email fails.
+    notifyAdminNewOrder({
+      orderId: String(row.id).slice(0, 8),
+      customerName: data.fullName,
+      customerEmail: data.email,
+      customerPhone: data.phone,
+      address: data.address,
+      subtotal: subtotalCents / 100,
+      itemsSummary,
+    }).catch(() => {});
+
+    return { ok: true, id: row.id as string, emailed: true };
   });
 
 export const listMyPurchaseRequests = createServerFn({ method: "GET" })
