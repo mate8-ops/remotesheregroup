@@ -1520,6 +1520,23 @@ function ProductsAdmin() {
   const [editing, setEditing] = useState<Record<string, ProductForm>>({});
   const [activeCat, setActiveCat] = useState<ProductCategory | "all" | "uncat">("all");
   const [salesByProduct, setSalesByProduct] = useState<Record<string, number>>({});
+  const [migrating, setMigrating] = useState(false);
+  const migrateImages = useServerFn(migrateProductImagesToStorage);
+
+  const runMigrate = async () => {
+    if (!confirm("Migrate all base64 product images to Storage? This may take a minute.")) return;
+    setMigrating(true);
+    try {
+      const r = await migrateImages({ data: { adminKey: getAdminKey() } });
+      toast.success(`Migrated ${r.updated} products (${r.mainConverted} main, ${r.galleryConverted} gallery)`);
+      if (r.errors.length) console.warn("[migrate] errors", r.errors);
+      productsStore.refresh?.();
+    } catch (e: any) {
+      toast.error(e?.message ?? "Migration failed");
+    } finally {
+      setMigrating(false);
+    }
+  };
 
   useEffect(() => {
     const sync = () => {
