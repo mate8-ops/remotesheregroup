@@ -152,8 +152,11 @@ let productsLoading: Promise<void> | null = null;
 let productsError: string | null = null;
 let productsNextRetryAt = 0;
 
+// NOTE: `image` is intentionally excluded — it can be megabytes of base64
+// per row and makes the list query time out. Thumbnails are lazy-fetched
+// per visible card via `useProductImage()` below.
 const PRODUCT_LIST_COLUMNS =
-  "id,name,price_cents,discount_price_cents,description,category,image,stock,url,created_by,created_at";
+  "id,name,price_cents,discount_price_cents,description,category,stock,url,created_by,created_at";
 
 async function doLoadProducts() {
   try {
