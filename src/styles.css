@@ -114,7 +114,7 @@
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
   textarea,
   select {
-    color: #2563eb;
+    color: #000000;
   }
   input::placeholder,
   textarea::placeholder {
