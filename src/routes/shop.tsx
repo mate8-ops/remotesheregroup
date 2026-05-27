@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { productsStore, settingsStore, PRODUCT_CATEGORIES, type Product, type ProductCategory } from "@/lib/store";
+import { productsStore, settingsStore, PRODUCT_CATEGORIES, useProductImage, type Product, type ProductCategory } from "@/lib/store";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 
