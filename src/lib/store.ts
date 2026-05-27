@@ -14,7 +14,7 @@ export const PRODUCT_CATEGORIES = [
   "Tech & Gadgets",
   "Home Office",
   "Stationery",
-  "Gift Cards",
+  
 ] as const;
 export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
 
