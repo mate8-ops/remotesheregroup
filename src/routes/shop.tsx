@@ -21,10 +21,12 @@ function ShopPage() {
   const location = useLocation();
   const { cat } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const [products, setProducts] = useState<Product[]>(() => productsStore.list());
+  // SSR-safe initial state: server has no cache, so start empty + loading and
+  // hydrate from the store inside useEffect. Avoids React hydration mismatch.
+  const [products, setProducts] = useState<Product[]>([]);
   const [shopEnabled, setShopEnabled] = useState(true);
-  const [loading, setLoading] = useState<boolean>(() => productsStore.isLoading());
-  const [loadError, setLoadError] = useState<string | null>(() => productsStore.lastError());
+  const [loading, setLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const initial: ProductCategory | "All" =
     cat && (PRODUCT_CATEGORIES as readonly string[]).includes(cat) ? (cat as ProductCategory) : "All";
   const [active, setActive] = useState<ProductCategory | "All">(initial);
