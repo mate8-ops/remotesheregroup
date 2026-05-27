@@ -6,6 +6,7 @@
 // re-renders via the existing `rpg:store-update` event after the refresh.
 
 import { supabase } from "@/integrations/supabase/client";
+import { useEffect, useState } from "react";
 
 export const PRODUCT_CATEGORIES = [
   "Motorcycles",
@@ -152,8 +153,11 @@ let productsLoading: Promise<void> | null = null;
 let productsError: string | null = null;
 let productsNextRetryAt = 0;
 
+// NOTE: `image` is intentionally excluded — it can be megabytes of base64
+// per row and makes the list query time out. Thumbnails are lazy-fetched
+// per visible card via `useProductImage()` below.
 const PRODUCT_LIST_COLUMNS =
-  "id,name,price_cents,discount_price_cents,description,category,image,stock,url,created_by,created_at";
+  "id,name,price_cents,discount_price_cents,description,category,stock,url,created_by,created_at";
 
 async function doLoadProducts() {
   try {
@@ -209,6 +213,78 @@ if (typeof window !== "undefined") {
   }
 }
 
+// ----- Lazy product image loader -----
+// The list query no longer fetches the (possibly huge base64) `image` column.
+// Cards call useProductImage(id) which batches requests across the tick and
+// caches results so each image is fetched exactly once per session.
+const imageCache = new Map<string, string | null>();
+const imageWaiters = new Map<string, ((v: string | null) => void)[]>();
+let imageQueue = new Set<string>();
+let imageFlushTimer: ReturnType<typeof setTimeout> | null = null;
+
+async function flushImageQueue() {
+  imageFlushTimer = null;
+  const ids = Array.from(imageQueue);
+  imageQueue = new Set();
+  if (!ids.length) return;
+  // chunk to keep response sizes sane
+  const CHUNK = 12;
+  for (let i = 0; i < ids.length; i += CHUNK) {
+    const slice = ids.slice(i, i + CHUNK);
+    try {
+      const { data, error } = await supabase
+        .from("products")
+        .select("id,image")
+        .in("id", slice);
+      if (error) throw error;
+      const got = new Map<string, string | null>();
+      (data ?? []).forEach((r: any) => got.set(r.id, r.image ?? null));
+      for (const id of slice) {
+        const v = got.has(id) ? got.get(id)! : null;
+        imageCache.set(id, v);
+        const ws = imageWaiters.get(id);
+        imageWaiters.delete(id);
+        ws?.forEach((fn) => fn(v));
+      }
+    } catch (e) {
+      console.warn("[products] image batch failed", e);
+      for (const id of slice) {
+        const ws = imageWaiters.get(id);
+        imageWaiters.delete(id);
+        ws?.forEach((fn) => fn(null));
+      }
+    }
+  }
+}
+
+function requestImage(id: string): Promise<string | null> {
+  if (imageCache.has(id)) return Promise.resolve(imageCache.get(id)!);
+  return new Promise((resolve) => {
+    const arr = imageWaiters.get(id) ?? [];
+    arr.push(resolve);
+    imageWaiters.set(id, arr);
+    imageQueue.add(id);
+    if (!imageFlushTimer) imageFlushTimer = setTimeout(flushImageQueue, 60);
+  });
+}
+
+export function useProductImage(id: string | undefined): string | null | undefined {
+  const [src, setSrc] = useState<string | null | undefined>(() =>
+    id && imageCache.has(id) ? imageCache.get(id)! : undefined,
+  );
+  useEffect(() => {
+    if (!id) { setSrc(null); return; }
+    if (imageCache.has(id)) { setSrc(imageCache.get(id)!); return; }
+    let cancelled = false;
+    setSrc(undefined);
+    requestImage(id).then((v) => { if (!cancelled) setSrc(v); });
+    return () => { cancelled = true; };
+  }, [id]);
+  return src;
+}
+
+
+
 
 function rowToProduct(r: any): Product {
   return {
@@ -242,13 +318,6 @@ function productToRow(p: Partial<Omit<Product, "id">>) {
   if (p.url !== undefined) row.url = p.url ?? null;
   return row;
 }
-
-// Lightweight columns used for the storefront grid. The full `images` and
-// `videos` arrays are intentionally excluded — they can be megabytes of
-// base64 each and would time out the list query. They are fetched on
-// demand by `getFull()` for product detail / admin edit.
-const LIST_COLUMNS =
-  "id,name,price_cents,discount_price_cents,description,category,image,stock,url,created_by,created_at";
 
 async function refreshProducts() {
   return loadProductsOnce(true);

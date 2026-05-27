@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { productsStore, settingsStore, PRODUCT_CATEGORIES, type Product, type ProductCategory } from "@/lib/store";
+import { productsStore, settingsStore, PRODUCT_CATEGORIES, useProductImage, type Product, type ProductCategory } from "@/lib/store";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 
@@ -159,13 +159,8 @@ function ShopPage() {
                     params={{ productId: p.id }}
                     className="group block bg-surface border border-border rounded-lg sm:rounded-2xl overflow-hidden hover:border-accent/40 hover:shadow-lg hover:-translate-y-0.5 transition-all"
                   >
-                    {p.image ? (
-                      <img src={p.image} alt={p.name} className="w-full aspect-square object-cover group-hover:scale-[1.02] transition-transform" />
-                    ) : (
-                      <div className="w-full aspect-square bg-muted flex items-center justify-center text-muted-foreground text-xs">
-                        No image
-                      </div>
-                    )}
+                    <ProductThumb id={p.id} alt={p.name} />
+
                     <div className="p-1.5 sm:p-5">
                       <p className="hidden sm:block text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-1">{p.category}</p>
                       <h3 className="font-bold text-[11px] sm:text-lg leading-tight line-clamp-2 mb-1">{p.name}</h3>
@@ -224,5 +219,27 @@ function CategoryChip({ label, active, onClick }: { label: string; active: boole
     >
       {label}
     </button>
+  );
+}
+
+function ProductThumb({ id, alt }: { id: string; alt: string }) {
+  const src = useProductImage(id);
+  if (src === undefined) {
+    return <div className="w-full aspect-square bg-muted animate-pulse" />;
+  }
+  if (!src) {
+    return (
+      <div className="w-full aspect-square bg-muted flex items-center justify-center text-muted-foreground text-xs">
+        No image
+      </div>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      className="w-full aspect-square object-cover group-hover:scale-[1.02] transition-transform"
+    />
   );
 }
