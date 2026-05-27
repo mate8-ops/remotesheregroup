@@ -26,6 +26,7 @@ import {
   adminRestoreCard, adminPurgeCard,
   verifyAdminKey, adminCreateUser, adminChangeAccessKey, adminGetSettings, adminSetOwnerEmail,
   requestAdminOwnerReset, getAccessKeyIfAdmin, adminUpdateOwnerCredentials,
+  signInAdminWithAccessKey,
 } from "@/lib/admin.functions";
 import { adminSendNotification } from "@/lib/notifications.functions";
 import { listAllPurchaseRequests, updatePurchaseRequestStatus, deletePurchaseRequest, updatePurchaseRequestTracking } from "@/lib/purchase-requests.functions";
