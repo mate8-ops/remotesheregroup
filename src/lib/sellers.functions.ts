@@ -31,6 +31,60 @@ export const adminListSellers = createServerFn({ method: "POST" })
   });
 
 /** List sellers with profile details for the admin Sellers tab. */
+/** Add a seller by email. Creates the auth user if missing, then grants the seller role. */
+export const adminAddSellerByEmail = createServerFn({ method: "POST" })
+  .inputValidator((d: { adminKey: string; email: string; fullName?: string; password?: string }) =>
+    z
+      .object({
+        adminKey: keySchema,
+        email: z.string().trim().email().max(255),
+        fullName: z.string().trim().max(120).optional(),
+        password: z.string().min(8).max(72).optional(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    await assertAdmin(data.adminKey);
+    const email = data.email.toLowerCase();
+
+    // Try to find existing user by email
+    let userId: string | null = null;
+    const { data: existing } = await supabaseAdmin
+      .from("profiles")
+      .select("id")
+      .eq("email", email)
+      .maybeSingle();
+    if (existing?.id) userId = existing.id as string;
+
+    let created = false;
+    let tempPassword: string | null = null;
+    if (!userId) {
+      // Create the user. If no password supplied, generate one.
+      tempPassword = data.password ?? `Seller-${Math.random().toString(36).slice(2, 10)}!${Math.floor(Math.random() * 90 + 10)}`;
+      const { data: createRes, error: createErr } = await supabaseAdmin.auth.admin.createUser({
+        email,
+        password: tempPassword,
+        email_confirm: true,
+        user_metadata: { full_name: data.fullName ?? "" },
+      });
+      if (createErr || !createRes.user) throw new Error(createErr?.message ?? "Failed to create user");
+      userId = createRes.user.id;
+      created = true;
+    } else if (data.fullName) {
+      await supabaseAdmin.from("profiles").update({ full_name: data.fullName }).eq("id", userId);
+    }
+
+    const { error: roleErr } = await supabaseAdmin
+      .from("user_roles")
+      .upsert(
+        { user_id: userId, role: "seller" as const },
+        { onConflict: "user_id,role", ignoreDuplicates: true },
+      );
+    if (roleErr) throw new Error(roleErr.message);
+
+    return { ok: true, userId, created, tempPassword };
+  });
+
 export const adminListSellersDetailed = createServerFn({ method: "POST" })
   .inputValidator((d: { adminKey: string }) =>
     z.object({ adminKey: keySchema }).parse(d),
