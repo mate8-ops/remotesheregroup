@@ -221,7 +221,7 @@ function AdminPage() {
     try {
       const email = resetEmail.trim().toLowerCase();
       await requestOwnerReset({
-        data: { email, redirectTo: `${window.location.origin}/admin/reset-key` },
+        data: { email, redirectTo: `${window.location.origin}/uradmin/reset-key` },
       });
       setResetMsg("If that email is the registered admin owner, a reset link has been sent.");
     } catch {
