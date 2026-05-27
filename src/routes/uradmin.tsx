@@ -1666,41 +1666,42 @@ function ProductsAdmin() {
                     }
                     const galleryCount = (p.images?.length ?? 0) + (p.videos?.length ?? 0) + (p.image ? 1 : 0);
                     return (
-                      <div key={p.id} className="bg-surface border border-border rounded-xl p-3 flex flex-col">
-                        <div className="aspect-square w-full rounded-lg overflow-hidden bg-muted mb-3 relative">
-                          {p.image ? <img src={p.image} alt="" className="w-full h-full object-cover" /> : null}
-                          {galleryCount > 1 && (
-                            <span className="absolute top-2 right-2 text-[10px] font-bold bg-black/60 text-white px-2 py-0.5 rounded-full">+{galleryCount - 1}</span>
-                          )}
-                        </div>
-                        <p className="font-bold text-sm leading-tight break-words">{p.name}</p>
-                        {p.discountPrice != null && p.discountPrice < p.price ? (
-                          <p className="text-sm mt-1">
-                            <span className="text-accent font-bold">${p.discountPrice.toFixed(2)}</span>
-                            <span className="ml-2 text-muted-foreground line-through">${p.price.toFixed(2)}</span>
-                            {p.url && <span className="ml-1 text-[9px] text-muted-foreground uppercase">link</span>}
-                          </p>
-                        ) : (
-                          <p className="text-accent font-bold text-sm mt-1">${(p.price ?? 0).toFixed(2)} {p.url && <span className="ml-1 text-[9px] text-muted-foreground uppercase">link</span>}</p>
-                        )}
-                        <p className="text-[10px] text-muted-foreground mt-1">
-                          Stock: {p.stock == null ? "Unlimited" : p.stock === 0 ? <span className="text-destructive font-bold">Out of stock</span> : p.stock}
-                        </p>
-                        <p className="text-[10px] font-bold text-accent mt-0.5">
-                          Sales: {salesByProduct[p.id] ?? 0}
-                        </p>
-                        <div className="mt-3 pt-3 border-t border-border flex gap-2 justify-end">
-                          {(isAdmin || (p.createdBy && p.createdBy === currentUserId)) ? (
-                            <>
-                              <button onClick={() => startEdit(p)} className="text-xs font-bold text-accent hover:underline">Edit</button>
-                              <button onClick={() => { if (confirm(`Delete "${p.name}"? This cannot be undone.`)) productsStore.remove(p.id); }} className="text-xs font-bold text-destructive hover:underline">Delete</button>
-                            </>
+                      <RevealOnScroll key={p.id} delay={Math.min(idx, 8) * 60}>
+                        <div className="bg-surface border border-border rounded-xl p-3 flex flex-col h-full">
+                          <div className="aspect-square w-full rounded-lg overflow-hidden bg-muted mb-3 relative">
+                            {p.image ? <img src={p.image} alt="" className="w-full h-full object-cover" /> : null}
+                            {galleryCount > 1 && (
+                              <span className="absolute top-2 right-2 text-[10px] font-bold bg-black/60 text-white px-2 py-0.5 rounded-full">+{galleryCount - 1}</span>
+                            )}
+                          </div>
+                          <p className="font-bold text-sm leading-tight break-words">{p.name}</p>
+                          {p.discountPrice != null && p.discountPrice < p.price ? (
+                            <p className="text-sm mt-1">
+                              <span className="text-accent font-bold">${p.discountPrice.toFixed(2)}</span>
+                              <span className="ml-2 text-muted-foreground line-through">${p.price.toFixed(2)}</span>
+                              {p.url && <span className="ml-1 text-[9px] text-muted-foreground uppercase">link</span>}
+                            </p>
                           ) : (
-                            <span className="text-[10px] text-muted-foreground italic">Listed by another seller</span>
+                            <p className="text-accent font-bold text-sm mt-1">${(p.price ?? 0).toFixed(2)} {p.url && <span className="ml-1 text-[9px] text-muted-foreground uppercase">link</span>}</p>
                           )}
+                          <p className="text-[10px] text-muted-foreground mt-1">
+                            Stock: {p.stock == null ? "Unlimited" : p.stock === 0 ? <span className="text-destructive font-bold">Out of stock</span> : p.stock}
+                          </p>
+                          <p className="text-[10px] font-bold text-accent mt-0.5">
+                            Sales: {salesByProduct[p.id] ?? 0}
+                          </p>
+                          <div className="mt-3 pt-3 border-t border-border flex gap-2 justify-end">
+                            {(isAdmin || (p.createdBy && p.createdBy === currentUserId)) ? (
+                              <>
+                                <button onClick={() => startEdit(p)} className="text-xs font-bold text-accent hover:underline">Edit</button>
+                                <button onClick={() => { if (confirm(`Delete "${p.name}"? This cannot be undone.`)) productsStore.remove(p.id); }} className="text-xs font-bold text-destructive hover:underline">Delete</button>
+                              </>
+                            ) : (
+                              <span className="text-[10px] text-muted-foreground italic">Listed by another seller</span>
+                            )}
+                          </div>
                         </div>
-
-                      </div>
+                      </RevealOnScroll>
                     );
                   })}
                 </div>
