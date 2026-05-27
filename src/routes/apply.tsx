@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { applicationsStore, jobsStore, DEFAULT_JOB_OPTIONS, type Job } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import logoMark from "@/assets/logo-remotesphere.png";
+import { HumanCaptcha } from "@/components/HumanCaptcha";
 
 export const Route = createFileRoute("/apply")({
   validateSearch: (search: Record<string, unknown>) => ({
