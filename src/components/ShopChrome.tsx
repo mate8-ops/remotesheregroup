@@ -107,12 +107,6 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
               >
                 Sign in
               </Link>
-              <Link
-                to="/signup"
-                className="hidden sm:inline-flex bg-accent text-accent-foreground px-4 py-2 rounded-full text-xs font-bold tracking-wider hover:opacity-90"
-              >
-                Sign up
-              </Link>
             </>
           )}
 
@@ -163,7 +157,6 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                     <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Account</h3>
                     <ul className="space-y-1">
                       <li><Link to="/login" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Sign in</Link></li>
-                      <li><Link to="/signup" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Sign up</Link></li>
                     </ul>
                   </div>
                 )}

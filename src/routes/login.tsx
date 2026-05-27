@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -105,12 +105,6 @@ function LoginPage() {
           >
             Forgot password?
           </button>
-          <p className="text-sm text-center text-muted-foreground">
-            New here?{" "}
-            <Link to="/signup" search={{ redirect }} className="text-accent font-semibold hover:underline">
-              Create an account
-            </Link>
-          </p>
         </form>
       </main>
       <ShopFooter />
