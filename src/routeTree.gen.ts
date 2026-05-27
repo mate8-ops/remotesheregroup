@@ -37,6 +37,7 @@ import { Route as UradminResetKeyRouteImport } from './routes/uradmin.reset-key'
 import { Route as ShopProductIdRouteImport } from './routes/shop.$productId'
 import { Route as RefundRequestTransactionIdRouteImport } from './routes/refund-request.$transactionId'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
+import { Route as CheckoutReturnRouteImport } from './routes/checkout.return'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -185,6 +186,11 @@ const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
   path: '/email/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CheckoutReturnRoute = CheckoutReturnRouteImport.update({
+  id: '/checkout/return',
+  path: '/checkout/return',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
   id: '/lovable/email/suppression',
   path: '/lovable/email/suppression',
@@ -244,6 +250,7 @@ export interface FileRoutesByFullPath {
   '/track': typeof TrackRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/uradmin': typeof UradminRouteWithChildren
+  '/checkout/return': typeof CheckoutReturnRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
   '/shop/$productId': typeof ShopProductIdRoute
@@ -280,6 +287,7 @@ export interface FileRoutesByTo {
   '/track': typeof TrackRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/uradmin': typeof UradminRouteWithChildren
+  '/checkout/return': typeof CheckoutReturnRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
   '/shop/$productId': typeof ShopProductIdRoute
@@ -317,6 +325,7 @@ export interface FileRoutesById {
   '/track': typeof TrackRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/uradmin': typeof UradminRouteWithChildren
+  '/checkout/return': typeof CheckoutReturnRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
   '/shop/$productId': typeof ShopProductIdRoute
@@ -355,6 +364,7 @@ export interface FileRouteTypes {
     | '/track'
     | '/unsubscribe'
     | '/uradmin'
+    | '/checkout/return'
     | '/email/unsubscribe'
     | '/refund-request/$transactionId'
     | '/shop/$productId'
@@ -391,6 +401,7 @@ export interface FileRouteTypes {
     | '/track'
     | '/unsubscribe'
     | '/uradmin'
+    | '/checkout/return'
     | '/email/unsubscribe'
     | '/refund-request/$transactionId'
     | '/shop/$productId'
@@ -427,6 +438,7 @@ export interface FileRouteTypes {
     | '/track'
     | '/unsubscribe'
     | '/uradmin'
+    | '/checkout/return'
     | '/email/unsubscribe'
     | '/refund-request/$transactionId'
     | '/shop/$productId'
@@ -464,6 +476,7 @@ export interface RootRouteChildren {
   TrackRoute: typeof TrackRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
   UradminRoute: typeof UradminRouteWithChildren
+  CheckoutReturnRoute: typeof CheckoutReturnRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   RefundRequestTransactionIdRoute: typeof RefundRequestTransactionIdRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
@@ -672,6 +685,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmailUnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/checkout/return': {
+      id: '/checkout/return'
+      path: '/checkout/return'
+      fullPath: '/checkout/return'
+      preLoaderRoute: typeof CheckoutReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/suppression': {
       id: '/lovable/email/suppression'
       path: '/lovable/email/suppression'
@@ -763,6 +783,7 @@ const rootRouteChildren: RootRouteChildren = {
   TrackRoute: TrackRoute,
   UnsubscribeRoute: UnsubscribeRoute,
   UradminRoute: UradminRouteWithChildren,
+  CheckoutReturnRoute: CheckoutReturnRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   RefundRequestTransactionIdRoute: RefundRequestTransactionIdRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
@@ -775,13 +796,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
