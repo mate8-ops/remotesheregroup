@@ -5,6 +5,8 @@ import { useAuth } from "@/lib/auth";
 import { cart, type CartItem } from "@/lib/cart";
 import { Trash2 } from "lucide-react";
 import { RequestModal } from "@/routes/shop.$productId";
+import { StripeEmbeddedCheckout } from "@/components/StripeEmbeddedCheckout";
+import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({ meta: [{ title: "Your cart — Remote Sphere Group" }, { name: "robots", content: "noindex" }] }),
@@ -16,6 +18,7 @@ function CartPage() {
   const [items, setItems] = useState<CartItem[]>([]);
   const uid = user?.id ?? "guest";
   const [showRequest, setShowRequest] = useState(false);
+  const [showCheckout, setShowCheckout] = useState(false);
 
   useEffect(() => {
     const sync = () => setItems(cart.list(uid));
@@ -86,15 +89,50 @@ function CartPage() {
                 </button>
                 <button
                   onClick={() => setShowRequest(true)}
-                  className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90"
+                  className="px-6 py-3 rounded-xl border-2 border-primary text-primary font-bold hover:bg-primary/5"
                 >
                   Request to Buy
+                </button>
+                <button
+                  onClick={() => setShowCheckout(true)}
+                  className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90"
+                >
+                  Pay now
                 </button>
               </div>
             </div>
             <p className="text-xs text-muted-foreground mt-4">
-              No payment is taken here. Submit your details and our team will email you a secure checkout link.
+              Pay now with card via secure checkout, or send a Request to Buy and our team will email you a checkout link.
             </p>
+
+            {showCheckout && (
+              <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center overflow-y-auto p-4">
+                <div className="bg-background rounded-2xl shadow-2xl w-full max-w-3xl my-8">
+                  <div className="flex items-center justify-between px-6 py-4 border-b border-border">
+                    <h2 className="text-xl font-bold">Secure checkout</h2>
+                    <button
+                      onClick={() => setShowCheckout(false)}
+                      className="px-3 py-1 rounded-lg hover:bg-muted text-muted-foreground"
+                    >
+                      Close
+                    </button>
+                  </div>
+                  <PaymentTestModeBanner />
+                  <div className="p-2">
+                    <StripeEmbeddedCheckout
+                      items={items.map((i) => ({
+                        name: i.name,
+                        amountCents: Math.round(i.price * 100),
+                        quantity: i.qty,
+                        image: i.image,
+                      }))}
+                      customerEmail={user?.email ?? ""}
+                      returnUrl={`${window.location.origin}/checkout/return?session_id={CHECKOUT_SESSION_ID}`}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
           </>
         )}
       </main>
