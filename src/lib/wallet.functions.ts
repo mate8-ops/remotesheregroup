@@ -162,8 +162,13 @@ export const topupWallet = createServerFn({ method: "POST" })
     return { transactionId: tx.id, balance_cents: currentBalance, pending_cents: data.amountCents };
   });
 
+const payItemSchema = z.object({
+  productId: z.string().uuid(),
+  qty: z.number().int().min(1).max(9999),
+});
+
 const paySchema = z.object({
-  amountCents: z.number().int().min(1),
+  items: z.array(payItemSchema).min(1).max(50),
   description: z.string().max(280),
   metadata: z.record(z.string(), z.unknown()).optional(),
 });
@@ -173,20 +178,42 @@ export const payWithBalance = createServerFn({ method: "POST" })
   .inputValidator((d: z.infer<typeof paySchema>) => paySchema.parse(d))
   .handler(async ({ data, context }) => {
     const { userId } = context;
+
+    // Server-side price resolution: never trust client-supplied totals.
+    const productIds = Array.from(new Set(data.items.map((i) => i.productId)));
+    const { data: products, error: prodErr } = await supabaseAdmin
+      .from("products")
+      .select("id, price_cents, discount_price_cents, stock")
+      .in("id", productIds);
+    if (prodErr) throw new Error(prodErr.message);
+    const priceMap = new Map(
+      (products ?? []).map((p) => [
+        p.id as string,
+        (p.discount_price_cents ?? p.price_cents) as number,
+      ]),
+    );
+    let amountCents = 0;
+    for (const item of data.items) {
+      const price = priceMap.get(item.productId);
+      if (price == null) throw new Error("Product unavailable");
+      amountCents += price * item.qty;
+    }
+    if (amountCents < 1) throw new Error("Invalid order total");
+
     const { data: w } = await supabaseAdmin.from("wallets").select("balance_cents").eq("user_id", userId).single();
     const bal = w?.balance_cents ?? 0;
-    if (bal < data.amountCents) throw new Error("Insufficient balance");
-    const newBalance = bal - data.amountCents;
+    if (bal < amountCents) throw new Error("Insufficient balance");
+    const newBalance = bal - amountCents;
     await supabaseAdmin.from("wallets").update({ balance_cents: newBalance, updated_at: new Date().toISOString() }).eq("user_id", userId);
     const { data: tx, error } = await supabaseAdmin
       .from("transactions")
       .insert({
         user_id: userId,
         type: "purchase",
-        amount_cents: -data.amountCents,
+        amount_cents: -amountCents,
         status: "completed",
         description: data.description,
-        metadata: (data.metadata ?? null) as never,
+        metadata: ({ ...(data.metadata ?? {}), items: data.items }) as never,
       })
       .select()
       .single();
@@ -194,11 +221,11 @@ export const payWithBalance = createServerFn({ method: "POST" })
     await supabaseAdmin.from("notifications").insert({
       user_id: userId,
       title: "Order processed",
-      body: `${data.description} — $${(data.amountCents / 100).toFixed(2)} paid from wallet.`,
+      body: `${data.description} — $${(amountCents / 100).toFixed(2)} paid from wallet.`,
       type: "success",
       link: "/orders",
     });
-    return { transactionId: tx.id, balance_cents: newBalance };
+    return { transactionId: tx.id, balance_cents: newBalance, amount_cents: amountCents };
   });
 
 const manualOrderSchema = z.object({

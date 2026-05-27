@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -19,8 +20,25 @@ const InputSchema = z.object({
   notes: z.string().trim().max(1000).optional(),
   items: z.array(ItemSchema).min(1).max(50),
   source: z.enum(["product", "cart"]),
-  userId: z.string().uuid().optional().nullable(),
 });
+
+// Resolve the acting user from the request's Authorization header, if present.
+// Never trust a client-supplied userId — that would let anyone inject orders
+// into another user's account.
+async function resolveUserIdFromRequest(): Promise<string | null> {
+  try {
+    const req = getRequest();
+    const authHeader = req?.headers?.get("authorization");
+    if (!authHeader?.startsWith("Bearer ")) return null;
+    const token = authHeader.slice("Bearer ".length).trim();
+    if (!token) return null;
+    const { data, error } = await supabaseAdmin.auth.getUser(token);
+    if (error || !data?.user?.id) return null;
+    return data.user.id;
+  } catch {
+    return null;
+  }
+}
 
 export const submitPurchaseRequest = createServerFn({ method: "POST" })
   .inputValidator((input) => InputSchema.parse(input))
@@ -30,10 +48,12 @@ export const submitPurchaseRequest = createServerFn({ method: "POST" })
       0,
     );
 
+    const userId = await resolveUserIdFromRequest();
+
     const { data: row, error } = await supabaseAdmin
       .from("purchase_requests")
       .insert({
-        user_id: data.userId ?? null,
+        user_id: userId,
         full_name: data.fullName,
         email: data.email,
         phone: data.phone,
@@ -63,6 +83,7 @@ export const submitPurchaseRequest = createServerFn({ method: "POST" })
 
     return { ok: true, id: row.id as string, emailed: true };
   });
+
 
 export const listMyPurchaseRequests = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
