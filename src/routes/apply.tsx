@@ -245,7 +245,7 @@ function ApplyPage() {
 
             <button
               type="submit"
-              disabled={!valid || submitting}
+              disabled={!valid || submitting || !captchaOk}
               className="w-full px-8 py-3 rounded-xl bg-accent text-accent-foreground font-bold text-sm hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {submitting ? "Submitting…" : "Submit application"}
