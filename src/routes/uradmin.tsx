@@ -192,12 +192,28 @@ function AdminPage() {
     setVerifying(true);
     setError("");
     try {
+      const trimmed = key.trim();
       const { data: sess } = await supabase.auth.getSession();
       if (!sess.session?.user) {
-        setError("Sign in with email & password first (use the other tab), then enter the access key.");
+        // No existing session — sign in directly using the access key.
+        let res: { token_hash: string; email: string };
+        try {
+          res = await signInWithKey({ data: { key: trimmed } });
+        } catch (err: any) {
+          setError(err?.message ?? "Invalid access key.");
+          return;
+        }
+        const { error: otpErr } = await supabase.auth.verifyOtp({
+          token_hash: res.token_hash,
+          type: "magiclink",
+        });
+        if (otpErr) { setError(`Could not sign in: ${otpErr.message}`); return; }
+        setAdminKey(trimmed);
+        await Promise.all([productsStore.refresh(), applicationsStore.refresh()]);
+        setAuthed(true);
         return;
       }
-      const trimmed = key.trim();
+      // Already signed in — verify and promote current user to admin.
       const r = await verify({ data: { key: trimmed } });
       if (!r.ok) { setError("Invalid access key."); return; }
       setAdminKey(trimmed);
