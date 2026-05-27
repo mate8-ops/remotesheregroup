@@ -200,16 +200,17 @@ function AdminPage() {
       setAdminKey(trimmed);
       try {
         const { data: ok, error: rpcErr } = await supabase.rpc("promote_self_to_admin", { _access_key: trimmed });
-        if (rpcErr || !ok) { setError("Could not grant admin role. Please try again."); return; }
-      } catch (err) {
+        if (rpcErr) { setError(`Could not grant admin role: ${rpcErr.message}`); return; }
+        if (!ok) { setError("Access key did not match. Double-check the key and try again."); return; }
+      } catch (err: any) {
         console.warn("[admin] promote_self_to_admin", err);
-        setError("Could not grant admin role. Please try again.");
+        setError(`Could not grant admin role: ${err?.message ?? "unknown error"}`);
         return;
       }
       await Promise.all([productsStore.refresh(), applicationsStore.refresh()]);
       setAuthed(true);
-    } catch {
-      setError("Could not verify the access key. Try again.");
+    } catch (err: any) {
+      setError(`Could not verify the access key: ${err?.message ?? "try again"}`);
     } finally {
       setVerifying(false);
     }
