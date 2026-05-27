@@ -745,10 +745,16 @@ type SellerRow = { id: string; email: string | null; full_name: string | null; g
 function SellersAdmin() {
   const list = useServerFn(adminListSellersDetailed);
   const revoke = useServerFn(adminRevokeSeller);
+  const addSeller = useServerFn(adminAddSellerByEmail);
   const [items, setItems] = useState<SellerRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
+  const [newEmail, setNewEmail] = useState("");
+  const [newName, setNewName] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [createdInfo, setCreatedInfo] = useState<{ email: string; password: string } | null>(null);
 
   const load = async () => {
     setLoading(true); setErr(null);
