@@ -66,9 +66,20 @@ function ShopPage() {
       <ShopHeader />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-16">
+        <section className="relative overflow-hidden rounded-3xl mb-10 bg-gradient-to-br from-primary via-primary to-accent text-primary-foreground px-8 py-12 sm:px-12 sm:py-16">
+          <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_top_right,white,transparent_60%)]" />
+          <div className="relative max-w-2xl">
+            <p className="text-xs uppercase tracking-[0.4em] font-bold text-accent-foreground/80 mb-3">Sphere Store</p>
+            <h1 className="text-4xl md:text-5xl font-bold mb-3 leading-tight">Gear up for remote work.</h1>
+            <p className="text-primary-foreground/80 text-sm md:text-base max-w-xl">
+              Curated essentials, branded merch, and seller drops — refreshed weekly.
+            </p>
+          </div>
+        </section>
+
         <header className="mb-10">
-          <p className="text-xs uppercase tracking-[0.3em] text-accent font-bold mb-3">The Store</p>
-          <h1 className="text-4xl md:text-5xl font-bold mb-3">Shop by category</h1>
+          <p className="text-xs uppercase tracking-[0.3em] text-accent font-bold mb-3">Browse</p>
+          <h2 className="text-3xl md:text-4xl font-bold mb-3">Shop by category</h2>
           <p className="text-muted-foreground max-w-2xl">
             Curated remote-work essentials and branded merchandise. New items added regularly.
           </p>
@@ -78,6 +89,7 @@ function ShopPage() {
             </div>
           )}
         </header>
+
 
         <div className="flex flex-wrap gap-2 mb-10">
           <CategoryChip label={`All (${products.length})`} active={active === "All"} onClick={() => setCategory("All")} />
