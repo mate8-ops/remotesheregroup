@@ -1,11 +1,9 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 import { useAuth } from "@/lib/auth";
 import { cart, type CartItem } from "@/lib/cart";
-import { Trash2, Wallet as WalletIcon } from "lucide-react";
-import { getMyWallet, payWithBalance } from "@/lib/wallet.functions";
+import { Trash2 } from "lucide-react";
 import { RequestModal } from "@/routes/shop.$productId";
 
 export const Route = createFileRoute("/cart")({
@@ -15,16 +13,9 @@ export const Route = createFileRoute("/cart")({
 
 function CartPage() {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const [items, setItems] = useState<CartItem[]>([]);
   const uid = user?.id ?? "guest";
-  const fetchWallet = useServerFn(getMyWallet);
-  const pay = useServerFn(payWithBalance);
-  const [balance, setBalance] = useState<number | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
   const [showRequest, setShowRequest] = useState(false);
-  const [payWithWallet, setPayWithWallet] = useState(true);
 
   useEffect(() => {
     const sync = () => setItems(cart.list(uid));
@@ -33,69 +24,7 @@ function CartPage() {
     return () => window.removeEventListener(cart.EVT, sync);
   }, [uid]);
 
-  useEffect(() => {
-    if (user) fetchWallet().then((w) => setBalance(w.balance_cents)).catch(() => setBalance(0));
-  }, [user, fetchWallet]);
-
   const total = items.reduce((n, i) => n + i.qty * i.price, 0);
-  const totalCents = Math.round(total * 100);
-  const [orderId, setOrderId] = useState<string | null>(null);
-
-  const completeOrder = async () => {
-    const id = `RSG-${Date.now().toString(36).toUpperCase()}`;
-    const orderMeta = { orderId: id, items: items.map((i) => ({ id: i.productId, qty: i.qty, name: i.name, image: i.image, price: i.price })) };
-    const r = await pay({ data: { amountCents: totalCents, description: `Order ${id}`, metadata: orderMeta } });
-    setBalance(r.balance_cents);
-    try {
-      const key = `rpg_orders_${uid}`;
-      const prev = JSON.parse(localStorage.getItem(key) || "[]");
-      prev.push({ id, items, total, placedAt: new Date().toISOString(), paidWith: "balance" });
-      localStorage.setItem(key, JSON.stringify(prev));
-    } catch {}
-    cart.clear(uid);
-    setOrderId(id);
-  };
-
-  const buyNow = async () => {
-    if (!user) {
-      navigate({ to: "/login", search: { redirect: "/cart" } });
-      return;
-    }
-    if (items.length === 0) return;
-    setErr(null);
-
-    if (balance === null || balance < totalCents) {
-      setErr("Insufficient wallet balance. Please contact support to add funds or use 'Request to buy'.");
-      return;
-    }
-    setBusy(true);
-    try {
-      await completeOrder();
-    } catch (e: any) {
-      setErr(e?.message ?? "Could not place order");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  if (orderId) {
-    return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col">
-        <ShopHeader />
-        <main className="flex-1 max-w-2xl w-full mx-auto px-6 py-16 text-center">
-          <div className="bg-surface border border-border rounded-2xl p-10">
-            <h1 className="text-3xl font-bold mb-2">Order placed 🎉</h1>
-            <p className="text-muted-foreground mb-6">Thank you for your purchase. Check your email to continue with your payment. Your order number is:</p>
-            <p className="text-2xl font-mono font-bold text-accent mb-8">{orderId}</p>
-            <Link to="/shop" className="inline-block px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90">
-              Continue shopping
-            </Link>
-          </div>
-        </main>
-        <ShopFooter />
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -110,15 +39,6 @@ function CartPage() {
           </div>
         ) : (
           <>
-            {!user && (
-              <div className="mb-6 border border-border bg-surface rounded-xl px-4 py-3 text-sm">
-                You're shopping as a guest.{" "}
-                <Link to="/login" search={{ redirect: "/cart" }} className="text-accent font-semibold hover:underline">
-                  Sign in
-                </Link>{" "}
-                to save your cart to your account.
-              </div>
-            )}
             <ul className="space-y-3">
               {items.map((i) => (
                 <li key={i.productId} className="flex items-center gap-4 bg-surface border border-border rounded-2xl p-4">
@@ -150,46 +70,13 @@ function CartPage() {
             </ul>
 
             <div className="mt-8 bg-surface border border-border rounded-2xl p-6 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="text-sm text-muted-foreground">Subtotal</p>
                   <p className="text-3xl font-bold">${total.toFixed(2)}</p>
                 </div>
-                {user && balance !== null && (
-                  <div className="text-right">
-                    <p className="text-xs text-muted-foreground inline-flex items-center gap-1"><WalletIcon className="size-3.5" /> Wallet balance</p>
-                    <p className="text-lg font-bold">${(balance / 100).toFixed(2)}</p>
-                  </div>
-                )}
               </div>
 
-              {user && (
-                <div className="space-y-2">
-                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Payment method</p>
-                  <label className={`flex items-start gap-3 rounded-xl border p-4 cursor-pointer transition ${payWithWallet && balance !== null && balance >= totalCents ? "border-primary bg-primary/5" : "border-border bg-background"} ${balance !== null && balance < totalCents ? "opacity-60 cursor-not-allowed" : ""}`}>
-                    <input
-                      type="radio"
-                      name="paymethod"
-                      className="mt-1"
-                      checked={payWithWallet}
-                      disabled={balance === null || balance < totalCents}
-                      onChange={() => setPayWithWallet(true)}
-                    />
-                    <div className="flex-1">
-                      <p className="font-semibold inline-flex items-center gap-2"><WalletIcon className="size-4" /> Pay with wallet balance</p>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {balance === null
-                          ? "Loading…"
-                          : balance >= totalCents
-                          ? `Available: $${(balance / 100).toFixed(2)} — will be charged at checkout.`
-                          : <>Insufficient funds (${(balance / 100).toFixed(2)} available). Use 'Order' below to place this order.</>}
-                      </p>
-                    </div>
-                  </label>
-                </div>
-              )}
-
-              {err && <p className="text-sm text-destructive">{err}</p>}
               <div className="flex gap-3 flex-wrap justify-end">
                 <button
                   onClick={() => cart.clear(uid)}
@@ -204,22 +91,19 @@ function CartPage() {
                   Order
                 </button>
                 <button
-                  disabled={busy || (!!user && (balance === null || balance < totalCents))}
-                  onClick={buyNow}
-                  className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 disabled:opacity-60 inline-flex items-center gap-2"
+                  onClick={() => setShowRequest(true)}
+                  className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90"
                 >
-                  {busy ? "Processing…" : user ? (balance !== null && balance < totalCents ? "Wallet not funded" : "Pay with wallet") : "Sign in to checkout"}
+                  Buy now
                 </button>
               </div>
             </div>
             <p className="text-xs text-muted-foreground mt-4">
-              Orders are paid from your wallet balance, or you can request to buy and arrange payment with our team.
+              No payment is taken here. Submit your details and our team will email you a secure checkout link.
             </p>
           </>
         )}
       </main>
-
-
 
       {showRequest && (
         <RequestModal
