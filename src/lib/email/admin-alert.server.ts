@@ -6,7 +6,35 @@ import { TEMPLATES } from '@/lib/email-templates/registry'
 const SITE_NAME = 'remotesheregroup'
 const SENDER_DOMAIN = 'mail.remotespheregroup.com'
 const FROM_DOMAIN = 'remotespheregroup.com'
-const ADMIN_RECIPIENT = 'warav91money@gmail.com'
+const ADMIN_RECIPIENT_FALLBACK = 'warav91money@gmail.com'
+
+async function resolveAdminRecipients(): Promise<string[]> {
+  const recipients = new Set<string>()
+  try {
+    const { data: settings } = await supabaseAdmin
+      .from('admin_settings')
+      .select('owner_email')
+      .eq('id', 1)
+      .maybeSingle()
+    if (settings?.owner_email) recipients.add(settings.owner_email.toLowerCase())
+  } catch {}
+  try {
+    const { data: admins } = await supabaseAdmin
+      .from('user_roles')
+      .select('user_id')
+      .eq('role', 'admin')
+    const ids = (admins ?? []).map((r) => r.user_id).filter(Boolean)
+    if (ids.length) {
+      const { data: profs } = await supabaseAdmin
+        .from('profiles')
+        .select('email')
+        .in('id', ids)
+      ;(profs ?? []).forEach((p) => { if (p.email) recipients.add(p.email.toLowerCase()) })
+    }
+  } catch {}
+  if (recipients.size === 0) recipients.add(ADMIN_RECIPIENT_FALLBACK)
+  return Array.from(recipients)
+}
 
 function generateToken(): string {
   const bytes = new Uint8Array(32)
