@@ -32,7 +32,8 @@ export function useUserRoles(): { roles: AppRole[]; loading: boolean } {
 
 export function useIsSeller() {
   const { roles, loading } = useUserRoles();
-  return { isSeller: roles.includes("seller") || roles.includes("admin"), loading };
+  // Only users explicitly approved with the "seller" role — admins do not auto-qualify.
+  return { isSeller: roles.includes("seller"), loading };
 }
 
 export function useIsAdmin() {
