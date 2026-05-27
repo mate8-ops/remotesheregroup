@@ -386,11 +386,15 @@ function AdminPage() {
         <aside
           className={`${
             navOpen
-              ? "fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] p-4 bg-background border-r border-border overflow-y-auto shadow-2xl animate-in slide-in-from-left"
+              ? "fixed inset-y-0 left-0 z-40 flex h-dvh w-72 max-w-[85vw] flex-col overflow-hidden bg-background p-4 border-r border-border shadow-2xl animate-in slide-in-from-left"
               : "hidden"
-          } lg:static lg:block lg:w-60 lg:max-w-none lg:p-0 lg:shrink-0 lg:mb-0 lg:bg-transparent lg:border-0 lg:shadow-none mb-6`}
+          } lg:static lg:flex lg:h-auto lg:w-60 lg:max-w-none lg:p-0 lg:shrink-0 lg:mb-0 lg:bg-transparent lg:border-0 lg:shadow-none mb-6`}
         >
-          <nav className="bg-surface border border-border rounded-2xl p-2 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
+          <nav className="flex min-h-0 flex-1 flex-col bg-surface border border-border rounded-2xl p-2 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)]">
+            <div className="px-3 py-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              Admin menu
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
             <ul className="space-y-1">
               {TABS.map((t) => {
                 const active = tab === t.id;
@@ -407,6 +411,7 @@ function AdminPage() {
                 );
               })}
             </ul>
+            </div>
           </nav>
         </aside>
 
