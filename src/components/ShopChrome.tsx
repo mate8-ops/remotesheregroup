@@ -143,6 +143,14 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                     </ul>
                   </div>
                 )}
+                {isAdmin && (
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-1.5"><Shield className="size-3.5" /> Admin</h3>
+                    <ul className="space-y-1">
+                      <li><Link to="/uradmin" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold text-accent hover:opacity-80 flex items-center gap-2"><Settings className="size-4" /> Settings & admin dashboard</Link></li>
+                    </ul>
+                  </div>
+                )}
                 {!user && (
                   <div>
                     <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Sellers</h3>
