@@ -149,27 +149,55 @@ function writeCachedProducts(items: Product[]) {
 let productsCache: Product[] = readCachedProducts();
 let productsLoaded = productsCache.length > 0;
 let productsLoading: Promise<void> | null = null;
+let productsError: string | null = null;
 
-// Kick off a background fetch immediately so products are ready by the time
-// the user navigates to /shop (instead of waiting for the route to mount).
-if (typeof window !== "undefined") {
-  productsLoading = (async () => {
-    try {
-      const { data, error } = await supabase
-        .from("products")
-        .select("id,name,price_cents,discount_price_cents,description,category,image,stock,url,created_by,created_at")
-        .is("deleted_at", null)
-        .order("created_at", { ascending: false });
-      if (error) { console.error("[products] preload", error); return; }
-      productsCache = (data ?? []).map(rowToProduct);
-      productsLoaded = true;
-      writeCachedProducts(productsCache);
+const PRODUCT_LIST_COLUMNS =
+  "id,name,price_cents,discount_price_cents,description,category,image,stock,url,created_by,created_at";
+
+async function loadProductsOnce() {
+  try {
+    const { data, error } = await supabase
+      .from("products")
+      .select(PRODUCT_LIST_COLUMNS)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false });
+    if (error) {
+      console.error("[products] load", error);
+      productsError = error.message || "Failed to load products";
       emit();
-    } finally {
-      productsLoading = null;
+      return;
     }
-  })();
+    productsError = null;
+    productsCache = (data ?? []).map(rowToProduct);
+    productsLoaded = true;
+    writeCachedProducts(productsCache);
+    emit();
+  } catch (e: any) {
+    console.error("[products] load exception", e);
+    productsError = e?.message || "Network error loading products";
+    emit();
+  }
 }
+
+// Kick off a background fetch + realtime subscription on the client.
+if (typeof window !== "undefined") {
+  productsLoading = loadProductsOnce().finally(() => { productsLoading = null; });
+
+  // Realtime: re-fetch on any change so all open clients stay in sync.
+  try {
+    supabase
+      .channel("products-sync")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "products" },
+        () => { loadProductsOnce(); },
+      )
+      .subscribe();
+  } catch (e) {
+    console.warn("[products] realtime subscribe failed", e);
+  }
+}
+
 
 function rowToProduct(r: any): Product {
   return {
@@ -212,17 +240,9 @@ const LIST_COLUMNS =
   "id,name,price_cents,discount_price_cents,description,category,image,stock,url,created_by,created_at";
 
 async function refreshProducts() {
-  const { data, error } = await supabase
-    .from("products")
-    .select(LIST_COLUMNS)
-    .is("deleted_at", null)
-    .order("created_at", { ascending: false });
-  if (error) { console.error("[products] refresh", error); return; }
-  productsCache = (data ?? []).map(rowToProduct);
-  productsLoaded = true;
-  writeCachedProducts(productsCache);
-  emit();
+  return loadProductsOnce();
 }
+
 
 async function fetchFullProduct(id: string): Promise<Product | undefined> {
   const { data, error } = await supabase
@@ -261,6 +281,8 @@ export const productsStore = {
     ensureProductsLoaded();
     return productsCache.find((p) => p.id === id);
   },
+  isLoading: () => !productsLoaded && (productsLoading != null || productsCache.length === 0),
+  lastError: () => productsError,
   refresh: () => refreshProducts(),
   getFull: (id: string) => fetchFullProduct(id),
   add: async (p: Omit<Product, "id">) => {
@@ -276,7 +298,6 @@ export const productsStore = {
     await refreshProducts();
   },
   remove: async (id: string) => {
-    // Soft-delete to recycle bin.
     const { error } = await supabase.from("products").update({ deleted_at: new Date().toISOString() } as any).eq("id", id);
     if (error) { console.error("[products] remove", error); throw error; }
     await refreshProducts();
@@ -292,6 +313,7 @@ export const productsStore = {
     if (error) { console.error("[products] purge", error); throw error; }
   },
 };
+
 
 // ============= APPLICATIONS (cloud) =============
 let appsCache: Application[] = [];

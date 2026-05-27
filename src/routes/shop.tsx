@@ -21,12 +21,14 @@ function ShopPage() {
   const location = useLocation();
   const { cat } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<Product[]>(() => productsStore.list());
   const [shopEnabled, setShopEnabled] = useState(true);
+  const [loading, setLoading] = useState<boolean>(() => productsStore.isLoading());
+  const [loadError, setLoadError] = useState<string | null>(() => productsStore.lastError());
   const initial: ProductCategory | "All" =
     cat && (PRODUCT_CATEGORIES as readonly string[]).includes(cat) ? (cat as ProductCategory) : "All";
   const [active, setActive] = useState<ProductCategory | "All">(initial);
-  const PAGE_SIZE = 15; // 5 rows × 3 columns
+  const PAGE_SIZE = 15;
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   useEffect(() => {
@@ -44,13 +46,15 @@ function ShopPage() {
     const sync = () => {
       setProducts(productsStore.list());
       setShopEnabled(settingsStore.get().shopEnabled);
+      setLoading(productsStore.isLoading());
+      setLoadError(productsStore.lastError());
     };
     sync();
-    // Always refresh from backend on mount so the store never shows stale/empty list.
     productsStore.refresh();
     window.addEventListener("rpg:store-update", sync);
     return () => window.removeEventListener("rpg:store-update", sync);
   }, []);
+
 
 
   const visible = useMemo(
@@ -111,13 +115,38 @@ function ShopPage() {
           ))}
         </div>
 
-        {visible.length === 0 ? (
-          <div className="border border-dashed border-border rounded-2xl p-16 text-center bg-surface">
-            <p className="text-lg font-semibold mb-2">
-              {products.length === 0 ? "No products yet" : `No items in "${active}"`}
-            </p>
-            <p className="text-muted-foreground text-sm">Check back soon — new items are added by our team.</p>
+        {loadError && (
+          <div className="mb-6 border border-destructive/40 bg-destructive/10 text-destructive rounded-xl px-4 py-3 text-sm flex items-center justify-between gap-3">
+            <span>Couldn't load products: {loadError}</span>
+            <button
+              onClick={() => { setLoadError(null); productsStore.refresh(); }}
+              className="px-3 py-1 rounded-md bg-destructive text-destructive-foreground text-xs font-semibold"
+            >Retry</button>
           </div>
+        )}
+
+        {visible.length === 0 ? (
+          loading && products.length === 0 ? (
+            <div className="grid grid-cols-3 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-6 lg:gap-8">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="bg-surface border border-border rounded-lg sm:rounded-2xl overflow-hidden animate-pulse">
+                  <div className="w-full aspect-square bg-muted" />
+                  <div className="p-1.5 sm:p-5 space-y-2">
+                    <div className="h-3 bg-muted rounded w-3/4" />
+                    <div className="h-3 bg-muted rounded w-1/2" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="border border-dashed border-border rounded-2xl p-16 text-center bg-surface">
+              <p className="text-lg font-semibold mb-2">
+                {products.length === 0 ? "No products yet" : `No items in "${active}"`}
+              </p>
+              <p className="text-muted-foreground text-sm">Check back soon — new items are added by our team.</p>
+            </div>
+          )
+
         ) : (
           <>
             <div className="grid grid-cols-3 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-6 lg:gap-8">
