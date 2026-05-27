@@ -20,10 +20,12 @@ function LoginPage() {
   const [showPw, setShowPw] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [captchaOk, setCaptchaOk] = useState(false);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr(null);
+    if (!captchaOk) { setErr("Please complete the human verification."); return; }
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({
       email: form.email.trim(),
