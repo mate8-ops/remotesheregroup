@@ -57,7 +57,7 @@ function ResetKeyPage() {
         <button type="submit" disabled={!ready || busy} className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold disabled:opacity-60">
           {busy ? "Updating…" : "Update access key"}
         </button>
-        <Link to="/admin" className="block text-center text-xs text-muted-foreground hover:text-accent">← Back to admin</Link>
+        <Link to="/uradmin" className="block text-center text-xs text-muted-foreground hover:text-accent">← Back to admin</Link>
       </form>
     </div>
   );
