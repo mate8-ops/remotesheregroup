@@ -2378,3 +2378,10 @@ function RecycleApplications() {
   );
 }
 
+function AdminProductThumb({ id }: { id: string }) {
+  const src = useProductImage(id);
+  if (!src) return null;
+  return <img src={src} alt="" loading="lazy" className="w-full h-full object-cover" />;
+}
+
+
