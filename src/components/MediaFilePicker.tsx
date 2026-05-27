@@ -1,20 +1,37 @@
 import { useRef, useState } from "react";
 import { Upload } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 type Props = {
   accept: "image/*" | "video/*";
   label: string;
-  /** Max size per file in MB (data URLs are heavy; keep small). */
+  /** Max size per file in MB. */
   maxMb?: number;
-  /** Called with newly added data URLs (one per file). */
-  onAdd: (dataUrls: string[]) => void;
+  /** Called with newly added public URLs (one per file). */
+  onAdd: (urls: string[]) => void;
 };
 
-/** Lets admin pick one or more files from device and converts them to data URLs. */
-export function MediaFilePicker({ accept, label, maxMb = 4, onAdd }: Props) {
+const BUCKET = "product-images";
+
+/** Lets admin pick files from device and uploads them to Supabase Storage,
+ *  returning public CDN URLs. */
+export function MediaFilePicker({ accept, label, maxMb = 25, onAdd }: Props) {
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+
+  const uploadOne = async (f: File): Promise<string> => {
+    const ext = (f.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const path = `${new Date().getFullYear()}/${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase.storage.from(BUCKET).upload(path, f, {
+      cacheControl: "31536000",
+      contentType: f.type || undefined,
+      upsert: false,
+    });
+    if (error) throw error;
+    const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
+    return data.publicUrl;
+  };
 
   const onPick = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
@@ -29,13 +46,12 @@ export function MediaFilePicker({ accept, label, maxMb = 4, onAdd }: Props) {
           setErr(`${f.name} is larger than ${maxMb}MB and was skipped.`);
           continue;
         }
-        const url = await new Promise<string>((res, rej) => {
-          const r = new FileReader();
-          r.onload = () => res(String(r.result));
-          r.onerror = () => rej(r.error);
-          r.readAsDataURL(f);
-        });
-        out.push(url);
+        try {
+          out.push(await uploadOne(f));
+        } catch (uploadErr: any) {
+          console.error("[MediaFilePicker] upload failed", uploadErr);
+          setErr(uploadErr?.message || `Failed to upload ${f.name}`);
+        }
       }
       if (out.length) onAdd(out);
     } finally {
