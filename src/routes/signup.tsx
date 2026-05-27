@@ -34,10 +34,12 @@ function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [showPw, setShowPw] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [captchaOk, setCaptchaOk] = useState(false);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr(null);
+    if (!captchaOk) { setErr("Please complete the human verification."); return; }
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
       setErr(parsed.error.issues[0].message);
