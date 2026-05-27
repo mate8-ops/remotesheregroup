@@ -37,6 +37,7 @@ import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard, Trash2, RotateCcw, KeyRound, UserPlus, Eye, EyeOff, Store } from "lucide-react";
 import { MediaFilePicker } from "@/components/MediaFilePicker";
+import { RevealOnScroll } from "@/components/RevealOnScroll";
 import logoMark from "@/assets/logo-remotesphere.png";
 
 function appendLines(existing: string, urls: string[]): string {
