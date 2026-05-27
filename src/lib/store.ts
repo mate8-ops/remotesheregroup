@@ -319,13 +319,6 @@ function productToRow(p: Partial<Omit<Product, "id">>) {
   return row;
 }
 
-// Lightweight columns used for the storefront grid. The full `images` and
-// `videos` arrays are intentionally excluded — they can be megabytes of
-// base64 each and would time out the list query. They are fetched on
-// demand by `getFull()` for product detail / admin edit.
-const LIST_COLUMNS =
-  "id,name,price_cents,discount_price_cents,description,category,image,stock,url,created_by,created_at";
-
 async function refreshProducts() {
   return loadProductsOnce(true);
 }
