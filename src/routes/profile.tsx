@@ -266,8 +266,6 @@ function ProfilePage() {
             <div className="flex gap-3 text-sm">
               <Link to="/addresses" className="text-accent font-semibold hover:underline">Manage addresses</Link>
               <span className="text-muted-foreground">·</span>
-              <Link to="/wallet" className="text-accent font-semibold hover:underline">Wallet</Link>
-              <span className="text-muted-foreground">·</span>
               <Link to="/orders" className="text-accent font-semibold hover:underline">Orders</Link>
             </div>
           </div>

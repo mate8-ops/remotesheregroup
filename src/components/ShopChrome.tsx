@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Menu, ShoppingCart, LogOut, User as UserIcon, Bell, Settings } from "lucide-react";
+import { Menu, ShoppingCart, LogOut, User as UserIcon, Bell, Settings, Shield } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { PRODUCT_CATEGORIES } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import { cart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
-import { useIsSeller } from "@/lib/useUserRoles";
+import { useIsSeller, useIsAdmin } from "@/lib/useUserRoles";
 import logoMark from "@/assets/logo-remotesphere.png";
 
 export const SHOP_LEGAL_LINKS = [
@@ -23,6 +23,7 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
   const [cartCount, setCartCount] = useState(0);
   const [profile, setProfile] = useState<{ full_name: string | null; avatar_url: string | null } | null>(null);
   const { isSeller } = useIsSeller();
+  const { isAdmin } = useIsAdmin();
 
   useEffect(() => {
     const uid = user?.id ?? "guest";
@@ -72,12 +73,7 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
               <Link to="/notifications" aria-label="Notifications" className="size-10 inline-flex items-center justify-center rounded-lg border border-border hover:bg-muted">
                 <Bell className="size-5" />
               </Link>
-              <Link
-                to="/wallet"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold border border-border hover:bg-muted"
-              >
-                Wallet
-              </Link>
+              {/* Wallet removed */}
               <Link
                 to="/profile"
                 title={profile?.full_name || user.email || "Profile"}
@@ -152,20 +148,30 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                     <ul className="space-y-1">
                       <li><Link to="/cart" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Cart{cartCount > 0 ? ` (${cartCount})` : ""}</Link></li>
                       <li><Link to="/orders" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Orders</Link></li>
-                      <li><Link to="/wallet" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Wallet</Link></li>
                       <li><Link to="/profile" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Profile</Link></li>
                       <li><Link to="/applications" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">My applications</Link></li>
                       <li><Link to="/addresses" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Delivery addresses</Link></li>
-                      <li>
-                        <Link to="/profile" onClick={() => setOpen(false)} className="flex items-center gap-2 py-2 text-base font-semibold hover:text-accent">
-                          <Settings className="size-4" /> Settings
-                        </Link>
-                      </li>
                       {isSeller && (
                         <li><Link to="/sell" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold text-accent hover:opacity-80">Add products</Link></li>
                       )}
-
                       <li><button onClick={() => { setOpen(false); signOut(); }} className="block py-2 text-base font-semibold hover:text-accent text-left w-full">Sign out</button></li>
+                    </ul>
+                  </div>
+                )}
+                {user && isAdmin && (
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Admin</h3>
+                    <ul className="space-y-1">
+                      <li>
+                        <Link to="/uradmin" onClick={() => setOpen(false)} className="flex items-center gap-2 py-2 text-base font-semibold hover:text-accent">
+                          <Shield className="size-4" /> Admin dashboard
+                        </Link>
+                      </li>
+                      <li>
+                        <Link to="/uradmin" onClick={() => setOpen(false)} className="flex items-center gap-2 py-2 text-base font-semibold hover:text-accent">
+                          <Settings className="size-4" /> Settings
+                        </Link>
+                      </li>
                     </ul>
                   </div>
                 )}

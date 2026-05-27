@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as UradminRouteImport } from './routes/uradmin'
+import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SignupRouteImport } from './routes/signup'
@@ -46,6 +47,11 @@ import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/em
 const UradminRoute = UradminRouteImport.update({
   id: '/uradmin',
   path: '/uradmin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnsubscribeRoute = UnsubscribeRouteImport.update({
+  id: '/unsubscribe',
+  path: '/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TrackRoute = TrackRouteImport.update({
@@ -236,6 +242,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
+  '/unsubscribe': typeof UnsubscribeRoute
   '/uradmin': typeof UradminRouteWithChildren
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
@@ -271,6 +278,7 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
+  '/unsubscribe': typeof UnsubscribeRoute
   '/uradmin': typeof UradminRouteWithChildren
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
@@ -307,6 +315,7 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
+  '/unsubscribe': typeof UnsubscribeRoute
   '/uradmin': typeof UradminRouteWithChildren
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
@@ -344,6 +353,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/terms'
     | '/track'
+    | '/unsubscribe'
     | '/uradmin'
     | '/email/unsubscribe'
     | '/refund-request/$transactionId'
@@ -379,6 +389,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/terms'
     | '/track'
+    | '/unsubscribe'
     | '/uradmin'
     | '/email/unsubscribe'
     | '/refund-request/$transactionId'
@@ -414,6 +425,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/terms'
     | '/track'
+    | '/unsubscribe'
     | '/uradmin'
     | '/email/unsubscribe'
     | '/refund-request/$transactionId'
@@ -450,6 +462,7 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   TermsRoute: typeof TermsRoute
   TrackRoute: typeof TrackRoute
+  UnsubscribeRoute: typeof UnsubscribeRoute
   UradminRoute: typeof UradminRouteWithChildren
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   RefundRequestTransactionIdRoute: typeof RefundRequestTransactionIdRoute
@@ -468,6 +481,13 @@ declare module '@tanstack/react-router' {
       path: '/uradmin'
       fullPath: '/uradmin'
       preLoaderRoute: typeof UradminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/unsubscribe': {
+      id: '/unsubscribe'
+      path: '/unsubscribe'
+      fullPath: '/unsubscribe'
+      preLoaderRoute: typeof UnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/track': {
@@ -741,6 +761,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   TermsRoute: TermsRoute,
   TrackRoute: TrackRoute,
+  UnsubscribeRoute: UnsubscribeRoute,
   UradminRoute: UradminRouteWithChildren,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   RefundRequestTransactionIdRoute: RefundRequestTransactionIdRoute,
@@ -754,13 +775,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

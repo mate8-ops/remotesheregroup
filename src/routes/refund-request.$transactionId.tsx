@@ -66,7 +66,7 @@ function RefundRequestPage() {
         <h1 className="text-3xl md:text-4xl font-bold mb-2">Request return / refund</h1>
         <p className="text-sm text-muted-foreground mb-8">
           Submit your request below. Our team reviews every refund manually and will notify you within 3–10 business days.
-          Refunds are sent to your original payment method (or wallet, if you choose) after the item is returned and cleared.
+          Refunds are issued only to your original payment method after the item is returned and cleared.
           Requests must be submitted within {REFUND_WINDOW_LABEL} of delivery. See our{" "}
           <Link to="/refund-policy" className="text-accent hover:underline">refund &amp; return policy</Link>.
         </p>
