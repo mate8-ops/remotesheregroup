@@ -31,6 +31,7 @@ import {
 import { adminSendNotification } from "@/lib/notifications.functions";
 import { listAllPurchaseRequests, updatePurchaseRequestStatus, deletePurchaseRequest, updatePurchaseRequestTracking } from "@/lib/purchase-requests.functions";
 import { adminListSellers, adminGrantSeller, adminRevokeSeller, adminListSellersDetailed, adminAddSellerByEmail } from "@/lib/sellers.functions";
+import { migrateProductImagesToStorage } from "@/lib/migrate-images.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useIsSeller, useUserRoles } from "@/lib/useUserRoles";
 import { useAuth } from "@/lib/auth";
@@ -1519,6 +1520,23 @@ function ProductsAdmin() {
   const [editing, setEditing] = useState<Record<string, ProductForm>>({});
   const [activeCat, setActiveCat] = useState<ProductCategory | "all" | "uncat">("all");
   const [salesByProduct, setSalesByProduct] = useState<Record<string, number>>({});
+  const [migrating, setMigrating] = useState(false);
+  const migrateImages = useServerFn(migrateProductImagesToStorage);
+
+  const runMigrate = async () => {
+    if (!confirm("Migrate all base64 product images to Storage? This may take a minute.")) return;
+    setMigrating(true);
+    try {
+      const r = await migrateImages({ data: { adminKey: getAdminKey() } });
+      toast.success(`Migrated ${r.updated} products (${r.mainConverted} main, ${r.galleryConverted} gallery)`);
+      if (r.errors.length) console.warn("[migrate] errors", r.errors);
+      productsStore.refresh?.();
+    } catch (e: any) {
+      toast.error(e?.message ?? "Migration failed");
+    } finally {
+      setMigrating(false);
+    }
+  };
 
   useEffect(() => {
     const sync = () => {
@@ -1631,6 +1649,19 @@ function ProductsAdmin() {
             : "Shop checkout is OFF. Add a payment / product URL below so visitors can buy via your hosted external link."
         }
       />
+
+      {isAdmin && (
+        <div className="mb-4">
+          <button
+            type="button"
+            onClick={runMigrate}
+            disabled={migrating}
+            className="px-3 py-2 rounded-lg border border-border text-xs font-bold hover:bg-muted disabled:opacity-60"
+          >
+            {migrating ? "Migrating images…" : "Migrate base64 images → Storage"}
+          </button>
+        </div>
+      )}
 
       {rolesLoading ? null : isSeller ? (
         <form onSubmit={submit} className="bg-surface border border-border rounded-2xl p-6 mb-6 grid sm:grid-cols-2 gap-4">
