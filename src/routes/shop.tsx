@@ -26,13 +26,17 @@ function ShopPage() {
   const initial: ProductCategory | "All" =
     cat && (PRODUCT_CATEGORIES as readonly string[]).includes(cat) ? (cat as ProductCategory) : "All";
   const [active, setActive] = useState<ProductCategory | "All">(initial);
+  const PAGE_SIZE = 15; // 5 rows × 3 columns
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   useEffect(() => {
     setActive(cat && (PRODUCT_CATEGORIES as readonly string[]).includes(cat) ? (cat as ProductCategory) : "All");
+    setVisibleCount(PAGE_SIZE);
   }, [cat]);
 
   const setCategory = (next: ProductCategory | "All") => {
     setActive(next);
+    setVisibleCount(PAGE_SIZE);
     navigate({ search: next === "All" ? {} : { cat: next }, replace: true });
   };
 
