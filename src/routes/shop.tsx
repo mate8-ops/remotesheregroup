@@ -221,3 +221,25 @@ function CategoryChip({ label, active, onClick }: { label: string; active: boole
     </button>
   );
 }
+
+function ProductThumb({ id, alt }: { id: string; alt: string }) {
+  const src = useProductImage(id);
+  if (src === undefined) {
+    return <div className="w-full aspect-square bg-muted animate-pulse" />;
+  }
+  if (!src) {
+    return (
+      <div className="w-full aspect-square bg-muted flex items-center justify-center text-muted-foreground text-xs">
+        No image
+      </div>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      className="w-full aspect-square object-cover group-hover:scale-[1.02] transition-transform"
+    />
+  );
+}
