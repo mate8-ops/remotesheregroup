@@ -1650,6 +1650,19 @@ function ProductsAdmin() {
         }
       />
 
+      {isAdmin && (
+        <div className="mb-4">
+          <button
+            type="button"
+            onClick={runMigrate}
+            disabled={migrating}
+            className="px-3 py-2 rounded-lg border border-border text-xs font-bold hover:bg-muted disabled:opacity-60"
+          >
+            {migrating ? "Migrating images…" : "Migrate base64 images → Storage"}
+          </button>
+        </div>
+      )}
+
       {rolesLoading ? null : isSeller ? (
         <form onSubmit={submit} className="bg-surface border border-border rounded-2xl p-6 mb-6 grid sm:grid-cols-2 gap-4">
           <input required maxLength={100} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Product name *" className="px-4 py-3 rounded-xl bg-background border border-border" />
