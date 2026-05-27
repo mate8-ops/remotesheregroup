@@ -2,6 +2,7 @@ import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-rout
 import { useEffect, useMemo, useState } from "react";
 import { productsStore, settingsStore, PRODUCT_CATEGORIES, type Product, type ProductCategory } from "@/lib/store";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
+import { RevealOnScroll } from "@/components/RevealOnScroll";
 
 export const Route = createFileRoute("/shop")({
   validateSearch: (search: Record<string, unknown>) => ({
