@@ -13,8 +13,8 @@ type Props = {
 
 const BUCKET = "product-images";
 
-/** Lets admin pick files from device and uploads them to Supabase Storage,
- *  returning public CDN URLs. */
+/** Lets admin pick files from device and uploads them to Lovable Cloud file storage,
+ *  returning public CDN URLs so product rows stay lightweight. */
 export function MediaFilePicker({ accept, label, maxMb = 25, onAdd }: Props) {
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);

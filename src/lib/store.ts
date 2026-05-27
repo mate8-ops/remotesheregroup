@@ -303,6 +303,17 @@ function rowToProduct(r: any): Product {
   };
 
 }
+
+function safeMediaUrl(value: string | undefined | null): string | null {
+  const trimmed = value?.trim();
+  if (!trimmed || trimmed.startsWith("data:")) return null;
+  return trimmed;
+}
+
+function safeMediaList(values: string[] | undefined): string[] {
+  return (values ?? []).map(safeMediaUrl).filter((v): v is string => Boolean(v));
+}
+
 function productToRow(p: Partial<Omit<Product, "id">>) {
   const row: Record<string, any> = {};
   if (p.name !== undefined) row.name = p.name;
@@ -311,9 +322,9 @@ function productToRow(p: Partial<Omit<Product, "id">>) {
     row.discount_price_cents = p.discountPrice == null ? null : Math.round(p.discountPrice * 100);
   if (p.description !== undefined) row.description = p.description ?? null;
   if (p.category !== undefined) row.category = p.category ?? null;
-  if (p.image !== undefined) row.image = p.image ?? null;
-  if (p.images !== undefined) row.images = p.images ?? [];
-  if (p.videos !== undefined) row.videos = p.videos ?? [];
+  if (p.image !== undefined) row.image = safeMediaUrl(p.image);
+  if (p.images !== undefined) row.images = safeMediaList(p.images);
+  if (p.videos !== undefined) row.videos = safeMediaList(p.videos);
   if (p.stock !== undefined) row.stock = p.stock;
   if (p.url !== undefined) row.url = p.url ?? null;
   return row;
