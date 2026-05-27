@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { notifyAdminNewOrder } from "@/lib/email/admin-alert.server";
 
 const ItemSchema = z.object({
   productId: z.string().min(1).max(100),
