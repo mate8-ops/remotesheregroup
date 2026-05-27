@@ -100,12 +100,13 @@ function ShopPage() {
           </div>
         ) : (
           <div className="grid grid-cols-3 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-6 lg:gap-8">
-            {visible.map((p) => (
+            {visible.map((p, idx) => (
               <Link
                 key={p.id}
                 to="/shop/$productId"
                 params={{ productId: p.id }}
-                className="group bg-surface border border-border rounded-lg sm:rounded-2xl overflow-hidden hover:border-accent/40 hover:shadow-lg transition-all"
+                style={{ animationDelay: `${Math.min(idx, 12) * 60}ms` }}
+                className="group bg-surface border border-border rounded-lg sm:rounded-2xl overflow-hidden hover:border-accent/40 hover:shadow-lg transition-all animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both"
               >
                 {p.image ? (
                   <img src={p.image} alt={p.name} className="w-full aspect-square object-cover group-hover:scale-[1.02] transition-transform" />
