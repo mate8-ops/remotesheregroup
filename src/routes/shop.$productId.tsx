@@ -336,7 +336,6 @@ export function RequestModal({
             qty: i.qty,
           })),
           source,
-          userId: userId ?? undefined,
         },
       });
       setDone({ id: r.id, emailed: r.emailed });
