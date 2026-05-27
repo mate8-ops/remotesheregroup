@@ -330,6 +330,7 @@ export const productsStore = {
 let appsCache: Application[] = [];
 let appsLoaded = false;
 let appsLoading: Promise<void> | null = null;
+let appsNextRetryAt = 0;
 
 function rowToApp(r: any): Application {
   return {
@@ -362,16 +363,28 @@ function rowToApp(r: any): Application {
   };
 }
 
-async function refreshApplications() {
+async function doRefreshApplications() {
   const { data, error } = await supabase
     .from("applications")
     .select("*")
     .is("deleted_at", null)
     .order("created_at", { ascending: false });
-  if (error) { console.error("[applications] refresh", error); return; }
+  if (error) {
+    console.error("[applications] refresh", error);
+    appsNextRetryAt = Date.now() + 45_000;
+    return;
+  }
+  appsNextRetryAt = 0;
   appsCache = (data ?? []).map(rowToApp);
   appsLoaded = true;
   emit();
+}
+
+async function refreshApplications(force = true) {
+  if (appsLoading) return appsLoading;
+  if (!force && appsNextRetryAt > Date.now()) return;
+  appsLoading = doRefreshApplications().finally(() => { appsLoading = null; });
+  return appsLoading;
 }
 
 export type DeletedApplication = Application & { deletedAt: string };
@@ -387,7 +400,7 @@ async function listDeletedApplicationsImpl(): Promise<DeletedApplication[]> {
 }
 function ensureAppsLoaded() {
   if (appsLoaded || appsLoading || typeof window === "undefined") return;
-  appsLoading = refreshApplications().finally(() => { appsLoading = null; });
+  void refreshApplications(false);
 }
 
 export type NewApplicationInput = Omit<Application, "id" | "createdAt" | "status" | "adminNote" | "documents" | "userId"> & {
