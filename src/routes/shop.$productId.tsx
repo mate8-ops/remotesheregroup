@@ -50,14 +50,21 @@ function ProductPage() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    let cancelled = false;
     const sync = () => {
-      setProduct(productsStore.get(productId));
+      // Show the lightweight cached version immediately for snappy navigation.
+      const cached = productsStore.get(productId);
+      if (cached) setProduct(cached);
       setShopEnabled(settingsStore.get().shopEnabled);
       setActiveIdx(0);
+      // Then fetch the full product (with gallery images + videos) on demand.
+      productsStore.getFull(productId).then((full) => {
+        if (!cancelled && full) setProduct(full);
+      });
     };
     sync();
     window.addEventListener("rpg:store-update", sync);
-    return () => window.removeEventListener("rpg:store-update", sync);
+    return () => { cancelled = true; window.removeEventListener("rpg:store-update", sync); };
   }, [productId]);
 
   const media: MediaItem[] = useMemo(() => {

@@ -169,16 +169,34 @@ function productToRow(p: Partial<Omit<Product, "id">>) {
   return row;
 }
 
+// Lightweight columns used for the storefront grid. The full `images` and
+// `videos` arrays are intentionally excluded — they can be megabytes of
+// base64 each and would time out the list query. They are fetched on
+// demand by `getFull()` for product detail / admin edit.
+const LIST_COLUMNS =
+  "id,name,price_cents,discount_price_cents,description,category,image,stock,url,created_by,created_at";
+
 async function refreshProducts() {
   const { data, error } = await supabase
     .from("products")
-    .select("*")
+    .select(LIST_COLUMNS)
     .is("deleted_at", null)
     .order("created_at", { ascending: false });
   if (error) { console.error("[products] refresh", error); return; }
   productsCache = (data ?? []).map(rowToProduct);
   productsLoaded = true;
   emit();
+}
+
+async function fetchFullProduct(id: string): Promise<Product | undefined> {
+  const { data, error } = await supabase
+    .from("products")
+    .select("*")
+    .eq("id", id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (error) { console.error("[products] getFull", error); return undefined; }
+  return data ? rowToProduct(data) : undefined;
 }
 
 export type DeletedProduct = Product & { deletedAt: string };
@@ -208,6 +226,7 @@ export const productsStore = {
     return productsCache.find((p) => p.id === id);
   },
   refresh: () => refreshProducts(),
+  getFull: (id: string) => fetchFullProduct(id),
   add: async (p: Omit<Product, "id">) => {
     const { data: u } = await supabase.auth.getUser();
     const row = { ...productToRow(p), created_by: u.user?.id ?? null };

@@ -1484,22 +1484,26 @@ function ProductsAdmin() {
     }
   };
 
-  const startEdit = (p: Product) =>
+  const startEdit = async (p: Product) => {
+    // Fetch the full row so gallery images/videos are populated (the list
+    // cache intentionally omits these heavy fields for performance).
+    const full = (await productsStore.getFull(p.id)) ?? p;
     setEditing((e) => ({
       ...e,
-      [p.id]: {
-        name: p.name,
-        price: String(p.price ?? ""),
-        discountPrice: p.discountPrice == null ? "" : String(p.discountPrice),
-        description: p.description ?? "",
-        image: p.image || "",
-        images: joinLines(p.images),
-        videos: joinLines(p.videos),
-        stock: p.stock == null ? "" : String(p.stock),
-        url: p.url || "",
-        category: p.category ?? "",
+      [full.id]: {
+        name: full.name,
+        price: String(full.price ?? ""),
+        discountPrice: full.discountPrice == null ? "" : String(full.discountPrice),
+        description: full.description ?? "",
+        image: full.image || "",
+        images: joinLines(full.images),
+        videos: joinLines(full.videos),
+        stock: full.stock == null ? "" : String(full.stock),
+        url: full.url || "",
+        category: full.category ?? "",
       },
     }));
+  };
   const cancelEdit = (id: string) =>
     setEditing((e) => {
       const { [id]: _omit, ...rest } = e;
