@@ -377,6 +377,65 @@ export const verifyAdminKey = createServerFn({ method: "POST" })
     return { ok: !!stored && stored === data.key };
   });
 
+// Sign in as the admin owner using only the access key. Returns a magiclink
+// token_hash that the client can pass to supabase.auth.verifyOtp to establish
+// a session. Also ensures the owner has the admin role.
+export const signInAdminWithAccessKey = createServerFn({ method: "POST" })
+  .inputValidator((d: { key: string }) => z.object({ key: z.string().min(1).max(64) }).parse(d))
+  .handler(async ({ data }) => {
+    const stored = await getStoredKey();
+    if (!stored || stored !== data.key) throw new Error("Invalid access key.");
+
+    const { data: row } = await supabaseAdmin
+      .from("admin_settings")
+      .select("owner_email, owner_user_id")
+      .eq("id", 1)
+      .maybeSingle();
+
+    const email = row?.owner_email?.toLowerCase();
+    if (!email) throw new Error("Admin owner email is not set. Set it from the Settings tab first.");
+
+    let ownerId = row?.owner_user_id ?? null;
+    if (!ownerId) {
+      let page = 1;
+      while (!ownerId && page <= 50) {
+        const { data: pageData, error: listErr } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 200 });
+        if (listErr) throw new Error(listErr.message);
+        const match = (pageData?.users ?? []).find((u) => (u.email ?? "").toLowerCase() === email);
+        if (match) ownerId = match.id;
+        if ((pageData?.users ?? []).length < 200) break;
+        page += 1;
+      }
+      if (!ownerId) {
+        const { data: created, error: createErr } = await supabaseAdmin.auth.admin.createUser({
+          email,
+          email_confirm: true,
+        });
+        if (createErr) throw new Error(createErr.message);
+        ownerId = created.user?.id ?? null;
+        if (!ownerId) throw new Error("Failed to create owner account.");
+      }
+      await supabaseAdmin
+        .from("admin_settings")
+        .update({ owner_user_id: ownerId, updated_at: new Date().toISOString() })
+        .eq("id", 1);
+    }
+
+    await supabaseAdmin
+      .from("user_roles")
+      .upsert({ user_id: ownerId, role: "admin" as const }, { onConflict: "user_id,role" });
+
+    const { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
+      type: "magiclink",
+      email,
+    });
+    if (linkErr) throw new Error(linkErr.message);
+    const tokenHash = linkData?.properties?.hashed_token;
+    if (!tokenHash) throw new Error("Could not generate sign-in token.");
+
+    return { token_hash: tokenHash, email };
+  });
+
 export const adminGetSettings = createServerFn({ method: "POST" })
   .inputValidator((d: { adminKey: string }) => keySchema.parse(d))
   .handler(async ({ data }) => {

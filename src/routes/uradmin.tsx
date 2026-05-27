@@ -26,6 +26,7 @@ import {
   adminRestoreCard, adminPurgeCard,
   verifyAdminKey, adminCreateUser, adminChangeAccessKey, adminGetSettings, adminSetOwnerEmail,
   requestAdminOwnerReset, getAccessKeyIfAdmin, adminUpdateOwnerCredentials,
+  signInAdminWithAccessKey,
 } from "@/lib/admin.functions";
 import { adminSendNotification } from "@/lib/notifications.functions";
 import { listAllPurchaseRequests, updatePurchaseRequestStatus, deletePurchaseRequest, updatePurchaseRequestTracking } from "@/lib/purchase-requests.functions";
@@ -135,6 +136,7 @@ function AdminPage() {
   const [hasSession, setHasSession] = useState(false);
 
   const verify = useServerFn(verifyAdminKey);
+  const signInWithKey = useServerFn(signInAdminWithAccessKey);
   const requestOwnerReset = useServerFn(requestAdminOwnerReset);
   const fetchKeyIfAdmin = useServerFn(getAccessKeyIfAdmin);
 
@@ -190,12 +192,28 @@ function AdminPage() {
     setVerifying(true);
     setError("");
     try {
+      const trimmed = key.trim();
       const { data: sess } = await supabase.auth.getSession();
       if (!sess.session?.user) {
-        setError("Sign in with email & password first (use the other tab), then enter the access key.");
+        // No existing session — sign in directly using the access key.
+        let res: { token_hash: string; email: string };
+        try {
+          res = await signInWithKey({ data: { key: trimmed } });
+        } catch (err: any) {
+          setError(err?.message ?? "Invalid access key.");
+          return;
+        }
+        const { error: otpErr } = await supabase.auth.verifyOtp({
+          token_hash: res.token_hash,
+          type: "magiclink",
+        });
+        if (otpErr) { setError(`Could not sign in: ${otpErr.message}`); return; }
+        setAdminKey(trimmed);
+        await Promise.all([productsStore.refresh(), applicationsStore.refresh()]);
+        setAuthed(true);
         return;
       }
-      const trimmed = key.trim();
+      // Already signed in — verify and promote current user to admin.
       const r = await verify({ data: { key: trimmed } });
       if (!r.ok) { setError("Invalid access key."); return; }
       setAdminKey(trimmed);
@@ -286,12 +304,9 @@ function AdminPage() {
             </form>
           ) : (
             <form onSubmit={onLogin} className="space-y-3">
-              {!hasSession && (
-                <div className="text-xs p-3 rounded-lg bg-accent/10 border border-accent/30 text-foreground">
-                  You must sign in with your email & password first, then enter the access key here to be granted admin.
-                  <button type="button" onClick={() => setMode("password")} className="ml-1 font-bold text-accent hover:underline">Switch to sign in</button>
-                </div>
-              )}
+              <p className="text-xs text-muted-foreground">
+                Enter the admin access key to sign in directly. No email or password needed.
+              </p>
               <SecretInput
                 value={key}
                 onChange={setKey}
@@ -299,7 +314,7 @@ function AdminPage() {
                 autoFocus
               />
               {error && <p className="text-sm text-destructive">{error}</p>}
-              <button type="submit" disabled={verifying || !hasSession} className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-60">
+              <button type="submit" disabled={verifying || !key.trim()} className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-60">
                 {verifying ? "Checking…" : "Enter"}
               </button>
             </form>
