@@ -9,7 +9,6 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as UradminRouteImport } from './routes/uradmin'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -44,11 +43,6 @@ import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/e
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 
-const WalletRoute = WalletRouteImport.update({
-  id: '/wallet',
-  path: '/wallet',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const UradminRoute = UradminRouteImport.update({
   id: '/uradmin',
   path: '/uradmin',
@@ -243,7 +237,6 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/uradmin': typeof UradminRouteWithChildren
-  '/wallet': typeof WalletRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
   '/shop/$productId': typeof ShopProductIdRoute
@@ -279,7 +272,6 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/uradmin': typeof UradminRouteWithChildren
-  '/wallet': typeof WalletRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
   '/shop/$productId': typeof ShopProductIdRoute
@@ -316,7 +308,6 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/uradmin': typeof UradminRouteWithChildren
-  '/wallet': typeof WalletRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
   '/shop/$productId': typeof ShopProductIdRoute
@@ -354,7 +345,6 @@ export interface FileRouteTypes {
     | '/terms'
     | '/track'
     | '/uradmin'
-    | '/wallet'
     | '/email/unsubscribe'
     | '/refund-request/$transactionId'
     | '/shop/$productId'
@@ -390,7 +380,6 @@ export interface FileRouteTypes {
     | '/terms'
     | '/track'
     | '/uradmin'
-    | '/wallet'
     | '/email/unsubscribe'
     | '/refund-request/$transactionId'
     | '/shop/$productId'
@@ -426,7 +415,6 @@ export interface FileRouteTypes {
     | '/terms'
     | '/track'
     | '/uradmin'
-    | '/wallet'
     | '/email/unsubscribe'
     | '/refund-request/$transactionId'
     | '/shop/$productId'
@@ -463,7 +451,6 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   TrackRoute: typeof TrackRoute
   UradminRoute: typeof UradminRouteWithChildren
-  WalletRoute: typeof WalletRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   RefundRequestTransactionIdRoute: typeof RefundRequestTransactionIdRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
@@ -476,13 +463,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/wallet': {
-      id: '/wallet'
-      path: '/wallet'
-      fullPath: '/wallet'
-      preLoaderRoute: typeof WalletRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/uradmin': {
       id: '/uradmin'
       path: '/uradmin'
@@ -762,7 +742,6 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   TrackRoute: TrackRoute,
   UradminRoute: UradminRouteWithChildren,
-  WalletRoute: WalletRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   RefundRequestTransactionIdRoute: RefundRequestTransactionIdRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
@@ -775,3 +754,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
