@@ -58,65 +58,71 @@ export async function notifyAdminNewOrder(data: AdminOrderAlertData): Promise<vo
     const template = TEMPLATES['new-order-alert']
     if (!template) return
 
-    const messageId = crypto.randomUUID()
-    const normalizedEmail = ADMIN_RECIPIENT.toLowerCase()
-
-    // Reuse or create an unsubscribe token (one per email)
-    let unsubscribeToken: string
-    const { data: existing } = await supabaseAdmin
-      .from('email_unsubscribe_tokens')
-      .select('token, used_at')
-      .eq('email', normalizedEmail)
-      .maybeSingle()
-
-    if (existing && !existing.used_at) {
-      unsubscribeToken = existing.token
-    } else {
-      unsubscribeToken = generateToken()
-      await supabaseAdmin
-        .from('email_unsubscribe_tokens')
-        .upsert(
-          { token: unsubscribeToken, email: normalizedEmail },
-          { onConflict: 'email', ignoreDuplicates: true },
-        )
-      const { data: stored } = await supabaseAdmin
-        .from('email_unsubscribe_tokens')
-        .select('token')
-        .eq('email', normalizedEmail)
-        .maybeSingle()
-      if (stored?.token) unsubscribeToken = stored.token
-    }
-
+    const recipients = await resolveAdminRecipients()
     const element = React.createElement(template.component, data as any)
     const html = await render(element)
     const text = await render(element, { plainText: true })
     const subject =
       typeof template.subject === 'function' ? template.subject(data as any) : template.subject
 
-    await supabaseAdmin.from('email_send_log').insert({
-      message_id: messageId,
-      template_name: 'new-order-alert',
-      recipient_email: ADMIN_RECIPIENT,
-      status: 'pending',
-    })
+    for (const recipient of recipients) {
+      try {
+        const messageId = crypto.randomUUID()
+        const normalizedEmail = recipient.toLowerCase()
 
-    await supabaseAdmin.rpc('enqueue_email', {
-      queue_name: 'transactional_emails',
-      payload: {
-        message_id: messageId,
-        to: ADMIN_RECIPIENT,
-        from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
-        sender_domain: SENDER_DOMAIN,
-        subject,
-        html,
-        text,
-        purpose: 'transactional',
-        label: 'new-order-alert',
-        idempotency_key: messageId,
-        unsubscribe_token: unsubscribeToken,
-        queued_at: new Date().toISOString(),
-      },
-    })
+        let unsubscribeToken: string
+        const { data: existing } = await supabaseAdmin
+          .from('email_unsubscribe_tokens')
+          .select('token, used_at')
+          .eq('email', normalizedEmail)
+          .maybeSingle()
+
+        if (existing && !existing.used_at) {
+          unsubscribeToken = existing.token
+        } else {
+          unsubscribeToken = generateToken()
+          await supabaseAdmin
+            .from('email_unsubscribe_tokens')
+            .upsert(
+              { token: unsubscribeToken, email: normalizedEmail },
+              { onConflict: 'email', ignoreDuplicates: true },
+            )
+          const { data: stored } = await supabaseAdmin
+            .from('email_unsubscribe_tokens')
+            .select('token')
+            .eq('email', normalizedEmail)
+            .maybeSingle()
+          if (stored?.token) unsubscribeToken = stored.token
+        }
+
+        await supabaseAdmin.from('email_send_log').insert({
+          message_id: messageId,
+          template_name: 'new-order-alert',
+          recipient_email: recipient,
+          status: 'pending',
+        })
+
+        await supabaseAdmin.rpc('enqueue_email', {
+          queue_name: 'transactional_emails',
+          payload: {
+            message_id: messageId,
+            to: recipient,
+            from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
+            sender_domain: SENDER_DOMAIN,
+            subject,
+            html,
+            text,
+            purpose: 'transactional',
+            label: 'new-order-alert',
+            idempotency_key: messageId,
+            unsubscribe_token: unsubscribeToken,
+            queued_at: new Date().toISOString(),
+          },
+        })
+      } catch (innerErr) {
+        console.warn('notifyAdminNewOrder recipient failed:', recipient, innerErr)
+      }
+    }
   } catch (err) {
     console.warn('notifyAdminNewOrder failed:', err)
   }
