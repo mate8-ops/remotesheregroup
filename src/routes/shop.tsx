@@ -46,9 +46,12 @@ function ShopPage() {
       setShopEnabled(settingsStore.get().shopEnabled);
     };
     sync();
+    // Always refresh from backend on mount so the store never shows stale/empty list.
+    productsStore.refresh();
     window.addEventListener("rpg:store-update", sync);
     return () => window.removeEventListener("rpg:store-update", sync);
   }, []);
+
 
   const visible = useMemo(
     () => (active === "All" ? products : products.filter((p) => p.category === active)),
