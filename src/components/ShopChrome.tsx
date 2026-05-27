@@ -107,12 +107,6 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
               >
                 Sign in
               </Link>
-              <Link
-                to="/signup"
-                className="hidden sm:inline-flex bg-accent text-accent-foreground px-4 py-2 rounded-full text-xs font-bold tracking-wider hover:opacity-90"
-              >
-                Sign up
-              </Link>
             </>
           )}
 
