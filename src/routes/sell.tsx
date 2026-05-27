@@ -235,30 +235,9 @@ function SellPage() {
               </button>
             </form>
 
-            <h2 className="font-bold text-xl mt-12 mb-4">Your products</h2>
-            {mine.length === 0 ? (
-              <p className="text-sm text-muted-foreground">You haven't listed any products yet.</p>
-            ) : (
-              <ul className="grid sm:grid-cols-2 gap-4">
-                {mine.map((p) => (
-                  <li key={p.id} className="bg-surface border border-border rounded-2xl p-4 flex gap-4">
-                    {p.image ? (
-                      <img src={p.image} alt="" className="size-20 rounded-lg object-cover" />
-                    ) : (
-                      <div className="size-20 rounded-lg bg-muted" />
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <p className="font-bold truncate">{p.name}</p>
-                      <p className="text-xs text-muted-foreground">${p.price.toFixed(2)}{p.category ? ` · ${p.category}` : ""}</p>
-                      {p.description && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{p.description}</p>}
-                    </div>
-                    <button onClick={() => remove(p.id)} title="Delete" className="size-9 inline-flex items-center justify-center rounded-lg border border-destructive/40 text-destructive hover:bg-destructive/10 self-start">
-                      <Trash2 className="size-4" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <p className="text-xs text-muted-foreground mt-6">
+              Your listings appear in the Store and in the Admin Products tab.
+            </p>
           </>
         )}
       </main>

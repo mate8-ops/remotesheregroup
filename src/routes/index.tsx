@@ -72,8 +72,9 @@ function Header() {
   return (
     <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-        <Link to="/" className="flex items-center group" aria-label="Remote Sphere Group home">
+        <Link to="/" className="flex items-center gap-3 group" aria-label="Remote Sphere Group home">
           <img src={logoMark} alt="Remote Sphere Group logo" width={64} height={64} className="size-16 object-contain" />
+          <span className="font-display text-lg sm:text-xl font-bold italic tracking-tight">REMOTE SPHERE GROUP</span>
         </Link>
         <div className="flex items-center gap-3">
           
