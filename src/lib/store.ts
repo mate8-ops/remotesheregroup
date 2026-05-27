@@ -6,6 +6,7 @@
 // re-renders via the existing `rpg:store-update` event after the refresh.
 
 import { supabase } from "@/integrations/supabase/client";
+import { useEffect, useState } from "react";
 
 export const PRODUCT_CATEGORIES = [
   "Motorcycles",
