@@ -105,12 +105,6 @@ function LoginPage() {
           >
             Forgot password?
           </button>
-          <p className="text-sm text-center text-muted-foreground">
-            New here?{" "}
-            <Link to="/signup" search={{ redirect }} className="text-accent font-semibold hover:underline">
-              Create an account
-            </Link>
-          </p>
         </form>
       </main>
       <ShopFooter />
