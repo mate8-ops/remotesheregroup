@@ -150,11 +150,12 @@ let productsCache: Product[] = readCachedProducts();
 let productsLoaded = productsCache.length > 0;
 let productsLoading: Promise<void> | null = null;
 let productsError: string | null = null;
+let productsNextRetryAt = 0;
 
 const PRODUCT_LIST_COLUMNS =
   "id,name,price_cents,discount_price_cents,description,category,image,stock,url,created_by,created_at";
 
-async function loadProductsOnce() {
+async function doLoadProducts() {
   try {
     const { data, error } = await supabase
       .from("products")
@@ -164,10 +165,12 @@ async function loadProductsOnce() {
     if (error) {
       console.error("[products] load", error);
       productsError = error.message || "Failed to load products";
+      productsNextRetryAt = Date.now() + 45_000;
       emit();
       return;
     }
     productsError = null;
+    productsNextRetryAt = 0;
     productsCache = (data ?? []).map(rowToProduct);
     productsLoaded = true;
     writeCachedProducts(productsCache);
@@ -175,13 +178,21 @@ async function loadProductsOnce() {
   } catch (e: any) {
     console.error("[products] load exception", e);
     productsError = e?.message || "Network error loading products";
+    productsNextRetryAt = Date.now() + 45_000;
     emit();
   }
 }
 
+async function loadProductsOnce(force = false) {
+  if (productsLoading) return productsLoading;
+  if (!force && productsNextRetryAt > Date.now()) return;
+  productsLoading = doLoadProducts().finally(() => { productsLoading = null; });
+  return productsLoading;
+}
+
 // Kick off a background fetch + realtime subscription on the client.
 if (typeof window !== "undefined") {
-  productsLoading = loadProductsOnce().finally(() => { productsLoading = null; });
+  void loadProductsOnce();
 
   // Realtime: re-fetch on any change so all open clients stay in sync.
   try {
@@ -190,7 +201,7 @@ if (typeof window !== "undefined") {
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "products" },
-        () => { loadProductsOnce(); },
+        () => { void loadProductsOnce(true); },
       )
       .subscribe();
   } catch (e) {
@@ -240,7 +251,7 @@ const LIST_COLUMNS =
   "id,name,price_cents,discount_price_cents,description,category,image,stock,url,created_by,created_at";
 
 async function refreshProducts() {
-  return loadProductsOnce();
+  return loadProductsOnce(true);
 }
 
 
@@ -269,7 +280,7 @@ async function listDeletedProductsImpl(): Promise<DeletedProduct[]> {
 
 function ensureProductsLoaded() {
   if (productsLoaded || productsLoading || typeof window === "undefined") return;
-  productsLoading = refreshProducts().finally(() => { productsLoading = null; });
+  void loadProductsOnce();
 }
 
 export const productsStore = {
