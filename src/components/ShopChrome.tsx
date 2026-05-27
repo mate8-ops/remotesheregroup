@@ -151,14 +151,6 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                     </ul>
                   </div>
                 )}
-                {!user && (
-                  <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Sellers</h3>
-                    <ul className="space-y-1">
-                      <li><Link to="/sellnow" onClick={() => setOpen(false)} className="block py-2 text-base font-semibold hover:text-accent">Sell on Sphere</Link></li>
-                    </ul>
-                  </div>
-                )}
 
 
                 <div>
