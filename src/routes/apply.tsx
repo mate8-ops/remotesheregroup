@@ -79,6 +79,7 @@ function ApplyPage() {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!valid || submitting) return;
+    if (!captchaOk) { setSubmitErr("Please complete the human verification."); return; }
     const selected = allRoles.find((r) => r.id === form.roleId);
     if (!selected) return;
     setSubmitting(true);
