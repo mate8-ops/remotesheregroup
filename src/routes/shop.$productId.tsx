@@ -492,3 +492,25 @@ export function RequestModal({
     </div>
   );
 }
+
+function RecommendedThumb({ id, fallback, alt }: { id: string; fallback?: string | null; alt: string }) {
+  const loaded = useProductImage(id);
+  const src = loaded ?? fallback ?? null;
+  return (
+    <div className="aspect-square bg-muted overflow-hidden">
+      {src ? (
+        <img
+          src={src}
+          alt={alt}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+        />
+      ) : loaded === undefined ? (
+        <div className="w-full h-full bg-muted animate-pulse" />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center text-muted-foreground text-sm">
+          No image
+        </div>
+      )}
+    </div>
+  );
+}
