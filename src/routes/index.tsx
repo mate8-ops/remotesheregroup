@@ -78,6 +78,7 @@ function Header() {
           <span className="font-display text-lg sm:text-xl font-bold italic tracking-tight">REMOTE SPHERE GROUP</span>
         </Link>
         <div className="flex items-center gap-3">
+          <LanguageSelector />
           
           <Link to="/shop" className="hidden md:inline-flex bg-accent text-accent-foreground px-4 py-2 rounded-full text-xs font-bold tracking-wider hover:opacity-90">
             SHOP NOW
