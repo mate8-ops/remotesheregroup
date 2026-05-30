@@ -286,6 +286,22 @@ function ProductPage() {
             </div>
           </section>
         )}
+
+        <section className="mt-20 max-w-3xl">
+          <h2 className="text-2xl font-bold mb-4">Product description</h2>
+          <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">
+            {fullDesc ? shownDesc : "No description provided."}
+          </p>
+          {isLong && (
+            <button
+              type="button"
+              onClick={() => setDescExpanded((v) => !v)}
+              className="mt-3 text-sm font-bold text-accent hover:underline"
+            >
+              {descExpanded ? "Show less" : "Read more"}
+            </button>
+          )}
+        </section>
       </main>
 
 
