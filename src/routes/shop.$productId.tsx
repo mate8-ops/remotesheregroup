@@ -128,11 +128,11 @@ function ProductPage() {
         <Link to="/shop" className="text-sm text-muted-foreground hover:text-accent">← Back to shop</Link>
         <div className="grid md:grid-cols-2 gap-12 mt-6">
           <div className="space-y-3">
-            <div className="bg-surface border border-border rounded-2xl overflow-hidden w-full max-w-[560px] mx-auto aspect-square flex items-center justify-center">
+            <div className="bg-surface border border-border rounded-2xl overflow-hidden aspect-square">
               {active?.kind === "video" ? (
-                <video src={active.src} controls className="w-full h-full object-contain bg-black" />
+                <video src={active.src} controls className="w-full h-full object-cover bg-black" />
               ) : active?.kind === "image" ? (
-                <img src={active.src} alt={product.name} className="w-full h-full object-contain" />
+                <img src={active.src} alt={product.name} className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full bg-muted flex items-center justify-center text-muted-foreground">No image</div>
               )}
