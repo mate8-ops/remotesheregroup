@@ -129,11 +129,11 @@ function ShopPage() {
 
         {visible.length === 0 ? (
           loading && products.length === 0 ? (
-            <div className="grid grid-cols-3 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-6 lg:gap-8">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className="bg-surface border border-border rounded-lg sm:rounded-2xl overflow-hidden animate-pulse">
                   <div className="w-full aspect-square bg-muted" />
-                  <div className="p-1.5 sm:p-5 space-y-2">
+                  <div className="p-2 sm:p-5 space-y-2">
                     <div className="h-3 bg-muted rounded w-3/4" />
                     <div className="h-3 bg-muted rounded w-1/2" />
                   </div>
@@ -151,7 +151,7 @@ function ShopPage() {
 
         ) : (
           <>
-            <div className="grid grid-cols-3 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-6 lg:gap-8">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
               {visible.slice(0, visibleCount).map((p, idx) => (
                 <RevealOnScroll key={p.id} delay={Math.min(idx, 8) * 60}>
                   <Link
