@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { productsStore, settingsStore, type Product } from "@/lib/store";
+import { productsStore, settingsStore, useProductImage, type Product } from "@/lib/store";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import { useAuth } from "@/lib/auth";
@@ -284,13 +284,7 @@ function ProductPage() {
                     params={{ productId: p.id }}
                     className="group bg-surface border border-border rounded-2xl overflow-hidden hover:border-accent transition-colors"
                   >
-                    <div className="aspect-square bg-muted overflow-hidden">
-                      {p.image ? (
-                        <img src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-muted-foreground text-sm">No image</div>
-                      )}
-                    </div>
+                    <RecommendedThumb id={p.id} fallback={p.image} alt={p.name} />
                     <div className="p-3">
                       <p className="text-xs uppercase tracking-wider text-muted-foreground truncate">{p.category}</p>
                       <p className="font-semibold truncate">{p.name}</p>
@@ -495,6 +489,28 @@ export function RequestModal({
           </form>
         )}
       </div>
+    </div>
+  );
+}
+
+function RecommendedThumb({ id, fallback, alt }: { id: string; fallback?: string | null; alt: string }) {
+  const loaded = useProductImage(id);
+  const src = loaded ?? fallback ?? null;
+  return (
+    <div className="aspect-square bg-muted overflow-hidden">
+      {src ? (
+        <img
+          src={src}
+          alt={alt}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+        />
+      ) : loaded === undefined ? (
+        <div className="w-full h-full bg-muted animate-pulse" />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center text-muted-foreground text-sm">
+          No image
+        </div>
+      )}
     </div>
   );
 }
