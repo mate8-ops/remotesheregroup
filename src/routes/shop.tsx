@@ -153,27 +153,27 @@ function ShopPage() {
           <>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
               {visible.slice(0, visibleCount).map((p, idx) => (
-                <RevealOnScroll key={p.id} delay={Math.min(idx, 8) * 60}>
+                <RevealOnScroll key={p.id} delay={Math.min(idx, 8) * 60} className="h-full">
                   <Link
                     to="/shop/$productId"
                     params={{ productId: p.id }}
-                    className="group block bg-surface border border-border rounded-lg sm:rounded-2xl overflow-hidden hover:border-accent/40 hover:shadow-lg hover:-translate-y-0.5 transition-all"
+                    className="group h-full flex flex-col bg-surface border border-border rounded-lg sm:rounded-2xl overflow-hidden hover:border-accent/40 hover:shadow-lg hover:-translate-y-0.5 transition-all"
                   >
                     <ProductThumb id={p.id} alt={p.name} />
 
-                    <div className="p-1.5 sm:p-5">
+                    <div className="p-1.5 sm:p-5 flex-1 flex flex-col">
                       <p className="hidden sm:block text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-1">{p.category}</p>
-                      <h3 className="font-bold text-[11px] sm:text-lg leading-tight truncate mb-1">{p.name}</h3>
+                      <h3 className="font-bold text-[11px] sm:text-lg leading-tight line-clamp-2 min-h-[2.2em] sm:min-h-[2.4em] mb-1">{p.name}</h3>
                       {p.discountPrice != null && p.discountPrice < p.price ? (
-                        <p className="text-xs sm:text-base mb-0 sm:mb-2">
+                        <p className="text-xs sm:text-base mb-0 sm:mb-2 truncate">
                           <span className="text-accent font-bold">${p.discountPrice.toFixed(2)}</span>
                           <span className="ml-2 text-muted-foreground line-through font-semibold">${p.price.toFixed(2)}</span>
                         </p>
                       ) : (
                         <p className="text-accent font-bold text-xs sm:text-base mb-0 sm:mb-2">${p.price.toFixed(2)}</p>
                       )}
-                      <p className="hidden sm:block text-sm text-muted-foreground truncate">{p.description}</p>
-                      <p className="hidden sm:block mt-4 text-sm font-semibold text-accent">View details →</p>
+                      <p className="hidden sm:block text-sm text-muted-foreground line-clamp-2 min-h-[2.5em]">{p.description}</p>
+                      <p className="hidden sm:block mt-auto pt-3 text-sm font-semibold text-accent">View details →</p>
                     </div>
                   </Link>
                 </RevealOnScroll>
