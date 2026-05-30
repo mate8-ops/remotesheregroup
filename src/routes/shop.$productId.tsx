@@ -64,8 +64,11 @@ function ProductPage() {
       productsStore.getFull(productId).then((full) => {
         if (!cancelled && full) setProduct(full);
       });
-      // Compute random recommendations from other products.
-      const all = productsStore.list().filter((p) => p.id !== productId);
+      // Compute random recommendations from other in-stock products.
+      const all = productsStore.list().filter((p) => {
+        if (p.id === productId) return false;
+        return p.stock === null || p.stock === undefined || p.stock > 0;
+      });
       const shuffled = [...all].sort(() => Math.random() - 0.5).slice(0, 4);
       setRecommended(shuffled);
     };
