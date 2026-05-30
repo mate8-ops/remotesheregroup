@@ -46,6 +46,8 @@ function ProductPage() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [qty, setQty] = useState(1);
   const [showRequest, setShowRequest] = useState(false);
+  const [descExpanded, setDescExpanded] = useState(false);
+  const [recommended, setRecommended] = useState<Product[]>([]);
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -57,15 +59,25 @@ function ProductPage() {
       if (cached) setProduct(cached);
       setShopEnabled(settingsStore.get().shopEnabled);
       setActiveIdx(0);
+      setDescExpanded(false);
       // Then fetch the full product (with gallery images + videos) on demand.
       productsStore.getFull(productId).then((full) => {
         if (!cancelled && full) setProduct(full);
       });
+      // Compute random recommendations from other products.
+      const all = productsStore.list().filter((p) => p.id !== productId);
+      const shuffled = [...all].sort(() => Math.random() - 0.5).slice(0, 4);
+      setRecommended(shuffled);
     };
     sync();
     window.addEventListener("rpg:store-update", sync);
     return () => { cancelled = true; window.removeEventListener("rpg:store-update", sync); };
   }, [productId]);
+
+  const DESC_LIMIT = 200;
+  const fullDesc = product?.description || "";
+  const isLong = fullDesc.length > DESC_LIMIT;
+  const shownDesc = !isLong || descExpanded ? fullDesc : fullDesc.slice(0, DESC_LIMIT).trimEnd() + "…";
 
   const media: MediaItem[] = useMemo(() => {
     if (!product) return [];
@@ -160,7 +172,20 @@ function ProductPage() {
             <p className={`text-sm font-semibold mb-6 ${inStock ? "text-emerald-500" : "text-destructive"}`}>
               {stockLabel}
             </p>
-            <p className="text-muted-foreground mb-6 leading-relaxed whitespace-pre-wrap">{product.description || "No description provided."}</p>
+            <div className="mb-6">
+              <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">
+                {fullDesc ? shownDesc : "No description provided."}
+              </p>
+              {isLong && (
+                <button
+                  type="button"
+                  onClick={() => setDescExpanded((v) => !v)}
+                  className="mt-2 text-sm font-bold text-accent hover:underline"
+                >
+                  {descExpanded ? "Show less" : "Read more"}
+                </button>
+              )}
+            </div>
 
             {/* Quantity selector */}
             <div className="mb-4 flex items-center gap-3">
@@ -235,7 +260,43 @@ function ProductPage() {
             )}
           </div>
         </div>
+
+        {recommended.length > 0 && (
+          <section className="mt-20">
+            <div className="flex items-end justify-between mb-6">
+              <h2 className="text-2xl font-bold">You may also like</h2>
+              <Link to="/shop" className="text-sm text-accent hover:underline">Browse all →</Link>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {recommended.map((p) => {
+                const eff = p.discountPrice != null && p.discountPrice < p.price ? p.discountPrice : p.price;
+                return (
+                  <Link
+                    key={p.id}
+                    to="/shop/$productId"
+                    params={{ productId: p.id }}
+                    className="group bg-surface border border-border rounded-2xl overflow-hidden hover:border-accent transition-colors"
+                  >
+                    <div className="aspect-square bg-muted overflow-hidden">
+                      {p.image ? (
+                        <img src={p.image} alt={p.name} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-muted-foreground text-sm">No image</div>
+                      )}
+                    </div>
+                    <div className="p-3">
+                      <p className="text-xs uppercase tracking-wider text-muted-foreground truncate">{p.category}</p>
+                      <p className="font-semibold truncate">{p.name}</p>
+                      <p className="text-accent font-bold mt-1">${eff.toFixed(2)}</p>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        )}
       </main>
+
 
       {showRequest && (
         <RequestModal
