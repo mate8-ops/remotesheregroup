@@ -172,7 +172,20 @@ function ProductPage() {
             <p className={`text-sm font-semibold mb-6 ${inStock ? "text-emerald-500" : "text-destructive"}`}>
               {stockLabel}
             </p>
-            <p className="text-muted-foreground mb-6 leading-relaxed whitespace-pre-wrap">{product.description || "No description provided."}</p>
+            <div className="mb-6">
+              <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">
+                {fullDesc ? shownDesc : "No description provided."}
+              </p>
+              {isLong && (
+                <button
+                  type="button"
+                  onClick={() => setDescExpanded((v) => !v)}
+                  className="mt-2 text-sm font-bold text-accent hover:underline"
+                >
+                  {descExpanded ? "Show less" : "Read more"}
+                </button>
+              )}
+            </div>
 
             {/* Quantity selector */}
             <div className="mb-4 flex items-center gap-3">
