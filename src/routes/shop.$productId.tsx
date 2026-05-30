@@ -64,8 +64,11 @@ function ProductPage() {
       productsStore.getFull(productId).then((full) => {
         if (!cancelled && full) setProduct(full);
       });
-      // Compute random recommendations from other products.
-      const all = productsStore.list().filter((p) => p.id !== productId);
+      // Compute random recommendations from other in-stock products.
+      const all = productsStore.list().filter((p) => {
+        if (p.id === productId) return false;
+        return p.stock === null || p.stock === undefined || p.stock > 0;
+      });
       const shuffled = [...all].sort(() => Math.random() - 0.5).slice(0, 4);
       setRecommended(shuffled);
     };
@@ -172,20 +175,8 @@ function ProductPage() {
             <p className={`text-sm font-semibold mb-6 ${inStock ? "text-emerald-500" : "text-destructive"}`}>
               {stockLabel}
             </p>
-            <div className="mb-6">
-              <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">
-                {fullDesc ? shownDesc : "No description provided."}
-              </p>
-              {isLong && (
-                <button
-                  type="button"
-                  onClick={() => setDescExpanded((v) => !v)}
-                  className="mt-2 text-sm font-bold text-accent hover:underline"
-                >
-                  {descExpanded ? "Show less" : "Read more"}
-                </button>
-              )}
-            </div>
+
+
 
             {/* Quantity selector */}
             <div className="mb-4 flex items-center gap-3">
@@ -295,6 +286,22 @@ function ProductPage() {
             </div>
           </section>
         )}
+
+        <section className="mt-20 max-w-3xl">
+          <h2 className="text-2xl font-bold mb-4">Product description</h2>
+          <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">
+            {fullDesc ? shownDesc : "No description provided."}
+          </p>
+          {isLong && (
+            <button
+              type="button"
+              onClick={() => setDescExpanded((v) => !v)}
+              className="mt-3 text-sm font-bold text-accent hover:underline"
+            >
+              {descExpanded ? "Show less" : "Read more"}
+            </button>
+          )}
+        </section>
       </main>
 
 
