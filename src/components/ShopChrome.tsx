@@ -73,6 +73,7 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
           </span>
         </Link>
         <div className="flex items-center gap-2">
+          <LanguageSelector />
           {rightSlot}
 
           <Link
