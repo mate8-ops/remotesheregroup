@@ -46,6 +46,8 @@ function ProductPage() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [qty, setQty] = useState(1);
   const [showRequest, setShowRequest] = useState(false);
+  const [descExpanded, setDescExpanded] = useState(false);
+  const [recommended, setRecommended] = useState<Product[]>([]);
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -57,15 +59,25 @@ function ProductPage() {
       if (cached) setProduct(cached);
       setShopEnabled(settingsStore.get().shopEnabled);
       setActiveIdx(0);
+      setDescExpanded(false);
       // Then fetch the full product (with gallery images + videos) on demand.
       productsStore.getFull(productId).then((full) => {
         if (!cancelled && full) setProduct(full);
       });
+      // Compute random recommendations from other products.
+      const all = productsStore.list().filter((p) => p.id !== productId);
+      const shuffled = [...all].sort(() => Math.random() - 0.5).slice(0, 4);
+      setRecommended(shuffled);
     };
     sync();
     window.addEventListener("rpg:store-update", sync);
     return () => { cancelled = true; window.removeEventListener("rpg:store-update", sync); };
   }, [productId]);
+
+  const DESC_LIMIT = 200;
+  const fullDesc = product?.description || "";
+  const isLong = fullDesc.length > DESC_LIMIT;
+  const shownDesc = !isLong || descExpanded ? fullDesc : fullDesc.slice(0, DESC_LIMIT).trimEnd() + "…";
 
   const media: MediaItem[] = useMemo(() => {
     if (!product) return [];
