@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { cart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
 import { useIsSeller } from "@/lib/useUserRoles";
+import { LanguageSelector } from "@/components/LanguageSelector";
 import logoMark from "@/assets/logo-remotesphere.png";
 
 export const SHOP_LEGAL_LINKS = [
