@@ -11,7 +11,11 @@ export const Route = createFileRoute("/shop")({
   head: () => ({
     meta: [
       { title: "Shop — Remote Sphere Group" },
-      { name: "description", content: "Browse Remote Sphere Group branded merchandise and remote-work essentials by category." },
+      { name: "description", content: "Browse current products, collectibles, apparel, and accessories available from Remote Sphere Group." },
+      { property: "og:title", content: "Shop — Remote Sphere Group" },
+      { property: "og:description", content: "Browse current products, collectibles, apparel, and accessories available from Remote Sphere Group." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ShopPage,
@@ -80,14 +84,26 @@ function ShopPage() {
       <ShopHeader />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-16">
-        <section className="relative overflow-hidden rounded-3xl mb-10 bg-gradient-to-br from-primary via-primary to-accent text-primary-foreground px-8 py-12 sm:px-12 sm:py-16">
-          <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_top_right,white,transparent_60%)]" />
-          <div className="relative max-w-2xl">
-            <p className="text-xs uppercase tracking-[0.4em] font-bold text-accent-foreground/80 mb-3">Sphere Store</p>
-            <h1 className="text-4xl md:text-5xl font-bold mb-3 leading-tight">Gear up for remote work.</h1>
-            <p className="text-primary-foreground/80 text-sm md:text-base max-w-xl">
-              Curated essentials, branded merch, and seller drops — refreshed weekly.
-            </p>
+        <section className="relative mb-10 min-h-64 overflow-hidden border border-border sm:min-h-80">
+          <img
+            src={storefrontImage}
+            alt="A handcrafted reborn doll and custom face mask shown as store creations"
+            width={1536}
+            height={1024}
+            className="absolute inset-0 size-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-background/10" />
+          <div className="absolute inset-x-0 bottom-0 border-t border-border/60 bg-background/90 px-6 py-5 backdrop-blur-sm sm:px-8 sm:py-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="max-w-2xl">
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-accent">Remote Sphere Group · Store</p>
+                <h1 className="text-3xl font-bold leading-tight sm:text-4xl">Find something with character.</h1>
+                <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+                  Shop current finds, or request a lifelike custom creation.
+                </p>
+              </div>
+              <Link to="/custom-orders" className="text-sm font-bold text-accent hover:underline">Custom orders <span aria-hidden="true">→</span></Link>
+            </div>
           </div>
         </section>
 
@@ -95,7 +111,7 @@ function ShopPage() {
           <p className="text-xs uppercase tracking-[0.3em] text-accent font-bold mb-3">Browse</p>
           <h2 className="text-3xl md:text-4xl font-bold mb-3">Shop by category</h2>
           <p className="text-muted-foreground max-w-2xl">
-            Curated remote-work essentials and branded merchandise. New items added regularly.
+            Browse products added by our team and sellers, including collectibles, apparel, and accessories.
           </p>
           {!shopEnabled && (
             <div className="mt-6 border border-border bg-surface rounded-xl px-4 py-3 text-sm">
@@ -129,7 +145,7 @@ function ShopPage() {
 
         {visible.length === 0 ? (
           loading && products.length === 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 lg:gap-7">
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className="bg-surface border border-border rounded-lg sm:rounded-2xl overflow-hidden animate-pulse">
                   <div className="w-full aspect-square bg-muted" />
@@ -157,13 +173,13 @@ function ShopPage() {
                   <Link
                     to="/shop/$productId"
                     params={{ productId: p.id }}
-                    className="group h-full flex flex-col bg-surface border border-border rounded-lg sm:rounded-2xl overflow-hidden hover:border-accent/40 hover:shadow-lg hover:-translate-y-0.5 transition-all"
+                    className="group h-full min-w-0 flex flex-col bg-surface border border-border rounded-sm sm:rounded-lg overflow-hidden hover:border-accent/60 transition-colors"
                   >
                     <ProductThumb id={p.id} alt={p.name} />
 
                     <div className="p-1.5 sm:p-5 flex-1 flex flex-col">
-                      <p className="hidden sm:block text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-1">{p.category}</p>
-                      <h3 className="font-bold text-[11px] sm:text-lg leading-tight line-clamp-2 min-h-[2.2em] sm:min-h-[2.4em] mb-1">{p.name}</h3>
+                      <p className="text-[9px] sm:text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-1 truncate">{p.category || "Store find"}</p>
+                      <h3 className="font-bold text-xs sm:text-base leading-tight line-clamp-2 min-h-[2.5em] mb-1">{p.name}</h3>
                       {p.discountPrice != null && p.discountPrice < p.price ? (
                         <p className="text-xs sm:text-base mb-0 sm:mb-2 truncate">
                           <span className="text-accent font-bold">${p.discountPrice.toFixed(2)}</span>
@@ -172,8 +188,8 @@ function ShopPage() {
                       ) : (
                         <p className="text-accent font-bold text-xs sm:text-base mb-0 sm:mb-2">${p.price.toFixed(2)}</p>
                       )}
-                      <p className="hidden sm:block text-sm text-muted-foreground line-clamp-2 min-h-[2.5em]">{p.description}</p>
-                      <p className="hidden sm:block mt-auto pt-3 text-sm font-semibold text-accent">View details →</p>
+                      <p className="hidden sm:block text-sm text-muted-foreground line-clamp-2 min-h-[2.5em]">{p.description || "View details for this store item."}</p>
+                      <p className="mt-auto pt-3 text-xs sm:text-sm font-semibold text-accent">View details →</p>
                     </div>
                   </Link>
                 </RevealOnScroll>
@@ -239,7 +255,7 @@ function ProductThumb({ id, alt }: { id: string; alt: string }) {
       src={src}
       alt={alt}
       loading="lazy"
-      className="w-full aspect-square object-cover group-hover:scale-[1.02] transition-transform"
+      className="w-full aspect-square object-cover transition-transform duration-500 group-hover:scale-[1.03]"
     />
   );
 }

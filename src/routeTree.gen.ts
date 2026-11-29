@@ -24,10 +24,12 @@ import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as JobPostingRulesRouteImport } from './routes/job-posting-rules'
+import { Route as CustomOrdersRouteImport } from './routes/custom-orders'
 import { Route as Covid19ResourcesRouteImport } from './routes/covid-19-resources'
 import { Route as CorporateResponsibilityRouteImport } from './routes/corporate-responsibility'
 import { Route as CookiePolicyRouteImport } from './routes/cookie-policy'
 import { Route as CartRouteImport } from './routes/cart'
+import { Route as CareersRouteImport } from './routes/careers'
 import { Route as ApplyRouteImport } from './routes/apply'
 import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as AddressesRouteImport } from './routes/addresses'
@@ -120,6 +122,11 @@ const JobPostingRulesRoute = JobPostingRulesRouteImport.update({
   path: '/job-posting-rules',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CustomOrdersRoute = CustomOrdersRouteImport.update({
+  id: '/custom-orders',
+  path: '/custom-orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Covid19ResourcesRoute = Covid19ResourcesRouteImport.update({
   id: '/covid-19-resources',
   path: '/covid-19-resources',
@@ -138,6 +145,11 @@ const CookiePolicyRoute = CookiePolicyRouteImport.update({
 const CartRoute = CartRouteImport.update({
   id: '/cart',
   path: '/cart',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CareersRoute = CareersRouteImport.update({
+  id: '/careers',
+  path: '/careers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApplyRoute = ApplyRouteImport.update({
@@ -231,10 +243,12 @@ export interface FileRoutesByFullPath {
   '/addresses': typeof AddressesRoute
   '/applications': typeof ApplicationsRoute
   '/apply': typeof ApplyRoute
+  '/careers': typeof CareersRoute
   '/cart': typeof CartRoute
   '/cookie-policy': typeof CookiePolicyRoute
   '/corporate-responsibility': typeof CorporateResponsibilityRoute
   '/covid-19-resources': typeof Covid19ResourcesRoute
+  '/custom-orders': typeof CustomOrdersRoute
   '/job-posting-rules': typeof JobPostingRulesRoute
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
@@ -268,10 +282,12 @@ export interface FileRoutesByTo {
   '/addresses': typeof AddressesRoute
   '/applications': typeof ApplicationsRoute
   '/apply': typeof ApplyRoute
+  '/careers': typeof CareersRoute
   '/cart': typeof CartRoute
   '/cookie-policy': typeof CookiePolicyRoute
   '/corporate-responsibility': typeof CorporateResponsibilityRoute
   '/covid-19-resources': typeof Covid19ResourcesRoute
+  '/custom-orders': typeof CustomOrdersRoute
   '/job-posting-rules': typeof JobPostingRulesRoute
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
@@ -306,10 +322,12 @@ export interface FileRoutesById {
   '/addresses': typeof AddressesRoute
   '/applications': typeof ApplicationsRoute
   '/apply': typeof ApplyRoute
+  '/careers': typeof CareersRoute
   '/cart': typeof CartRoute
   '/cookie-policy': typeof CookiePolicyRoute
   '/corporate-responsibility': typeof CorporateResponsibilityRoute
   '/covid-19-resources': typeof Covid19ResourcesRoute
+  '/custom-orders': typeof CustomOrdersRoute
   '/job-posting-rules': typeof JobPostingRulesRoute
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
@@ -345,10 +363,12 @@ export interface FileRouteTypes {
     | '/addresses'
     | '/applications'
     | '/apply'
+    | '/careers'
     | '/cart'
     | '/cookie-policy'
     | '/corporate-responsibility'
     | '/covid-19-resources'
+    | '/custom-orders'
     | '/job-posting-rules'
     | '/login'
     | '/notifications'
@@ -382,10 +402,12 @@ export interface FileRouteTypes {
     | '/addresses'
     | '/applications'
     | '/apply'
+    | '/careers'
     | '/cart'
     | '/cookie-policy'
     | '/corporate-responsibility'
     | '/covid-19-resources'
+    | '/custom-orders'
     | '/job-posting-rules'
     | '/login'
     | '/notifications'
@@ -419,10 +441,12 @@ export interface FileRouteTypes {
     | '/addresses'
     | '/applications'
     | '/apply'
+    | '/careers'
     | '/cart'
     | '/cookie-policy'
     | '/corporate-responsibility'
     | '/covid-19-resources'
+    | '/custom-orders'
     | '/job-posting-rules'
     | '/login'
     | '/notifications'
@@ -457,10 +481,12 @@ export interface RootRouteChildren {
   AddressesRoute: typeof AddressesRoute
   ApplicationsRoute: typeof ApplicationsRoute
   ApplyRoute: typeof ApplyRoute
+  CareersRoute: typeof CareersRoute
   CartRoute: typeof CartRoute
   CookiePolicyRoute: typeof CookiePolicyRoute
   CorporateResponsibilityRoute: typeof CorporateResponsibilityRoute
   Covid19ResourcesRoute: typeof Covid19ResourcesRoute
+  CustomOrdersRoute: typeof CustomOrdersRoute
   JobPostingRulesRoute: typeof JobPostingRulesRoute
   LoginRoute: typeof LoginRoute
   NotificationsRoute: typeof NotificationsRoute
@@ -595,6 +621,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JobPostingRulesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/custom-orders': {
+      id: '/custom-orders'
+      path: '/custom-orders'
+      fullPath: '/custom-orders'
+      preLoaderRoute: typeof CustomOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/covid-19-resources': {
       id: '/covid-19-resources'
       path: '/covid-19-resources'
@@ -621,6 +654,13 @@ declare module '@tanstack/react-router' {
       path: '/cart'
       fullPath: '/cart'
       preLoaderRoute: typeof CartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/careers': {
+      id: '/careers'
+      path: '/careers'
+      fullPath: '/careers'
+      preLoaderRoute: typeof CareersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/apply': {
@@ -764,10 +804,12 @@ const rootRouteChildren: RootRouteChildren = {
   AddressesRoute: AddressesRoute,
   ApplicationsRoute: ApplicationsRoute,
   ApplyRoute: ApplyRoute,
+  CareersRoute: CareersRoute,
   CartRoute: CartRoute,
   CookiePolicyRoute: CookiePolicyRoute,
   CorporateResponsibilityRoute: CorporateResponsibilityRoute,
   Covid19ResourcesRoute: Covid19ResourcesRoute,
+  CustomOrdersRoute: CustomOrdersRoute,
   JobPostingRulesRoute: JobPostingRulesRoute,
   LoginRoute: LoginRoute,
   NotificationsRoute: NotificationsRoute,

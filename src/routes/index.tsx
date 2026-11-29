@@ -1,414 +1,228 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Menu } from "lucide-react";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { LanguageSelector } from "@/components/LanguageSelector";
-import heroImg from "@/assets/hero-agent.jpg";
-import logoMark from "@/assets/logo-remotesphere.png";
-import jobChat from "@/assets/job-chat.jpg";
-import jobOrder from "@/assets/job-order.jpg";
-import jobHeadset from "@/assets/job-headset.jpg";
-import { jobsStore, type Job } from "@/lib/store";
-import { InstallAppButton } from "@/components/InstallAppButton";
+import { ArrowRight, BriefcaseBusiness, Image as ImageIcon, RefreshCw } from "lucide-react";
+import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
+import { Button } from "@/components/ui/button";
+import { productsStore, useProductImage, type Product } from "@/lib/store";
+import storefrontImage from "@/assets/storefront-custom-creations.jpg";
+import dollImage from "@/assets/custom-reborn-doll.jpg";
+import maskImage from "@/assets/custom-face-mask.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Remote Sphere Group — Work From Home Customer Service Jobs" },
-      {
-        name: "description",
-        content:
-          "Discover verified work-from-home customer service positions. Apply for live chat, order processing, and moderation roles with Remote Sphere Group.",
-      },
-      { property: "og:title", content: "Remote Sphere Group — Remote Customer Service Careers" },
-      {
-        property: "og:description",
-        content: "Verified remote customer service jobs. Apply today.",
-      },
+      { title: "Remote Sphere Group — Custom Creations & Store Finds" },
+      { name: "description", content: "Shop current finds, request a lifelike reborn doll or custom face mask, and explore opportunities with Remote Sphere Group." },
+      { property: "og:title", content: "Remote Sphere Group — Custom Creations & Store Finds" },
+      { property: "og:description", content: "Explore shop finds, custom reborn dolls, and lifelike face masks from Remote Sphere Group." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Home,
 });
 
-const NAV = [
-  { label: "Home", href: "/" as const, type: "route" as const },
-  { label: "Remote Jobs", href: "#jobs", type: "anchor" as const },
-  { label: "Shop", href: "/shop" as const, type: "route" as const },
-  { label: "About", href: "#about", type: "anchor" as const },
-  { label: "Contact", href: "#contact", type: "anchor" as const },
-];
-
-const LEGAL_LINKS = [
-  { label: "Privacy Policy", to: "/privacy-policy" as const },
-  { label: "Terms & Conditions", to: "/terms" as const },
-  { label: "Cookie Policy", to: "/cookie-policy" as const },
-  { label: "Refund, Return & Cancellation Policy", to: "/refund-policy" as const },
-  { label: "Shipping Policy", to: "/shipping-policy" as const },
-];
-
-const DEFAULT_JOBS: Job[] = [
-  { id: "d1", title: "Live Chat Agent", blurb: "Provide real-time solutions to customer inquiries from global brands.", image: jobHeadset, type: "Full-time · Remote" },
-  { id: "d2", title: "Remote Order Processing", blurb: "Manage logistics and supply chain communications from your home office.", image: jobOrder, type: "Contract · Remote" },
-  { id: "d3", title: "Online Chat Moderator", blurb: "Monitor digital communities and ensure safe, healthy user interactions.", image: jobChat, type: "Part-time · Flexible" },
-];
-
 function Home() {
-  return (
-    <div className="min-h-screen bg-background text-foreground">
-      <Header />
-      <main>
-        <Hero />
-        <Jobs />
-        <About />
-        <Contact />
-      </main>
-      <Footer />
-    </div>
-  );
-}
-
-function Header() {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <nav className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-border">
-      <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-3 group" aria-label="Remote Sphere Group home">
-          <img src={logoMark} alt="Remote Sphere Group logo" width={64} height={64} className="size-16 object-contain" />
-          <span className="font-display text-lg sm:text-xl font-bold italic tracking-tight">REMOTE SPHERE GROUP</span>
-        </Link>
-        <div className="flex items-center gap-3">
-          <LanguageSelector />
-          
-          <Link to="/shop" className="hidden md:inline-flex bg-accent text-accent-foreground px-4 py-2 rounded-full text-xs font-bold tracking-wider hover:opacity-90">
-            SHOP NOW
-          </Link>
-          <Link to="/apply" className="hidden sm:inline-flex bg-primary text-primary-foreground px-5 py-2.5 rounded-full text-xs font-bold tracking-wider hover:opacity-90">
-            APPLY NOW
-          </Link>
-
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-              <button
-                aria-label="Open menu"
-                className="size-10 inline-flex items-center justify-center rounded-lg border border-border hover:bg-muted"
-              >
-                <Menu className="size-5" />
-              </button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-full sm:max-w-sm bg-surface border-l border-border overflow-y-auto p-0">
-              <div className="p-6 border-b border-border flex items-center gap-3">
-                <img src={logoMark} alt="Remote Sphere Group logo" width={56} height={56} className="size-14 object-contain" />
-                <span className="font-display text-lg font-bold italic tracking-tight">REMOTE SPHERE GROUP</span>
-              </div>
-              <div className="p-6 space-y-8">
-                <div>
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Menu</h3>
-                  <ul className="space-y-1">
-                    {NAV.map((n) => (
-                      <li key={n.label}>
-                        {n.type === "route" ? (
-                          <Link to={n.href} onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent transition-colors">{n.label}</Link>
-                        ) : (
-                          <a href={n.href} onClick={() => setOpen(false)} className="block py-2 text-lg font-semibold hover:text-accent transition-colors">{n.label}</a>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <Link to="/shop" onClick={() => setOpen(false)} className="text-center bg-accent text-accent-foreground py-3 rounded-xl text-sm font-bold hover:opacity-90">
-                    Shop Now
-                  </Link>
-                  <Link to="/apply" onClick={() => setOpen(false)} className="text-center bg-primary text-primary-foreground py-3 rounded-xl text-sm font-bold hover:opacity-90">
-                    Apply Now
-                  </Link>
-                </div>
-
-                <InstallAppButton className="w-full justify-center" />
-
-                <div>
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Legal</h3>
-                  <ul className="space-y-1">
-                    {LEGAL_LINKS.map((l) => (
-                      <li key={l.label}>
-                        <Link to={l.to} onClick={() => setOpen(false)} className="block py-1.5 text-sm text-muted-foreground hover:text-accent transition-colors">{l.label}</Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </SheetContent>
-          </Sheet>
-        </div>
-      </div>
-    </nav>
-  );
-}
-
-function Hero() {
-  return (
-    <section className="relative pt-20 pb-32 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-[1.1fr_1fr] gap-16 items-center">
-        <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 mb-6 px-3 py-1.5 rounded-full bg-accent/10 border border-accent/20">
-            <span className="size-1.5 rounded-full bg-accent" />
-            <span className="text-xs font-semibold text-accent-foreground/80">Hiring now · 48 open roles</span>
-          </div>
-          <h1 className="text-5xl md:text-6xl font-bold leading-[1.05] mb-6">
-            Discover Work From Home{" "}
-            <span className="text-accent">Customer Service</span> Positions
-          </h1>
-          <p className="text-lg text-muted-foreground mb-10 leading-relaxed max-w-xl">
-            Bridge the gap between your career goals and your lifestyle. We connect top talent with
-            verified remote opportunities in customer support and digital moderation.
-          </p>
-          <div className="flex flex-wrap gap-4">
-            <Link to="/apply" className="bg-accent text-accent-foreground px-8 py-4 rounded-xl font-bold hover:shadow-xl hover:shadow-accent/20 transition-all">
-              View Open Roles
-            </Link>
-            <Link to="/shop" className="border border-border bg-surface px-8 py-4 rounded-xl font-bold hover:bg-muted transition-all">
-              Shop Now
-            </Link>
-          </div>
-        </div>
-        <div className="relative">
-          <div className="absolute -inset-6 bg-accent/20 rounded-[2rem] blur-3xl -z-10" />
-          <img
-            src={heroImg}
-            alt="Customer service professional working from home"
-            width={800}
-            height={1024}
-            className="rounded-3xl shadow-2xl object-cover w-full h-[520px]"
-          />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Jobs() {
-  const [custom, setCustom] = useState<Job[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
-    const sync = () => setCustom(jobsStore.list());
+    const sync = () => {
+      setProducts(productsStore.list().filter((product) => product.stock == null || product.stock > 0).slice(0, 8));
+      setLoading(productsStore.isLoading());
+      setLoadError(productsStore.lastError());
+    };
     sync();
+    void productsStore.refresh().then(sync);
     window.addEventListener("rpg:store-update", sync);
     return () => window.removeEventListener("rpg:store-update", sync);
   }, []);
 
-  const all = [...custom, ...DEFAULT_JOBS];
-
   return (
-    <section id="jobs" className="py-24 bg-surface border-y border-border">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="flex flex-wrap justify-between items-end gap-6 mb-14">
-          <div>
-            <h2 className="text-4xl font-bold mb-2">Featured Opportunities</h2>
-            <p className="text-muted-foreground">Verified employers · Updated 15 minutes ago</p>
-          </div>
-          <a href="#" className="text-accent font-semibold flex items-center gap-2 group">
-            View all 48 roles
-            <span className="group-hover:translate-x-1 transition-transform">→</span>
-          </a>
-        </div>
-
-        <div className="grid md:grid-cols-3 gap-8">
-          {all.map((job) => (
-            <article key={job.id} className="group bg-background rounded-2xl p-6 border border-border hover:border-accent/40 hover:-translate-y-1 transition-all">
-              <div className="w-full aspect-square bg-muted rounded-xl mb-6 overflow-hidden">
-                {job.image ? (
-                  <img src={job.image} alt={job.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-muted-foreground text-sm">No image</div>
-                )}
+    <div className="min-h-screen bg-background text-foreground">
+      <ShopHeader />
+      <main>
+        <section className="relative isolate h-[min(68svh,680px)] min-h-[470px] overflow-hidden border-b border-border">
+          <img
+            src={storefrontImage}
+            alt="A handcrafted reborn doll and a custom sculpted face mask displayed in a studio"
+            width={1536}
+            height={1024}
+            fetchPriority="high"
+            className="absolute inset-0 size-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-background/10" />
+          <div className="absolute inset-x-0 bottom-0 border-t border-border/60 bg-background/90 backdrop-blur-sm">
+            <div className="mx-auto flex max-w-7xl flex-col gap-5 px-6 py-6 sm:flex-row sm:items-end sm:justify-between sm:py-7">
+              <div className="max-w-2xl">
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.22em] text-accent">Remote Sphere Group · Storefront</p>
+                <h1 className="text-3xl font-bold leading-tight sm:text-5xl">Objects with a story.</h1>
+                <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  Lifelike reborn dolls, custom face masks, and new finds selected by our team.
+                </p>
               </div>
-              <p className="text-xs font-semibold text-accent uppercase tracking-wider mb-2">{job.type}</p>
-              <h3 className="text-xl font-bold mb-2">{job.title}</h3>
-              <p className="text-muted-foreground text-sm mb-6">{job.blurb}</p>
-              <Link to="/apply" search={{ role: job.id }} className="block text-center w-full py-3 bg-surface border border-border rounded-lg font-bold hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors">
-                Apply Now
-              </Link>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function About() {
-  return (
-    <section id="about" className="py-24 bg-background">
-      <div className="max-w-5xl mx-auto px-6">
-        <p className="text-xs uppercase tracking-[0.3em] text-accent font-bold mb-4">About Us</p>
-        <h2 className="text-4xl md:text-5xl font-bold mb-8 leading-tight">
-          Connecting people to <span className="text-accent">remote opportunities</span>.
-        </h2>
-        <div className="space-y-6 text-lg text-muted-foreground leading-relaxed max-w-3xl">
-          <p>
-            We connect individuals with remote business opportunities and professional online roles
-            across various industries. Our platform is designed to help users discover flexible
-            remote positions, business support opportunities, and career resources in a convenient
-            and accessible way.
-          </p>
-          <p>
-            We work to provide updated listings, helpful guidance, and professional support
-            throughout the application process. While we aim to connect applicants with legitimate
-            remote opportunities, submitting an application does not guarantee employment,
-            interviews, or job placement.
-          </p>
-          <p>
-            Our mission is to make remote opportunities more accessible while maintaining
-            transparency, professionalism, and a positive user experience for everyone using our
-            platform.
-          </p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Contact() {
-  const [submitted, setSubmitted] = useState(false);
-  const [form, setForm] = useState({ first: "", last: "", email: "", message: "" });
-
-  const onChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
-
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitted(true);
-  };
-
-  return (
-    <section id="contact" className="py-24">
-      <div className="max-w-4xl mx-auto px-6 bg-surface rounded-3xl p-8 md:p-12 shadow-sm border border-border">
-        <div className="text-center mb-8">
-          <h2 className="text-4xl font-bold mb-3">Reach Out</h2>
-          <p className="text-muted-foreground">Our team is here to help you find your next great role.</p>
-        </div>
-        <div className="grid sm:grid-cols-2 gap-4 mb-8">
-          <a href="/#contact" className="flex items-center gap-3 p-4 rounded-xl bg-background border border-border hover:border-accent transition-colors">
-            <span className="size-10 rounded-full bg-accent/10 text-accent grid place-items-center font-bold">@</span>
-            <div className="min-w-0">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground font-bold">Email</p>
-              <p className="font-semibold truncate">help@remotespheregroup.com</p>
+              <div className="flex shrink-0 flex-wrap gap-3">
+                <Button asChild size="lg" className="font-bold">
+                  <Link to="/shop">Shop the store <ArrowRight aria-hidden="true" /></Link>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="bg-background/80 font-bold">
+                  <Link to="/custom-orders">Request a custom piece</Link>
+                </Button>
+              </div>
             </div>
-          </a>
-          <a href="tel:+19563251433" className="flex items-center gap-3 p-4 rounded-xl bg-background border border-border hover:border-accent transition-colors">
-            <span className="size-10 rounded-full bg-accent/10 text-accent grid place-items-center font-bold">☏</span>
-            <div className="min-w-0">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground font-bold">Phone</p>
-              <p className="font-semibold truncate">+1 (956) 325-1433</p>
-            </div>
-          </a>
-        </div>
-        {submitted ? (
-          <div className="text-center py-12">
-            <p className="text-lg font-semibold text-accent">Thanks — we'll be in touch shortly.</p>
           </div>
-        ) : (
-          <form onSubmit={onSubmit} className="grid sm:grid-cols-2 gap-5">
-            <Field label="First name" name="first" placeholder="Enter your first name" value={form.first} onChange={onChange} required maxLength={100} />
-            <Field label="Last name" name="last" placeholder="Enter your last name" value={form.last} onChange={onChange} required maxLength={100} />
-            <div className="sm:col-span-2">
-              <Field label="Email" name="email" type="email" placeholder="Enter your email" value={form.email} onChange={onChange} required maxLength={255} />
-            </div>
-            <div className="sm:col-span-2 space-y-2">
-              <label className="text-sm font-semibold">Message</label>
-              <textarea
-                name="message"
-                value={form.message}
-                onChange={onChange}
-                required
-                maxLength={1000}
-                rows={4}
-                placeholder="Your message here..."
-                className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent transition-all resize-none"
-              />
-            </div>
-            <button type="submit" className="sm:col-span-2 bg-primary text-primary-foreground py-4 rounded-xl font-bold hover:opacity-90 transition-opacity">
-              Submit
-            </button>
-          </form>
-        )}
-      </div>
-    </section>
-  );
-}
+        </section>
 
-function Field({
-  label, name, type = "text", placeholder, value, onChange, required, maxLength,
-}: {
-  label: string; name: string; type?: string; placeholder: string; value: string;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; required?: boolean; maxLength?: number;
-}) {
-  return (
-    <div className="space-y-2">
-      <label className="text-sm font-semibold">{label}</label>
-      <input type={type} name={name} placeholder={placeholder} value={value} onChange={onChange} required={required} maxLength={maxLength}
-        className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent transition-all" />
+        <section className="mx-auto max-w-7xl px-6 py-16 sm:py-20">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-accent">Made to order</p>
+              <h2 className="text-3xl font-bold sm:text-4xl">Start with a custom creation</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+                Share the details you have in mind. We’ll review your request and confirm a quote before payment.
+              </p>
+            </div>
+            <Button asChild variant="link" className="px-0 font-bold text-accent">
+              <Link to="/custom-orders">Explore custom orders <ArrowRight aria-hidden="true" /></Link>
+            </Button>
+          </div>
+          <div className="grid gap-5 md:grid-cols-2">
+            <CustomCategory
+              image={dollImage}
+              alt="A realistic handcrafted reborn doll collectible"
+              eyebrow="Reborn dolls"
+              title="A keepsake made just for you"
+              description="Request a lifelike doll and tell us about the details, look, and finish you have in mind."
+            />
+            <CustomCategory
+              image={maskImage}
+              alt="A realistic custom silicone face mask displayed on a stand"
+              eyebrow="Custom face masks"
+              title="A custom look, sculpted to order"
+              description="Share your mask concept and the features that matter most to your design."
+            />
+          </div>
+        </section>
+
+        <section className="border-y border-border bg-surface">
+          <div className="mx-auto max-w-7xl px-6 py-16 sm:py-20">
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-accent">From the shop</p>
+                <h2 className="text-3xl font-bold sm:text-4xl">Available in the store</h2>
+                <p className="mt-2 text-sm text-muted-foreground sm:text-base">Current products listed by our team and sellers.</p>
+              </div>
+              <Button asChild variant="outline" className="font-bold">
+                <Link to="/shop">Browse all products <ArrowRight aria-hidden="true" /></Link>
+              </Button>
+            </div>
+
+            {loadError && (
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                <span>Store products could not be loaded: {loadError}</span>
+                <Button variant="outline" size="sm" onClick={() => void productsStore.refresh()}>
+                  <RefreshCw aria-hidden="true" /> Try again
+                </Button>
+              </div>
+            )}
+
+            {products.length > 0 ? (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 xl:grid-cols-4">
+                {products.map((product) => <FeaturedProduct key={product.id} product={product} />)}
+              </div>
+            ) : loading ? (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 xl:grid-cols-4" aria-label="Loading products">
+                {Array.from({ length: 4 }, (_, index) => (
+                  <div key={index} className="overflow-hidden border border-border bg-background">
+                    <div className="aspect-square animate-pulse bg-muted" />
+                    <div className="space-y-2 p-4">
+                      <div className="h-4 w-3/4 animate-pulse bg-muted" />
+                      <div className="h-4 w-1/3 animate-pulse bg-muted" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="border border-dashed border-border px-6 py-14 text-center">
+                <ImageIcon className="mx-auto mb-3 size-8 text-muted-foreground" aria-hidden="true" />
+                <p className="font-semibold">No available products right now.</p>
+                <p className="mt-1 text-sm text-muted-foreground">Check the full store again soon.</p>
+                <Button asChild variant="link" className="mt-2 text-accent">
+                  <Link to="/shop">Open the store</Link>
+                </Button>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="mx-auto flex max-w-7xl flex-col gap-5 px-6 py-16 sm:flex-row sm:items-center sm:justify-between sm:py-20">
+          <div>
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-accent">Work with us</p>
+            <h2 className="text-3xl font-bold sm:text-4xl">Looking for a remote opportunity?</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Explore the work options and application information available through Remote Sphere Group.
+            </p>
+          </div>
+          <Button asChild size="lg" variant="outline" className="shrink-0 font-bold">
+            <Link to="/careers">Visit careers <BriefcaseBusiness aria-hidden="true" /></Link>
+          </Button>
+        </section>
+      </main>
+      <ShopFooter />
     </div>
   );
 }
 
-function Footer() {
+function CustomCategory({ image, alt, eyebrow, title, description }: {
+  image: string;
+  alt: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+}) {
   return (
-    <footer className="bg-primary text-primary-foreground pt-20 pb-10">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
-          <div>
-            <div className="flex items-center mb-5">
-              <img src={logoMark} alt="Remote Sphere Group logo" width={72} height={72} className="size-20 object-contain" />
-            </div>
-            <p className="text-primary-foreground/60 text-sm leading-relaxed">
-              Empowering professionals to find freedom through verified remote work opportunities.
-            </p>
-          </div>
-          <div className="space-y-3">
-            <h4 className="font-bold text-xs uppercase tracking-wider text-primary-foreground/50">Business Info</h4>
-            <p className="text-sm text-primary-foreground/80">2206 Sailfish Avenue<br />Pharr, TX 78577<br />United States</p>
-            <a href="/#contact" className="text-sm text-primary-foreground/80 hover:text-accent block">
-              help@remotespheregroup.com
-            </a>
-            <a href="tel:+19563251433" className="text-sm text-primary-foreground/80 hover:text-accent block">
-              +1 (956) 325-1433
-            </a>
-          </div>
-          <div className="space-y-2">
-            <h4 className="font-bold text-xs uppercase tracking-wider text-primary-foreground/50 mb-3">Resources</h4>
-            {[
-              { label: "COVID-19 Resources", to: "/covid-19-resources" as const },
-              { label: "Job Posting Rules", to: "/job-posting-rules" as const },
-              { label: "Corporate Responsibility", to: "/corporate-responsibility" as const },
-              { label: "Notifications", to: "/notifications" as const },
-              { label: "Shop", to: "/shop" as const },
-            ].map((l) => (
-              <Link key={l.label} to={l.to} className="block text-sm text-primary-foreground/70 hover:text-accent">{l.label}</Link>
-            ))}
-          </div>
-          <div className="space-y-2">
-            <h4 className="font-bold text-xs uppercase tracking-wider text-primary-foreground/50 mb-3">Legal</h4>
-            {LEGAL_LINKS.map((l) => (
-              <Link key={l.label} to={l.to} className="block text-sm text-primary-foreground/70 hover:text-accent">{l.label}</Link>
-            ))}
-          </div>
-        </div>
-
-        <div className="border-t border-primary-foreground/10 pt-8 mb-6">
-          <p className="text-xs text-primary-foreground/60 leading-relaxed max-w-4xl">
-            <strong className="text-primary-foreground/80">Disclaimer:</strong> Remote Sphere Group, Inc. operates as an information and referral platform. We do <strong>not</strong> guarantee employment, income, hiring outcomes, or the quality, availability, or results of any service, role, product, or third-party offering listed on this website. All listings and services are provided "as is" without warranty of any kind. See our <Link to="/terms" className="underline hover:text-accent">Terms & Conditions</Link> for details.
-          </p>
-        </div>
-
-        <div className="border-t border-primary-foreground/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-primary-foreground/50">
-          <p className="italic">Your privacy is our priority.</p>
-          <p>Remote Sphere Group, Inc. © 2026 All Rights Reserved Worldwide</p>
-          <Link to="/privacy-policy" className="hover:text-accent underline decoration-primary-foreground/20">Your Privacy Choices</Link>
-        </div>
+    <article className="group overflow-hidden border border-border bg-background">
+      <div className="aspect-[4/3] overflow-hidden bg-muted">
+        <img src={image} alt={alt} width={960} height={1200} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
       </div>
-    </footer>
+      <div className="flex flex-col gap-3 p-5 sm:p-6">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">{eyebrow}</p>
+        <h3 className="text-xl font-bold sm:text-2xl">{title}</h3>
+        <p className="min-h-[3rem] text-sm leading-relaxed text-muted-foreground">{description}</p>
+        <Button asChild variant="link" className="w-fit justify-start px-0 font-bold text-accent">
+          <Link to="/custom-orders">Request this custom piece <ArrowRight aria-hidden="true" /></Link>
+        </Button>
+      </div>
+    </article>
+  );
+}
+
+function FeaturedProduct({ product }: { product: Product }) {
+  const image = useProductImage(product.id);
+  const price = product.discountPrice != null && product.discountPrice < product.price ? product.discountPrice : product.price;
+
+  return (
+    <Link
+      to="/shop/$productId"
+      params={{ productId: product.id }}
+      className="group flex h-full min-w-0 flex-col overflow-hidden border border-border bg-background transition-colors hover:border-accent/60"
+    >
+      <div className="aspect-square overflow-hidden bg-muted">
+        {image ? (
+          <img src={image} alt={product.name} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+        ) : image === undefined ? (
+          <div className="size-full animate-pulse bg-muted" />
+        ) : (
+          <div className="flex size-full items-center justify-center text-xs text-muted-foreground">No image</div>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <p className="mb-1 truncate text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground sm:text-xs">{product.category || "Store find"}</p>
+        <h3 className="line-clamp-2 min-h-[2.75rem] text-sm font-bold leading-snug sm:text-base">{product.name}</h3>
+        <p className="mt-2 text-sm font-bold text-accent sm:text-base">${price.toFixed(2)}</p>
+        <p className="mt-auto pt-3 text-xs font-semibold text-foreground">View details <ArrowRight className="ml-1 inline size-3.5" aria-hidden="true" /></p>
+      </div>
+    </Link>
   );
 }

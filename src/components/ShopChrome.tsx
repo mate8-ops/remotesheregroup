@@ -69,7 +69,7 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
             className="size-16 object-contain"
           />
           <span className="font-display text-xl sm:text-2xl font-bold italic tracking-tight">
-            SPHERE STORE
+            REMOTE SPHERE GROUP
           </span>
         </Link>
         <div className="flex items-center gap-2">
@@ -187,6 +187,24 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                         className="block py-2 text-lg font-semibold hover:text-accent"
                       >
                         Shop
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        to="/custom-orders"
+                        onClick={() => setOpen(false)}
+                        className="block py-2 text-lg font-semibold hover:text-accent"
+                      >
+                        Custom orders
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        to="/careers"
+                        onClick={() => setOpen(false)}
+                        className="block py-2 text-lg font-semibold hover:text-accent"
+                      >
+                        Careers
                       </Link>
                     </li>
                     <li>
@@ -360,7 +378,7 @@ export function ShopFooter() {
               />
             </div>
             <p className="text-primary-foreground/60 text-sm leading-relaxed">
-              Curated remote-work essentials and branded merchandise from Remote Sphere Group.
+              Explore current store finds, lifelike reborn dolls, and realistic custom face masks from Remote Sphere Group.
             </p>
           </div>
           <div className="space-y-2">
@@ -370,14 +388,14 @@ export function ShopFooter() {
             <Link to="/shop" className="block text-sm text-primary-foreground/70 hover:text-accent">
               All products
             </Link>
+            <Link to="/custom-orders" className="block text-sm text-primary-foreground/70 hover:text-accent">
+              Custom orders
+            </Link>
+            <Link to="/careers" className="block text-sm text-primary-foreground/70 hover:text-accent">
+              Careers
+            </Link>
             <Link to="/" className="block text-sm text-primary-foreground/70 hover:text-accent">
               Back to homepage
-            </Link>
-            <Link
-              to="/apply"
-              className="block text-sm text-primary-foreground/70 hover:text-accent"
-            >
-              Careers
             </Link>
           </div>
           <div className="space-y-2">
