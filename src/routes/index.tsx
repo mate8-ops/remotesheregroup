@@ -208,7 +208,10 @@ function FeaturedProduct({ product }: { product: Product }) {
       params={{ productId: product.id }}
       className="group flex h-full min-w-0 flex-col overflow-hidden border border-border bg-background transition-colors hover:border-accent/60"
     >
-      <div className="aspect-square overflow-hidden bg-muted">
+      <div className="relative aspect-square overflow-hidden bg-muted">
+        {product.discountPrice != null && product.discountPrice < product.price && (
+          <span className="absolute left-2 top-2 z-10 bg-destructive px-2 py-1 text-[10px] font-bold uppercase text-destructive-foreground">Sale</span>
+        )}
         {image ? (
           <img src={image} alt={product.name} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
         ) : image === undefined ? (
@@ -220,7 +223,12 @@ function FeaturedProduct({ product }: { product: Product }) {
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <p className="mb-1 truncate text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground sm:text-xs">{product.category || "Store find"}</p>
         <h3 className="line-clamp-2 min-h-[2.75rem] text-sm font-bold leading-snug sm:text-base">{product.name}</h3>
-        <p className="mt-2 text-sm font-bold text-accent sm:text-base">${price.toFixed(2)}</p>
+        <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
+          <p className="text-sm font-bold text-accent sm:text-base">{product.price <= 0 ? "Price on request" : `$${price.toFixed(2)}`}</p>
+          {product.price > 0 && product.discountPrice != null && product.discountPrice < product.price && (
+            <p className="text-xs text-muted-foreground line-through">${product.price.toFixed(2)}</p>
+          )}
+        </div>
         <p className="mt-auto pt-3 text-xs font-semibold text-foreground">View details <ArrowRight className="ml-1 inline size-3.5" aria-hidden="true" /></p>
       </div>
     </Link>

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { productsStore, settingsStore, PRODUCT_CATEGORIES, useProductImage, type Product, type ProductCategory } from "@/lib/store";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
+import storefrontImage from "@/assets/storefront-custom-creations.jpg";
 
 export const Route = createFileRoute("/shop")({
   validateSearch: (search: Record<string, unknown>) => ({

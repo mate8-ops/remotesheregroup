@@ -12,7 +12,15 @@ import { Minus, Plus } from "lucide-react";
 
 export const Route = createFileRoute("/shop/$productId")({
   head: () => ({
-    meta: [{ title: `Product — Remote Sphere Group` }, { name: "robots", content: "noindex" }],
+    meta: [
+      { title: "Product — Remote Sphere Group" },
+      { name: "description", content: "View product details and request or order this item from Remote Sphere Group." },
+      { property: "og:title", content: "Product — Remote Sphere Group" },
+      { property: "og:description", content: "View product details and request or order this item from Remote Sphere Group." },
+      { property: "og:type", content: "product" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
+    ],
   }),
   component: ProductPage,
   notFoundComponent: () => (
@@ -112,6 +120,7 @@ function ProductPage() {
   }
 
   const active = media[activeIdx];
+  const quoteOnly = product.price <= 0;
   const maxQty = typeof product.stock === "number" && product.stock > 0 ? product.stock : 99;
   const inStock = product.stock === null || product.stock === undefined || product.stock > 0;
   const stockLabel =
@@ -163,11 +172,13 @@ function ProductPage() {
           <div>
             <p className="text-xs uppercase tracking-[0.25em] text-accent font-bold mb-2">{product.category}</p>
             <h1 className="text-4xl font-bold mb-3 break-words">{product.name}</h1>
-            {product.discountPrice != null && product.discountPrice < product.price ? (
+            {quoteOnly ? (
+              <p className="text-2xl font-bold text-accent mb-2">Price on request</p>
+            ) : product.discountPrice != null && product.discountPrice < product.price ? (
               <p className="mb-2">
                 <span className="text-2xl font-bold text-accent">${product.discountPrice.toFixed(2)}</span>
                 <span className="ml-3 text-lg text-muted-foreground line-through font-semibold">${product.price.toFixed(2)}</span>
-                <span className="ml-2 text-xs font-bold uppercase tracking-wider text-emerald-500">Sale</span>
+                <span className="ml-2 inline-flex bg-destructive px-2 py-1 text-xs font-bold uppercase tracking-wider text-destructive-foreground">Sale</span>
               </p>
             ) : (
               <p className="text-2xl font-bold text-accent mb-2">${product.price.toFixed(2)}</p>
@@ -210,23 +221,25 @@ function ProductPage() {
             </div>
 
             <div className="mb-4 flex flex-col sm:flex-row gap-3">
-              <button
-                disabled={!inStock}
-                onClick={() => {
-                  cart.add(user?.id ?? "guest", product, qty);
-                  setAdded(true);
-                  setTimeout(() => setAdded(false), 1800);
-                }}
-                className="flex-1 bg-accent text-accent-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-50"
-              >
-                {added ? "Added to cart ✓" : "Add to cart"}
-              </button>
+              {!quoteOnly && (
+                <button
+                  disabled={!inStock}
+                  onClick={() => {
+                    cart.add(user?.id ?? "guest", product, qty);
+                    setAdded(true);
+                    setTimeout(() => setAdded(false), 1800);
+                  }}
+                  className="flex-1 bg-accent text-accent-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-50"
+                >
+                  {added ? "Added to cart ✓" : "Add to cart"}
+                </button>
+              )}
               <button
                 disabled={!inStock}
                 onClick={() => setShowRequest(true)}
                 className="flex-1 bg-primary text-primary-foreground py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-50"
               >
-                Order now
+                {quoteOnly ? "Request a quote" : "Order now"}
               </button>
               <Link to="/cart" className="flex-1 inline-flex items-center justify-center border border-border py-3 rounded-xl font-bold hover:bg-muted">
                 View cart
@@ -378,6 +391,7 @@ export function RequestModal({
   };
 
   const subtotal = items.reduce((n, i) => n + i.qty * i.price, 0);
+  const quoteOnly = items.every((item) => item.price <= 0);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -429,19 +443,19 @@ export function RequestModal({
         ) : (
           <form onSubmit={onSubmit} className="p-6 space-y-3">
             <p className="text-xs text-muted-foreground">
-              No payment is taken here. Submit your details and our team will email you a secure checkout link plus a copy of this receipt.
+              No payment is taken here. Submit your details and our team will review your request and follow up with next steps.
             </p>
 
             <div className="bg-background border border-border rounded-xl p-3 max-h-44 overflow-y-auto text-sm space-y-1">
               {items.map((i) => (
                 <div key={i.productId} className="flex justify-between gap-2">
                   <span className="truncate">{i.name} × {i.qty}</span>
-                  <span className="font-semibold whitespace-nowrap">${(i.price * i.qty).toFixed(2)}</span>
+                  <span className="font-semibold whitespace-nowrap">{i.price <= 0 ? "Quote requested" : `$${(i.price * i.qty).toFixed(2)}`}</span>
                 </div>
               ))}
               <div className="flex justify-between pt-2 mt-2 border-t border-border font-bold">
                 <span>Subtotal</span>
-                <span>${subtotal.toFixed(2)}</span>
+                <span>{quoteOnly ? "To be confirmed" : `$${subtotal.toFixed(2)}`}</span>
               </div>
             </div>
 

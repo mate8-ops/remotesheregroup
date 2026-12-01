@@ -1522,6 +1522,7 @@ function ProductsAdmin() {
   const [activeCat, setActiveCat] = useState<ProductCategory | "all" | "uncat">("all");
   const [salesByProduct, setSalesByProduct] = useState<Record<string, number>>({});
   const [migrating, setMigrating] = useState(false);
+  const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
   const migrateImages = useServerFn(migrateProductImagesToStorage);
 
   const runMigrate = async () => {
@@ -1622,6 +1623,31 @@ function ProductsAdmin() {
     }
   };
 
+  const duplicateProduct = async (product: Product) => {
+    if (!isAdmin || duplicatingId) return;
+    setDuplicatingId(product.id);
+    try {
+      const original = (await productsStore.getFull(product.id)) ?? product;
+      await productsStore.add({
+        name: `${original.name} copy`.slice(0, 100),
+        price: original.price,
+        discountPrice: original.discountPrice,
+        description: original.description,
+        category: original.category,
+        image: original.image,
+        images: [...(original.images ?? [])],
+        videos: [...(original.videos ?? [])],
+        stock: original.stock,
+        url: original.url,
+      });
+      toast.success("Product duplicated");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not duplicate product.");
+    } finally {
+      setDuplicatingId(null);
+    }
+  };
+
   const grouped = useMemo(() => {
     const g: Record<string, Product[]> = { __uncat: [] };
     PRODUCT_CATEGORIES.forEach((c) => (g[c] = []));
@@ -1668,7 +1694,7 @@ function ProductsAdmin() {
         <form onSubmit={submit} className="bg-surface border border-border rounded-2xl p-6 mb-6 grid sm:grid-cols-2 gap-4">
           <input required maxLength={100} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Product name *" className="px-4 py-3 rounded-xl bg-background border border-border" />
           <input type="number" step="0.01" min="0" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="Price USD (optional)" className="px-4 py-3 rounded-xl bg-background border border-border" />
-          <input type="number" step="0.01" min="0" value={form.discountPrice} onChange={(e) => setForm({ ...form, discountPrice: e.target.value })} placeholder="Discount / sale price (optional)" className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border" />
+          <input type="number" step="0.01" min="0" value={form.discountPrice} onChange={(e) => setForm({ ...form, discountPrice: e.target.value })} placeholder="Discount price (lower price shows Sale tag)" className="sm:col-span-2 px-4 py-3 rounded-xl bg-background border border-border" />
           <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as ProductCategory | "" })} className="px-4 py-3 rounded-xl bg-background border border-border">
             <option value="">— No category (optional) —</option>
             {PRODUCT_CATEGORIES.map((c) => (
@@ -1745,7 +1771,7 @@ function ProductsAdmin() {
                               {PRODUCT_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                             </select>
                             <input type="number" min="0" step="1" value={e.stock} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, stock: ev.target.value } }))} placeholder="Stock (blank = unlimited)" className="px-3 py-2 rounded-lg bg-background border border-border" />
-                            <input type="number" step="0.01" min="0" value={e.discountPrice} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, discountPrice: ev.target.value } }))} placeholder="Discount / sale price (optional)" className="sm:col-span-2 px-3 py-2 rounded-lg bg-background border border-border" />
+                            <input type="number" step="0.01" min="0" value={e.discountPrice} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, discountPrice: ev.target.value } }))} placeholder="Discount price (lower price shows Sale tag)" className="sm:col-span-2 px-3 py-2 rounded-lg bg-background border border-border" />
                           </div>
                           <input value={e.image} onChange={(ev) => setEditing((s) => ({ ...s, [p.id]: { ...e, image: ev.target.value } }))} placeholder="Main image URL" className="px-3 py-2 rounded-lg bg-background border border-border" />
                           <MediaFilePicker accept="image/*" label="Pick main image from device" onAdd={(urls) => setEditing((s) => ({ ...s, [p.id]: { ...e, image: urls[0] ?? e.image } }))} />
@@ -1768,12 +1794,17 @@ function ProductsAdmin() {
                         <div className="bg-surface border border-border rounded-xl p-3 flex flex-col h-full">
                           <div className="aspect-square w-full rounded-lg overflow-hidden bg-muted mb-3 relative">
                             <AdminProductThumb id={p.id} />
+                            {p.discountPrice != null && p.discountPrice < p.price && (
+                              <span className="absolute left-2 top-2 bg-destructive px-2 py-1 text-[10px] font-bold uppercase text-destructive-foreground">Sale</span>
+                            )}
                             {galleryCount > 1 && (
-                              <span className="absolute top-2 right-2 text-[10px] font-bold bg-black/60 text-white px-2 py-0.5 rounded-full">+{galleryCount - 1}</span>
+                              <span className="absolute top-2 right-2 rounded-full bg-primary/80 px-2 py-0.5 text-[10px] font-bold text-primary-foreground">+{galleryCount - 1}</span>
                             )}
                           </div>
                           <p className="font-bold text-sm leading-tight break-words">{p.name}</p>
-                          {p.discountPrice != null && p.discountPrice < p.price ? (
+                          {p.price <= 0 ? (
+                            <p className="mt-1 text-sm font-bold text-accent">Price on request</p>
+                          ) : p.discountPrice != null && p.discountPrice < p.price ? (
                             <p className="text-sm mt-1">
                               <span className="text-accent font-bold">${p.discountPrice.toFixed(2)}</span>
                               <span className="ml-2 text-muted-foreground line-through">${p.price.toFixed(2)}</span>
@@ -1796,6 +1827,16 @@ function ProductsAdmin() {
                               </>
                             ) : (
                               <span className="text-[10px] text-muted-foreground italic">Listed by another seller</span>
+                            )}
+                            {isAdmin && (
+                              <button
+                                type="button"
+                                onClick={() => void duplicateProduct(p)}
+                                disabled={duplicatingId !== null}
+                                className="text-xs font-bold text-accent hover:underline disabled:opacity-50"
+                              >
+                                {duplicatingId === p.id ? "Duplicating…" : "Duplicate"}
+                              </button>
                             )}
                           </div>
                         </div>
