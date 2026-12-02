@@ -41,6 +41,8 @@ import { toast } from "sonner";
 import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard, Trash2, RotateCcw, KeyRound, UserPlus, Eye, EyeOff, Store } from "lucide-react";
 import { MediaFilePicker } from "@/components/MediaFilePicker";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
+import { AdminProductReviews } from "@/components/ProductReviews";
+import { addCustomCollection } from "@/lib/custom-products.functions";
 import logoMark from "@/assets/logo-remotesphere.png";
 
 function appendLines(existing: string, urls: string[]): string {
@@ -1524,6 +1526,8 @@ function ProductsAdmin() {
   const [migrating, setMigrating] = useState(false);
   const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
   const migrateImages = useServerFn(migrateProductImagesToStorage);
+  const addSampleCollection = useServerFn(addCustomCollection);
+  const [addingCollection, setAddingCollection] = useState(false);
 
   const runMigrate = async () => {
     if (!confirm("Migrate all base64 product images to Storage? This may take a minute.")) return;
@@ -1537,6 +1541,20 @@ function ProductsAdmin() {
       toast.error(e?.message ?? "Migration failed");
     } finally {
       setMigrating(false);
+    }
+  };
+
+  const runAddCustomCollection = async () => {
+    if (!isAdmin || addingCollection) return;
+    setAddingCollection(true);
+    try {
+      const result = await addSampleCollection();
+      toast.success(result.added ? `Added ${result.added} custom products` : "Custom products are already in the store");
+      await productsStore.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not add custom products.");
+    } finally {
+      setAddingCollection(false);
     }
   };
 
@@ -1687,8 +1705,17 @@ function ProductsAdmin() {
           >
             {migrating ? "Migrating images…" : "Migrate base64 images → Storage"}
           </button>
+          <button
+            type="button"
+            onClick={() => void runAddCustomCollection()}
+            disabled={addingCollection}
+            className="ml-2 px-3 py-2 rounded-lg border border-border text-xs font-bold hover:bg-muted disabled:opacity-60"
+          >
+            {addingCollection ? "Adding collection…" : "Add doll & mask collection"}
+          </button>
         </div>
       )}
+      {isAdmin && <AdminProductReviews products={items} />}
 
       {rolesLoading ? null : isSeller ? (
         <form onSubmit={submit} className="bg-surface border border-border rounded-2xl p-6 mb-6 grid sm:grid-cols-2 gap-4">

@@ -9,6 +9,7 @@ import { cart } from "@/lib/cart";
 import { submitPurchaseRequest } from "@/lib/purchase-requests.functions";
 import { listMyAddresses } from "@/lib/addresses.functions";
 import { Minus, Plus } from "lucide-react";
+import { ProductReviews } from "@/components/ProductReviews";
 
 export const Route = createFileRoute("/shop/$productId")({
   head: () => ({
@@ -280,6 +281,8 @@ function ProductPage() {
             </button>
           )}
         </section>
+
+        <ProductReviews productId={product.id} />
 
         {recommended.length > 0 && (
           <section className="mt-20">
