@@ -54,7 +54,7 @@ function ResetPasswordPage() {
             {busy ? "Updating…" : "Update password"}
           </button>
           <p className="text-sm text-center text-muted-foreground">
-            <Link to="/login" className="text-accent font-semibold hover:underline">Back to sign in</Link>
+            <Link to="/login" search={{ redirect: "/shop" }} className="text-accent font-semibold hover:underline">Back to sign in</Link>
           </p>
         </form>
       </main>

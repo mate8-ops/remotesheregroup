@@ -62,7 +62,7 @@ function SellPage() {
   const genDesc = useServerFn(generateProductDescription);
 
   useEffect(() => {
-    if (!authLoading && !user) navigate({ to: "/login" });
+    if (!authLoading && !user) navigate({ to: "/login", search: { redirect: "/sell" } });
   }, [authLoading, user, navigate]);
 
   // Load only the products owned by the current user.
@@ -183,7 +183,7 @@ function SellPage() {
               Selling on Sphere Store is invitation-only. Please contact an admin to be approved.
               Once granted, this page will let you list your own products.
             </p>
-            <Link to="/shop" className="inline-block mt-4 px-4 py-2 rounded-xl border border-border hover:bg-muted text-sm font-bold">
+            <Link to="/shop" search={{ cat: undefined }} className="inline-block mt-4 px-4 py-2 rounded-xl border border-border hover:bg-muted text-sm font-bold">
               Back to shop
             </Link>
           </div>

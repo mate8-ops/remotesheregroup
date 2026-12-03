@@ -58,7 +58,7 @@ function NotificationsPage() {
             <Bell className="size-10 mx-auto mb-3 text-muted-foreground" />
             <p className="text-lg font-semibold mb-2">No notifications yet</p>
             <p className="text-sm text-muted-foreground">You'll get notified about orders, wallet activity, and account updates.</p>
-            <Link to="/shop" className="inline-block mt-4 text-accent font-semibold hover:underline">Browse the shop →</Link>
+            <Link to="/shop" search={{ cat: undefined }} className="inline-block mt-4 text-accent font-semibold hover:underline">Browse the shop →</Link>
           </div>
         ) : (
           <ul className="space-y-2">

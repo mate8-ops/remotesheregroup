@@ -51,7 +51,7 @@ function CareersPage() {
             Remote Sphere Group connects applicants with remote and flexible work options. Review the application categories below, then share your experience and interests through the application form.
           </p>
           <Button asChild size="lg" className="mt-6 font-bold">
-            <Link to="/apply">Start an application <ArrowRight aria-hidden="true" /></Link>
+            <Link to="/apply" search={{ role: undefined }}>Start an application <ArrowRight aria-hidden="true" /></Link>
           </Button>
         </section>
 

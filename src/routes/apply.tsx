@@ -125,7 +125,7 @@ function ApplyPage() {
             <img src={logoMark} alt="Remote Sphere Group logo" width={64} height={64} className="size-16 object-contain" />
           </Link>
           <div className="flex items-center gap-5 text-sm font-medium">
-            <Link to="/shop" className="hover:text-accent hidden sm:inline">Shop</Link>
+            <Link to="/shop" search={{ cat: undefined }} className="hover:text-accent hidden sm:inline">Shop</Link>
             <Link to="/" className="hover:text-accent">← Back home</Link>
           </div>
         </div>
@@ -308,7 +308,7 @@ function Success({ name, email }: { name: string; email: string }) {
         <Link to="/" className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-90">
           Back to homepage
         </Link>
-        <Link to="/shop" className="px-5 py-2.5 rounded-xl border border-border bg-surface font-bold text-sm hover:bg-muted">
+        <Link to="/shop" search={{ cat: undefined }} className="px-5 py-2.5 rounded-xl border border-border bg-surface font-bold text-sm hover:bg-muted">
           Visit the shop
         </Link>
       </div>

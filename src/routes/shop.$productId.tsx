@@ -28,7 +28,7 @@ export const Route = createFileRoute("/shop/$productId")({
     <div className="min-h-screen flex items-center justify-center bg-background text-foreground px-6">
       <div className="text-center">
         <h1 className="text-3xl font-bold mb-3">Product not found</h1>
-        <Link to="/shop" className="text-accent underline">← Back to shop</Link>
+        <Link to="/shop" search={{ cat: undefined }} className="text-accent underline">← Back to shop</Link>
       </div>
     </div>
   ),
@@ -113,7 +113,7 @@ function ProductPage() {
         <main className="flex-1 max-w-3xl mx-auto px-6 py-24 text-center">
           <h1 className="text-3xl font-bold mb-3">Product not found</h1>
           <p className="text-muted-foreground mb-6">This item may have been removed.</p>
-          <Link to="/shop" className="text-accent underline">← Back to shop</Link>
+          <Link to="/shop" search={{ cat: undefined }} className="text-accent underline">← Back to shop</Link>
         </main>
         <ShopFooter />
       </div>
@@ -135,7 +135,7 @@ function ProductPage() {
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <ShopHeader />
       <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-12">
-        <Link to="/shop" className="text-sm text-muted-foreground hover:text-accent">← Back to shop</Link>
+        <Link to="/shop" search={{ cat: undefined }} className="text-sm text-muted-foreground hover:text-accent">← Back to shop</Link>
         <div className="grid md:grid-cols-2 gap-12 mt-6">
           <div className="space-y-3">
             <div className="bg-surface border border-border rounded-2xl overflow-hidden aspect-square">
@@ -288,7 +288,7 @@ function ProductPage() {
           <section className="mt-20">
             <div className="flex items-end justify-between mb-6">
               <h2 className="text-2xl font-bold">You may also like</h2>
-              <Link to="/shop" className="text-sm text-accent hover:underline">Browse all →</Link>
+              <Link to="/shop" search={{ cat: undefined }} className="text-sm text-accent hover:underline">Browse all →</Link>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {recommended.map((p) => {
@@ -298,6 +298,7 @@ function ProductPage() {
                     key={p.id}
                     to="/shop/$productId"
                     params={{ productId: p.id }}
+                    search={{ cat: undefined }}
                     className="group bg-surface border border-border rounded-2xl overflow-hidden hover:border-accent transition-colors"
                   >
                     <RecommendedThumb id={p.id} fallback={p.image} alt={p.name} />

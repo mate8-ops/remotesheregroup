@@ -64,7 +64,7 @@ function Home() {
               </div>
               <div className="flex shrink-0 flex-wrap gap-3">
                 <Button asChild size="lg" className="font-bold">
-                  <Link to="/shop">Shop the store <ArrowRight aria-hidden="true" /></Link>
+                  <Link to="/shop" search={{ cat: undefined }}>Shop the store <ArrowRight aria-hidden="true" /></Link>
                 </Button>
                 <Button asChild size="lg" variant="outline" className="bg-background/80 font-bold">
                   <Link to="/custom-orders">Request a custom piece</Link>
@@ -114,7 +114,7 @@ function Home() {
                 <p className="mt-2 text-sm text-muted-foreground sm:text-base">Current products listed by our team and sellers.</p>
               </div>
               <Button asChild variant="outline" className="font-bold">
-                <Link to="/shop">Browse all products <ArrowRight aria-hidden="true" /></Link>
+                <Link to="/shop" search={{ cat: undefined }}>Browse all products <ArrowRight aria-hidden="true" /></Link>
               </Button>
             </div>
 
@@ -149,7 +149,7 @@ function Home() {
                 <p className="font-semibold">No available products right now.</p>
                 <p className="mt-1 text-sm text-muted-foreground">Check the full store again soon.</p>
                 <Button asChild variant="link" className="mt-2 text-accent">
-                  <Link to="/shop">Open the store</Link>
+                  <Link to="/shop" search={{ cat: undefined }}>Open the store</Link>
                 </Button>
               </div>
             )}
@@ -206,6 +206,7 @@ function FeaturedProduct({ product }: { product: Product }) {
     <Link
       to="/shop/$productId"
       params={{ productId: product.id }}
+      search={{ cat: undefined }}
       className="group flex h-full min-w-0 flex-col overflow-hidden border border-border bg-background transition-colors hover:border-accent/60"
     >
       <div className="relative aspect-square overflow-hidden bg-muted">

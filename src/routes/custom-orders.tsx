@@ -109,7 +109,7 @@ function CustomOrdersPage() {
                 </p>
                 <p className="mt-4 font-mono text-lg font-bold text-accent">{requestId.slice(0, 8).toUpperCase()}</p>
                 <div className="mt-7 flex flex-wrap justify-center gap-3">
-                  <Button asChild variant="outline"><Link to="/shop">Browse store products</Link></Button>
+                  <Button asChild variant="outline"><Link to="/shop" search={{ cat: undefined }}>Browse store products</Link></Button>
                   <Button asChild><Link to="/">Back to home</Link></Button>
                 </div>
               </div>
@@ -183,7 +183,7 @@ function CustomOrdersPage() {
               <h2 className="mt-2 text-xl font-bold">Shop available products</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Products added by the Remote Sphere Group team are in the main store.</p>
               <Button asChild variant="outline" className="mt-4 font-bold">
-                <Link to="/shop">View store <ArrowRight aria-hidden="true" /></Link>
+                <Link to="/shop" search={{ cat: undefined }}>View store <ArrowRight aria-hidden="true" /></Link>
               </Button>
             </div>
             <div className="border-l-2 border-accent px-5 py-2">

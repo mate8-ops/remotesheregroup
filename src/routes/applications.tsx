@@ -49,7 +49,7 @@ function MyApplicationsPage() {
             <h1 className="text-3xl font-bold">Your applications</h1>
             <p className="text-sm text-muted-foreground mt-1">Track every role you've applied for and current status.</p>
           </div>
-          <Link to="/apply" className="px-5 py-2.5 rounded-xl bg-accent text-accent-foreground text-sm font-bold hover:opacity-90">
+          <Link to="/apply" search={{ role: undefined }} className="px-5 py-2.5 rounded-xl bg-accent text-accent-foreground text-sm font-bold hover:opacity-90">
             Apply for another role
           </Link>
         </div>
@@ -60,7 +60,7 @@ function MyApplicationsPage() {
           <div className="bg-surface border border-border rounded-2xl p-10 text-center">
             <p className="font-semibold mb-2">No applications yet.</p>
             <p className="text-sm text-muted-foreground mb-5">Submit your first application to start tracking it here.</p>
-            <Link to="/apply" className="inline-block px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold">Start application</Link>
+            <Link to="/apply" search={{ role: undefined }} className="inline-block px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold">Start application</Link>
           </div>
         ) : (
           <ul className="space-y-4">

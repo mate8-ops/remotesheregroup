@@ -34,7 +34,7 @@ function ReturnPage() {
             ? "Thank you for your purchase. We'll be in touch with shipping details shortly."
             : "We couldn't find your checkout session."}
         </p>
-        <Link to="/shop" className="inline-block px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90">
+        <Link to="/shop" search={{ cat: undefined }} className="inline-block px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90">
           Continue shopping
         </Link>
       </main>

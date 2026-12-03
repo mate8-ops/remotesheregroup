@@ -183,6 +183,7 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                     <li>
                       <Link
                         to="/shop"
+                        search={{ cat: undefined }}
                         onClick={() => setOpen(false)}
                         className="block py-2 text-lg font-semibold hover:text-accent"
                       >
@@ -313,7 +314,7 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                     <li>
                       <Link
                         to="/shop"
-                        search={{}}
+                        search={{ cat: undefined }}
                         onClick={() => setOpen(false)}
                         className="block py-1.5 text-sm font-medium hover:text-accent"
                       >
@@ -385,7 +386,7 @@ export function ShopFooter() {
             <h4 className="font-bold text-xs uppercase tracking-wider text-primary-foreground/50 mb-3">
               Shop
             </h4>
-            <Link to="/shop" className="block text-sm text-primary-foreground/70 hover:text-accent">
+            <Link to="/shop" search={{ cat: undefined }} className="block text-sm text-primary-foreground/70 hover:text-accent">
               All products
             </Link>
             <Link to="/custom-orders" className="block text-sm text-primary-foreground/70 hover:text-accent">

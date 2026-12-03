@@ -90,7 +90,7 @@ function OrdersPage() {
           <div className="border border-dashed border-border rounded-2xl p-16 text-center bg-surface">
             <PackageOpen className="size-10 mx-auto mb-3 text-muted-foreground" />
             <p className="text-lg font-semibold mb-2">No purchases yet</p>
-            <Link to="/shop" className="text-accent font-semibold hover:underline">Browse the shop →</Link>
+            <Link to="/shop" search={{ cat: undefined }} className="text-accent font-semibold hover:underline">Browse the shop →</Link>
           </div>
         ) : (
           <ul className="space-y-3">

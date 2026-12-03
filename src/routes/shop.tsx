@@ -46,7 +46,7 @@ function ShopPage() {
   const setCategory = (next: ProductCategory | "All") => {
     setActive(next);
     setVisibleCount(PAGE_SIZE);
-    navigate({ search: next === "All" ? {} : { cat: next }, replace: true });
+    navigate({ search: { cat: next === "All" ? undefined : next }, replace: true });
   };
 
   useEffect(() => {
@@ -174,6 +174,7 @@ function ShopPage() {
                   <Link
                     to="/shop/$productId"
                     params={{ productId: p.id }}
+                    search={{ cat: undefined }}
                     className="group h-full min-w-0 flex flex-col bg-surface border border-border rounded-sm sm:rounded-lg overflow-hidden hover:border-accent/60 transition-colors"
                   >
                     <ProductThumb id={p.id} alt={p.name} />

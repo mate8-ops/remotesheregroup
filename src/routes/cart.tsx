@@ -38,7 +38,7 @@ function CartPage() {
         {items.length === 0 ? (
           <div className="border border-dashed border-border rounded-2xl p-16 text-center bg-surface">
             <p className="text-lg font-semibold mb-2">Your cart is empty</p>
-            <Link to="/shop" className="text-accent font-semibold hover:underline">Browse the shop →</Link>
+            <Link to="/shop" search={{ cat: undefined }} className="text-accent font-semibold hover:underline">Browse the shop →</Link>
           </div>
         ) : (
           <>
