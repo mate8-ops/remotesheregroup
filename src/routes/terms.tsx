@@ -2,7 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout, H2, P, UL } from "@/components/LegalLayout";
 
 export const Route = createFileRoute("/terms")({
-  head: () => ({ meta: [{ title: "Terms & Conditions — Remote Sphere Group" }, { name: "description", content: "Terms governing your use of the Remote Sphere Group website and services." }] }),
+  head: () => ({ meta: [
+    { title: "Terms & Conditions — Remote Sphere Group" },
+    { name: "description", content: "Terms governing your use of the Remote Sphere Group website and services." },
+    { property: "og:title", content: "Terms & Conditions — Remote Sphere Group" },
+    { property: "og:description", content: "Read the terms that apply when using the Remote Sphere Group website and services." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: () => (
     <LegalLayout title="Terms & Conditions">
       <P>By accessing remotespheregroups.com you agree to these Terms & Conditions. If you do not agree, please do not use the site.</P>

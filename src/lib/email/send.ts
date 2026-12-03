@@ -19,7 +19,8 @@ export async function sendTransactionalEmail(params: SendTransactionalEmailParam
       body: JSON.stringify(params),
     })
     if (!res.ok) console.warn('sendTransactionalEmail non-ok:', res.status)
-    return res.ok
+    const result = await res.json().catch(() => null)
+    return res.ok && result?.success === true
   } catch (err) {
     console.warn('sendTransactionalEmail failed:', err)
     return false

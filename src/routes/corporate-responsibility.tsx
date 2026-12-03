@@ -2,7 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout, H2, P, UL } from "@/components/LegalLayout";
 
 export const Route = createFileRoute("/corporate-responsibility")({
-  head: () => ({ meta: [{ title: "Corporate Responsibility — Remote Sphere Group" }] }),
+  head: () => ({ meta: [
+    { title: "Corporate Responsibility — Remote Sphere Group" },
+    { name: "description", content: "Read about Remote Sphere Group’s commitments to integrity, worker dignity, inclusion, and privacy." },
+    { property: "og:title", content: "Corporate Responsibility — Remote Sphere Group" },
+    { property: "og:description", content: "Remote Sphere Group’s commitments and standards for responsible work." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: () => (
     <LegalLayout title="Corporate Responsibility">
       <P>Remote Sphere Group is committed to operating with integrity and contributing positively to the communities we serve.</P>

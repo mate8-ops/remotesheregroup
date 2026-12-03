@@ -40,6 +40,7 @@ import { Route as RefundRequestTransactionIdRouteImport } from './routes/refund-
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
 import { Route as CheckoutReturnRouteImport } from './routes/checkout.return'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
+import { Route as ApiPublicSiteActivityRouteImport } from './routes/api/public/site-activity'
 import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
@@ -203,6 +204,11 @@ const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
   path: '/lovable/email/suppression',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSiteActivityRoute = ApiPublicSiteActivityRouteImport.update({
+  id: '/api/public/site-activity',
+  path: '/api/public/site-activity',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailTransactionalSendRoute =
   LovableEmailTransactionalSendRouteImport.update({
     id: '/lovable/email/transactional/send',
@@ -269,6 +275,7 @@ export interface FileRoutesByFullPath {
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
   '/shop/$productId': typeof ShopProductIdRoute
   '/uradmin/reset-key': typeof UradminResetKeyRoute
+  '/api/public/site-activity': typeof ApiPublicSiteActivityRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -308,6 +315,7 @@ export interface FileRoutesByTo {
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
   '/shop/$productId': typeof ShopProductIdRoute
   '/uradmin/reset-key': typeof UradminResetKeyRoute
+  '/api/public/site-activity': typeof ApiPublicSiteActivityRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -348,6 +356,7 @@ export interface FileRoutesById {
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
   '/shop/$productId': typeof ShopProductIdRoute
   '/uradmin/reset-key': typeof UradminResetKeyRoute
+  '/api/public/site-activity': typeof ApiPublicSiteActivityRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -389,6 +398,7 @@ export interface FileRouteTypes {
     | '/refund-request/$transactionId'
     | '/shop/$productId'
     | '/uradmin/reset-key'
+    | '/api/public/site-activity'
     | '/lovable/email/suppression'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -428,6 +438,7 @@ export interface FileRouteTypes {
     | '/refund-request/$transactionId'
     | '/shop/$productId'
     | '/uradmin/reset-key'
+    | '/api/public/site-activity'
     | '/lovable/email/suppression'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -467,6 +478,7 @@ export interface FileRouteTypes {
     | '/refund-request/$transactionId'
     | '/shop/$productId'
     | '/uradmin/reset-key'
+    | '/api/public/site-activity'
     | '/lovable/email/suppression'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -505,6 +517,7 @@ export interface RootRouteChildren {
   CheckoutReturnRoute: typeof CheckoutReturnRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   RefundRequestTransactionIdRoute: typeof RefundRequestTransactionIdRoute
+  ApiPublicSiteActivityRoute: typeof ApiPublicSiteActivityRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -733,6 +746,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailSuppressionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/site-activity': {
+      id: '/api/public/site-activity'
+      path: '/api/public/site-activity'
+      fullPath: '/api/public/site-activity'
+      preLoaderRoute: typeof ApiPublicSiteActivityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/transactional/send': {
       id: '/lovable/email/transactional/send'
       path: '/lovable/email/transactional/send'
@@ -828,6 +848,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutReturnRoute: CheckoutReturnRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   RefundRequestTransactionIdRoute: RefundRequestTransactionIdRoute,
+  ApiPublicSiteActivityRoute: ApiPublicSiteActivityRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,

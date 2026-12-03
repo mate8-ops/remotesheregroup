@@ -2,7 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout, H2, P, UL } from "@/components/LegalLayout";
 
 export const Route = createFileRoute("/job-posting-rules")({
-  head: () => ({ meta: [{ title: "Job Posting Rules — Remote Sphere Group" }] }),
+  head: () => ({ meta: [
+    { title: "Job Posting Rules — Remote Sphere Group" },
+    { name: "description", content: "Review the standards and prohibited content rules for listings on Remote Sphere Group." },
+    { property: "og:title", content: "Job Posting Rules — Remote Sphere Group" },
+    { property: "og:description", content: "Standards for accurate, safe, and fair work listings." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: () => (
     <LegalLayout title="Job Posting Rules">
       <P>These rules apply to all employers and recruiters who post listings on Remote Sphere Group.</P>

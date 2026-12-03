@@ -6,7 +6,15 @@ import { setAccessKeyAsOwner } from "@/lib/admin.functions";
 import { setAdminKey } from "@/lib/store";
 
 export const Route = createFileRoute("/uradmin/reset-key")({
-  head: () => ({ meta: [{ title: "Reset admin access key" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({ meta: [
+    { title: "Reset Admin Access Key — Remote Sphere Group" },
+    { name: "description", content: "Reset the Remote Sphere Group admin access key after verifying the registered owner account." },
+    { property: "og:title", content: "Reset Admin Access Key — Remote Sphere Group" },
+    { property: "og:description", content: "Securely reset admin access for Remote Sphere Group." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex, nofollow" },
+  ] }),
   component: ResetKeyPage,
 });
 

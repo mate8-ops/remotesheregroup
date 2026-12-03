@@ -12,6 +12,7 @@ import appCss from "../styles.css?url";
 import { AuthProvider } from "@/lib/auth";
 import { Toaster } from "@/components/ui/sonner";
 import { NavigationLoader } from "@/components/NavigationLoader";
+import { SiteActivityTracker } from "@/components/SiteActivityTracker";
 
 function NotFoundComponent() {
   return (
@@ -123,6 +124,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <SiteActivityTracker />
         <NavigationLoader />
         <Outlet />
         <Toaster />

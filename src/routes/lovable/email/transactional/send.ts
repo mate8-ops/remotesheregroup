@@ -104,7 +104,7 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
         // Resolve effective recipient: template-level `to` takes precedence over
         // the caller-provided recipientEmail. This allows notification templates
         // to always send to a fixed address (e.g., site owner from env var).
-        const effectiveRecipient = template.to || recipientEmail
+        let effectiveRecipient = template.to || recipientEmail
 
         if (!effectiveRecipient) {
           return Response.json(
@@ -113,6 +113,67 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
             },
             { status: 400 }
           )
+        }
+
+        // Admin messages are one-to-one and may only target an existing user
+        // or a real application record. Role checks are enforced on the server.
+        if (templateName === 'admin-message') {
+          const { data: isAdmin, error: roleCheckError } = await supabase.rpc('has_role', {
+            _user_id: user.id,
+            _role: 'admin',
+          })
+          if (roleCheckError || !isAdmin) {
+            return Response.json({ error: 'Forbidden' }, { status: 403 })
+          }
+
+          const deliveryType = templateData.deliveryType
+          const recipientId = typeof templateData.recipientId === 'string' ? templateData.recipientId : ''
+          const subjectLine = typeof templateData.subjectLine === 'string'
+            ? templateData.subjectLine.replace(/[\r\n]+/g, ' ').trim()
+            : ''
+          const message = typeof templateData.message === 'string' ? templateData.message.trim() : ''
+          if (!recipientId || !subjectLine || subjectLine.length > 120 || !message || message.length > 4000) {
+            return Response.json({ error: 'Invalid message details' }, { status: 400 })
+          }
+
+          let verifiedEmail: string | null = null
+          let recipientName = ''
+          let context = 'A personal message from the Remote Sphere Group team.'
+          if (deliveryType === 'user') {
+            const { data: recipient, error: recipientError } = await supabase.auth.admin.getUserById(recipientId)
+            if (recipientError || !recipient.user?.email) {
+              return Response.json({ error: 'User not found' }, { status: 404 })
+            }
+            verifiedEmail = recipient.user.email
+            const { data: profile } = await supabase
+              .from('profiles')
+              .select('full_name')
+              .eq('id', recipientId)
+              .maybeSingle()
+            recipientName = profile?.full_name ?? ''
+          } else if (deliveryType === 'application') {
+            const { data: application, error: applicationError } = await supabase
+              .from('applications')
+              .select('name,email,role_title')
+              .eq('id', recipientId)
+              .is('deleted_at', null)
+              .maybeSingle()
+            if (applicationError || !application?.email) {
+              return Response.json({ error: 'Application not found' }, { status: 404 })
+            }
+            verifiedEmail = application.email
+            recipientName = application.name
+            context = `This message is about your application for ${application.role_title}.`
+          } else {
+            return Response.json({ error: 'Invalid recipient type' }, { status: 400 })
+          }
+
+          if (!verifiedEmail || typeof recipientEmail !== 'string' || recipientEmail.trim().toLowerCase() !== verifiedEmail.toLowerCase()) {
+            return Response.json({ error: 'Recipient does not match the selected record' }, { status: 403 })
+          }
+          recipientEmail = verifiedEmail
+          effectiveRecipient = template.to || verifiedEmail
+          templateData = { recipientName, subjectLine, context, message }
         }
 
         // 2. Check suppression list (fail-closed: if we can't verify, don't send)

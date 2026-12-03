@@ -8,6 +8,20 @@
       "when": 1796173374067,
       "tag": "0000_create_product_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796270590674,
+      "tag": "0001_site_work_toggle_and_application_messages",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796271468311,
+      "tag": "0002_admin_activity_notifications",
+      "breakpoints": true
     }
   ]
 }

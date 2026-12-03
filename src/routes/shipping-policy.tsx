@@ -2,7 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout, H2, P, UL } from "@/components/LegalLayout";
 
 export const Route = createFileRoute("/shipping-policy")({
-  head: () => ({ meta: [{ title: "Shipping Policy — Remote Sphere Group" }] }),
+  head: () => ({ meta: [
+    { title: "Shipping Policy — Remote Sphere Group" },
+    { name: "description", content: "Review processing, delivery, and carrier information for Remote Sphere Group purchases." },
+    { property: "og:title", content: "Shipping Policy — Remote Sphere Group" },
+    { property: "og:description", content: "Shipping and delivery information for Remote Sphere Group store orders." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: () => (
     <LegalLayout title="Shipping Policy">
       <P>This policy applies to physical goods purchased through Remote Sphere Group, Inc.</P>

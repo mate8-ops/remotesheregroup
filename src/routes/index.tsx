@@ -4,6 +4,7 @@ import { ArrowRight, BriefcaseBusiness, Image as ImageIcon, RefreshCw } from "lu
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
 import { Button } from "@/components/ui/button";
 import { productsStore, useProductImage, type Product } from "@/lib/store";
+import { supabase } from "@/integrations/supabase/client";
 import storefrontImage from "@/assets/storefront-custom-creations.jpg";
 import dollImage from "@/assets/custom-reborn-doll.jpg";
 import maskImage from "@/assets/custom-face-mask.jpg";
@@ -26,10 +27,11 @@ function Home() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [remoteWorkEnabled, setRemoteWorkEnabled] = useState(false);
 
   useEffect(() => {
     const sync = () => {
-      setProducts(productsStore.list().filter((product) => product.stock == null || product.stock > 0).slice(0, 8));
+      setProducts(productsStore.list().filter((product) => product.stock == null || product.stock > 0).slice(0, 12));
       setLoading(productsStore.isLoading());
       setLoadError(productsStore.lastError());
     };
@@ -37,6 +39,19 @@ function Home() {
     void productsStore.refresh().then(sync);
     window.addEventListener("rpg:store-update", sync);
     return () => window.removeEventListener("rpg:store-update", sync);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void supabase
+      .from("site_settings")
+      .select("remote_work_enabled")
+      .eq("id", 1)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (active && !error) setRemoteWorkEnabled(data?.remote_work_enabled ?? false);
+      });
+    return () => { active = false; };
   }, []);
 
   return (
@@ -156,7 +171,7 @@ function Home() {
           </div>
         </section>
 
-        <section className="mx-auto flex max-w-7xl flex-col gap-5 px-6 py-16 sm:flex-row sm:items-center sm:justify-between sm:py-20">
+        {remoteWorkEnabled && <section className="mx-auto flex max-w-7xl flex-col gap-5 px-6 py-16 sm:flex-row sm:items-center sm:justify-between sm:py-20">
           <div>
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-accent">Work with us</p>
             <h2 className="text-3xl font-bold sm:text-4xl">Looking for a remote opportunity?</h2>
@@ -167,7 +182,7 @@ function Home() {
           <Button asChild size="lg" variant="outline" className="shrink-0 font-bold">
             <Link to="/careers">Visit careers <BriefcaseBusiness aria-hidden="true" /></Link>
           </Button>
-        </section>
+        </section>}
       </main>
       <ShopFooter />
     </div>

@@ -172,8 +172,7 @@ export function ShopHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
                     </li>
                     <li>
                       <Link
-                        to="/"
-                        hash="jobs"
+                        to="/careers"
                         onClick={() => setOpen(false)}
                         className="block py-2 text-lg font-semibold hover:text-accent"
                       >

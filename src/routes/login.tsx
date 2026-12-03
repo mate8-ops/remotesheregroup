@@ -9,7 +9,15 @@ export const Route = createFileRoute("/login")({
   validateSearch: (s: Record<string, unknown>) => ({
     redirect: typeof s.redirect === "string" ? s.redirect : "/shop",
   }),
-  head: () => ({ meta: [{ title: "Sign in — Remote Sphere Group" }] }),
+  head: () => ({ meta: [
+    { title: "Sign in — Remote Sphere Group" },
+    { name: "description", content: "Sign in to your Remote Sphere Group account." },
+    { property: "og:title", content: "Sign in — Remote Sphere Group" },
+    { property: "og:description", content: "Access your Remote Sphere Group account." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   component: LoginPage,
 });
 

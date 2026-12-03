@@ -9,7 +9,15 @@ import { productsStore } from "@/lib/store";
 import { PackageOpen, RefreshCw, ImageIcon, Inbox } from "lucide-react";
 
 export const Route = createFileRoute("/orders")({
-  head: () => ({ meta: [{ title: "Your orders — Remote Sphere Group" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [
+    { title: "Your Orders — Remote Sphere Group" },
+    { name: "description", content: "Review your purchases, custom requests, and delivery updates." },
+    { property: "og:title", content: "Your Orders — Remote Sphere Group" },
+    { property: "og:description", content: "Track purchases and submitted product requests from your account." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   beforeLoad: async () => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/login", search: { redirect: "/orders" } });

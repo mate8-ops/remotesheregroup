@@ -38,11 +38,14 @@ import { useIsSeller, useUserRoles } from "@/lib/useUserRoles";
 import { useAuth } from "@/lib/auth";
 
 import { toast } from "sonner";
-import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard, Trash2, RotateCcw, KeyRound, UserPlus, Eye, EyeOff, Store } from "lucide-react";
+import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard, Trash2, RotateCcw, KeyRound, UserPlus, Eye, EyeOff, Store, Mail } from "lucide-react";
 import { MediaFilePicker } from "@/components/MediaFilePicker";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { AdminProductReviews } from "@/components/ProductReviews";
+import { AdminApplicationMessages } from "@/components/ApplicationMessages";
+import { AdminEmailComposer } from "@/components/AdminEmailComposer";
 import { addCustomCollection } from "@/lib/custom-products.functions";
+import { Switch } from "@/components/ui/switch";
 import logoMark from "@/assets/logo-remotesphere.png";
 
 function appendLines(existing: string, urls: string[]): string {
@@ -98,13 +101,18 @@ export const Route = createFileRoute("/uradmin")({
   head: () => ({
     meta: [
       { title: "Admin — Remote Sphere Group" },
+      { name: "description", content: "Manage Remote Sphere Group products, requests, sellers, and site settings." },
+      { property: "og:title", content: "Admin — Remote Sphere Group" },
+      { property: "og:description", content: "Private management tools for Remote Sphere Group administrators." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: AdminPage,
 });
 
-type Tab = "settings" | "users" | "sellers" | "transactions" | "cards" | "recycle" | "refunds" | "products" | "jobs" | "applications" | "inquiries" | "notifications";
+type Tab = "settings" | "users" | "sellers" | "transactions" | "cards" | "recycle" | "refunds" | "products" | "jobs" | "applications" | "inquiries" | "notifications" | "conversations" | "emails";
 
 const TABS: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "settings", label: "Settings", icon: SettingsIcon },
@@ -118,6 +126,8 @@ const TABS: { id: Tab; label: string; icon: React.ComponentType<{ className?: st
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "jobs", label: "Featured opportunities", icon: Briefcase },
   { id: "applications", label: "Applications", icon: FileText },
+  { id: "conversations", label: "Applicant messages", icon: MessageSquare },
+  { id: "emails", label: "Send email", icon: Mail },
   { id: "inquiries", label: "Purchase requests", icon: MessageSquare },
 ];
 
@@ -430,6 +440,8 @@ function AdminPage() {
           {tab === "products" && <ProductsAdmin />}
           {tab === "jobs" && <JobsAdmin />}
           {tab === "applications" && <ApplicationsAdmin />}
+          {tab === "conversations" && <AdminApplicationMessages />}
+          {tab === "emails" && <AdminEmailComposer />}
           {tab === "inquiries" && <InquiriesAdmin />}
           {tab === "notifications" && <NotificationsAdmin />}
         </main>
@@ -450,6 +462,9 @@ function SectionHeader({ title, subtitle }: { title: string; subtitle?: string }
 // ============= SETTINGS =============
 function SettingsAdmin() {
   const [settings, setSettings] = useState<Settings>({ shopEnabled: true });
+  const [remoteWorkEnabled, setRemoteWorkEnabled] = useState(false);
+  const [remoteWorkBusy, setRemoteWorkBusy] = useState(false);
+  const [remoteWorkError, setRemoteWorkError] = useState<string | null>(null);
   const getSettings = useServerFn(adminGetSettings);
   const changeKey = useServerFn(adminChangeAccessKey);
   const setOwner = useServerFn(adminSetOwnerEmail);
@@ -497,10 +512,30 @@ function SettingsAdmin() {
   useEffect(() => {
     const sync = () => setSettings(settingsStore.get());
     sync();
+    void supabase.from("site_settings").select("remote_work_enabled").eq("id", 1).maybeSingle().then(({ data, error }) => {
+      if (error) setRemoteWorkError("Could not load the remote-work setting.");
+      else setRemoteWorkEnabled(data?.remote_work_enabled ?? false);
+    });
     void loadSettings();
     window.addEventListener("rpg:store-update", sync);
     return () => window.removeEventListener("rpg:store-update", sync);
   }, []);
+
+  const toggleRemoteWork = async (enabled: boolean) => {
+    setRemoteWorkBusy(true);
+    setRemoteWorkError(null);
+    const { error } = await supabase
+      .from("site_settings")
+      .update({ remote_work_enabled: enabled, updated_at: new Date().toISOString() })
+      .eq("id", 1);
+    if (error) {
+      setRemoteWorkError("Could not save this setting. Please try again.");
+    } else {
+      setRemoteWorkEnabled(enabled);
+      toast.success(enabled ? "Remote-work front page enabled" : "Remote-work front page disabled");
+    }
+    setRemoteWorkBusy(false);
+  };
 
   const onChangeKey = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -546,6 +581,20 @@ function SettingsAdmin() {
         >
           {settings.shopEnabled ? "ON" : "OFF"}
         </button>
+      </div>
+
+      <div className="bg-surface border border-border rounded-2xl p-6 flex items-center justify-between gap-6">
+        <div>
+          <p className="font-bold">Remote-work front page</p>
+          <p className="text-sm text-muted-foreground">When enabled, the homepage includes a link to remote work opportunities. It is disabled by default.</p>
+          {remoteWorkError && <p role="alert" className="mt-2 text-sm text-destructive">{remoteWorkError}</p>}
+        </div>
+        <Switch
+          checked={remoteWorkEnabled}
+          onCheckedChange={(enabled) => void toggleRemoteWork(enabled)}
+          disabled={remoteWorkBusy}
+          aria-label="Enable remote-work front page"
+        />
       </div>
 
       <div className="bg-surface border border-border rounded-2xl p-6">

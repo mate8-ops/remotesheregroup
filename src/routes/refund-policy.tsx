@@ -2,7 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout, H2, P, UL } from "@/components/LegalLayout";
 
 export const Route = createFileRoute("/refund-policy")({
-  head: () => ({ meta: [{ title: "Refund, Return & Cancellation Policy — Remote Sphere Group" }] }),
+  head: () => ({ meta: [
+    { title: "Refund, Return & Cancellation Policy — Remote Sphere Group" },
+    { name: "description", content: "Read the refund, return, and cancellation terms for Remote Sphere Group purchases." },
+    { property: "og:title", content: "Refund, Return & Cancellation Policy — Remote Sphere Group" },
+    { property: "og:description", content: "Find the current return, refund, and cancellation policy for store purchases." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: () => (
     <LegalLayout title="Refund, Return & Cancellation Policy">
       <P>Thank you for shopping with us. Please read this policy carefully before making a purchase.</P>

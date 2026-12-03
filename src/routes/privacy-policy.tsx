@@ -2,7 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout, H2, P, UL } from "@/components/LegalLayout";
 
 export const Route = createFileRoute("/privacy-policy")({
-  head: () => ({ meta: [{ title: "Privacy Policy — Remote Sphere Group" }, { name: "description", content: "How Remote Sphere Group collects, uses, and protects your personal information." }] }),
+  head: () => ({ meta: [
+    { title: "Privacy Policy — Remote Sphere Group" },
+    { name: "description", content: "How Remote Sphere Group collects, uses, and protects your personal information." },
+    { property: "og:title", content: "Privacy Policy — Remote Sphere Group" },
+    { property: "og:description", content: "Read how Remote Sphere Group handles personal information and privacy requests." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: () => (
     <LegalLayout title="Privacy Policy">
       <P>This Privacy Policy describes how Remote Sphere Group, Inc. ("we", "us") collects and uses information when you visit remotespheregroups.com or interact with our services.</P>

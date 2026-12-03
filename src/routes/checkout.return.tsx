@@ -6,7 +6,15 @@ import { cart } from "@/lib/cart";
 import { CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/checkout/return")({
-  head: () => ({ meta: [{ title: "Payment complete — Remote Sphere Group" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [
+    { title: "Checkout Return — Remote Sphere Group" },
+    { name: "description", content: "Return from secure checkout and review your payment status." },
+    { property: "og:title", content: "Checkout Return — Remote Sphere Group" },
+    { property: "og:description", content: "Check the status of your Remote Sphere Group checkout." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   validateSearch: (search: Record<string, unknown>): { session_id?: string } => ({
     session_id: typeof search.session_id === "string" ? search.session_id : undefined,
   }),

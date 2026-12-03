@@ -2,7 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout, H2, P, UL } from "@/components/LegalLayout";
 
 export const Route = createFileRoute("/cookie-policy")({
-  head: () => ({ meta: [{ title: "Cookie Policy — Remote Sphere Group" }] }),
+  head: () => ({ meta: [
+    { title: "Cookie Policy — Remote Sphere Group" },
+    { name: "description", content: "Learn how Remote Sphere Group uses cookies and similar site technologies." },
+    { property: "og:title", content: "Cookie Policy — Remote Sphere Group" },
+    { property: "og:description", content: "Information about cookies and site preferences at Remote Sphere Group." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: () => (
     <LegalLayout title="Cookie Policy">
       <P>We use cookies and similar technologies to operate this website and improve your experience.</P>

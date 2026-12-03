@@ -14,6 +14,8 @@ export const Route = createFileRoute("/sellnow")({
       { name: "description", content: "Apply to list your products on the Sphere Store. Sign in to get started — our team approves new sellers." },
       { property: "og:title", content: "Sell on Remote Sphere Group" },
       { property: "og:description", content: "Become an approved seller and start listing your products." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: SellNowPage,

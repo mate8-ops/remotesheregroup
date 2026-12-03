@@ -20,6 +20,11 @@ export const Route = createFileRoute("/sell")({
   head: () => ({
     meta: [
       { title: "Add products — Sphere Store" },
+      { name: "description", content: "Manage your approved seller listings in the Remote Sphere Group store." },
+      { property: "og:title", content: "Add Products — Remote Sphere Group" },
+      { property: "og:description", content: "Create and manage your approved product listings." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

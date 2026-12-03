@@ -18,6 +18,7 @@ export type Database = {
         Row: {
           access_key: string
           id: number
+          notification_email: string | null
           owner_email: string | null
           owner_user_id: string | null
           updated_at: string
@@ -26,6 +27,7 @@ export type Database = {
         Insert: {
           access_key?: string
           id?: number
+          notification_email?: string | null
           owner_email?: string | null
           owner_user_id?: string | null
           updated_at?: string
@@ -33,15 +35,53 @@ export type Database = {
         Update: {
           access_key?: string
           id?: number
+          notification_email?: string | null
           owner_email?: string | null
           owner_user_id?: string | null
           updated_at?: string
         }
         Relationships: []
       }
+      application_messages: {
+        Row: {
+          application_id: string
+          body: string
+          created_at: string
+          id: string
+          sender_id: string
+          sender_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          body: string
+          created_at?: string
+          id?: string
+          sender_id: string
+          sender_type: string
+        }
+        Update: {
+          application_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          sender_id?: string
+          sender_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "application_messages_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       applications: {
         Row: {
           admin_note: string | null
+          admin_notified_at: string | null
           agreed_accurate: boolean | null
           agreed_no_guarantee: boolean | null
           city_state: string | null
@@ -73,6 +113,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           admin_note?: string | null
+          admin_notified_at?: string | null
           agreed_accurate?: boolean | null
           agreed_no_guarantee?: boolean | null
           city_state?: string | null
@@ -103,6 +144,7 @@ export type Database = {
         }
         Update: {
           admin_note?: string | null
+          admin_notified_at?: string | null
           agreed_accurate?: boolean | null
           agreed_no_guarantee?: boolean | null
           city_state?: string | null
@@ -669,6 +711,44 @@ export type Database = {
         }
         Relationships: []
       }
+      site_activity_daily: {
+        Row: {
+          activity_date: string
+          activity_type: string
+          event_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          activity_date?: string
+          activity_type: string
+          event_count?: number
+        }
+        Update: {
+          activity_date?: string
+          activity_type?: string
+          event_count?: number
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          id: number
+          remote_work_enabled: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          remote_work_enabled?: boolean
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          remote_work_enabled?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       suppressed_emails: {
         Row: {
           created_at: string
@@ -810,6 +890,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      increment_site_activity: {
+        Args: { _activity_type: string }
+        Returns: undefined
       }
       move_to_dlq: {
         Args: {

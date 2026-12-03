@@ -9,7 +9,15 @@ import { StripeEmbeddedCheckout } from "@/components/StripeEmbeddedCheckout";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 
 export const Route = createFileRoute("/cart")({
-  head: () => ({ meta: [{ title: "Your cart — Remote Sphere Group" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [
+    { title: "Your Cart — Remote Sphere Group" },
+    { name: "description", content: "Review the products in your Remote Sphere Group shopping cart." },
+    { property: "og:title", content: "Your Cart — Remote Sphere Group" },
+    { property: "og:description", content: "Review products selected from the Remote Sphere Group store." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   component: CartPage,
 });
 

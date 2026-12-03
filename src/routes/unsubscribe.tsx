@@ -4,7 +4,15 @@ import { ShopHeader, ShopFooter } from '@/components/ShopChrome'
 
 export const Route = createFileRoute('/unsubscribe')({
   validateSearch: (s: Record<string, unknown>) => ({ token: typeof s.token === 'string' ? s.token : '' }),
-  head: () => ({ meta: [{ title: 'Unsubscribe — Remote Sphere Group' }, { name: 'robots', content: 'noindex' }] }),
+  head: () => ({ meta: [
+    { title: 'Unsubscribe — Remote Sphere Group' },
+    { name: 'description', content: 'Manage email preferences for messages from Remote Sphere Group.' },
+    { property: 'og:title', content: 'Unsubscribe — Remote Sphere Group' },
+    { property: 'og:description', content: 'Update your email subscription preferences.' },
+    { property: 'og:type', content: 'website' },
+    { name: 'twitter:card', content: 'summary' },
+    { name: 'robots', content: 'noindex' },
+  ] }),
   component: UnsubscribePage,
 })
 

@@ -2,7 +2,6 @@ import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-rout
 import { useEffect, useMemo, useState } from "react";
 import { productsStore, settingsStore, PRODUCT_CATEGORIES, useProductImage, type Product, type ProductCategory } from "@/lib/store";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
-import { RevealOnScroll } from "@/components/RevealOnScroll";
 import storefrontImage from "@/assets/storefront-custom-creations.jpg";
 
 export const Route = createFileRoute("/shop")({
@@ -85,7 +84,7 @@ function ShopPage() {
       <ShopHeader />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-16">
-        <section className="relative mb-10 min-h-64 overflow-hidden border border-border sm:min-h-80">
+        <section className="relative mb-10 h-[min(64svh,640px)] min-h-[380px] overflow-hidden border border-border">
           <img
             src={storefrontImage}
             alt="A handcrafted reborn doll and custom face mask shown as store creations"
@@ -169,32 +168,38 @@ function ShopPage() {
         ) : (
           <>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
-              {visible.slice(0, visibleCount).map((p, idx) => (
-                <RevealOnScroll key={p.id} delay={Math.min(idx, 8) * 60} className="h-full">
-                  <Link
-                    to="/shop/$productId"
-                    params={{ productId: p.id }}
-                    search={{ cat: undefined }}
-                    className="group h-full min-w-0 flex flex-col bg-surface border border-border rounded-sm sm:rounded-lg overflow-hidden hover:border-accent/60 transition-colors"
-                  >
+              {visible.slice(0, visibleCount).map((p) => (
+                <Link
+                  key={p.id}
+                  to="/shop/$productId"
+                  params={{ productId: p.id }}
+                  search={{ cat: undefined }}
+                  className="group h-full min-w-0 flex flex-col bg-surface border border-border rounded-sm sm:rounded-lg overflow-hidden hover:border-accent/60 transition-colors"
+                >
+                  <div className="relative">
                     <ProductThumb id={p.id} alt={p.name} />
+                    {p.discountPrice != null && p.discountPrice < p.price && (
+                      <span className="absolute left-2 top-2 bg-destructive px-2 py-1 text-[10px] font-bold uppercase text-destructive-foreground">Sale</span>
+                    )}
+                  </div>
 
-                    <div className="p-1.5 sm:p-5 flex-1 flex flex-col">
-                      <p className="text-[9px] sm:text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-1 truncate">{p.category || "Store find"}</p>
-                      <h3 className="font-bold text-xs sm:text-base leading-tight line-clamp-2 min-h-[2.5em] mb-1">{p.name}</h3>
-                      {p.discountPrice != null && p.discountPrice < p.price ? (
-                        <p className="text-xs sm:text-base mb-0 sm:mb-2 truncate">
-                          <span className="text-accent font-bold">${p.discountPrice.toFixed(2)}</span>
-                          <span className="ml-2 text-muted-foreground line-through font-semibold">${p.price.toFixed(2)}</span>
-                        </p>
-                      ) : (
-                        <p className="text-accent font-bold text-xs sm:text-base mb-0 sm:mb-2">${p.price.toFixed(2)}</p>
-                      )}
-                      <p className="hidden sm:block text-sm text-muted-foreground line-clamp-2 min-h-[2.5em]">{p.description || "View details for this store item."}</p>
-                      <p className="mt-auto pt-3 text-xs sm:text-sm font-semibold text-accent">View details →</p>
-                    </div>
-                  </Link>
-                </RevealOnScroll>
+                  <div className="p-1.5 sm:p-5 flex-1 flex flex-col">
+                    <p className="text-[9px] sm:text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-1 truncate">{p.category || "Store find"}</p>
+                    <h3 className="font-bold text-xs sm:text-base leading-tight line-clamp-2 min-h-[2.5em] mb-1">{p.name}</h3>
+                    {p.price <= 0 ? (
+                      <p className="text-xs sm:text-base font-bold text-accent mb-0 sm:mb-2">Price on request</p>
+                    ) : p.discountPrice != null && p.discountPrice < p.price ? (
+                      <p className="text-xs sm:text-base mb-0 sm:mb-2 truncate">
+                        <span className="text-accent font-bold">${p.discountPrice.toFixed(2)}</span>
+                        <span className="ml-2 text-muted-foreground line-through font-semibold">${p.price.toFixed(2)}</span>
+                      </p>
+                    ) : (
+                      <p className="text-accent font-bold text-xs sm:text-base mb-0 sm:mb-2">${p.price.toFixed(2)}</p>
+                    )}
+                    <p className="hidden sm:block text-xs text-muted-foreground line-clamp-1 min-h-[1.25em]">{p.description || "View details for this store item."}</p>
+                    <p className="mt-auto pt-3 text-xs sm:text-sm font-semibold text-accent">View details →</p>
+                  </div>
+                </Link>
               ))}
             </div>
 

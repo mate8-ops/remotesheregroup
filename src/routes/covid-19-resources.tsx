@@ -2,7 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout, H2, P, UL } from "@/components/LegalLayout";
 
 export const Route = createFileRoute("/covid-19-resources")({
-  head: () => ({ meta: [{ title: "COVID-19 Resources — Remote Sphere Group" }] }),
+  head: () => ({ meta: [
+    { title: "COVID-19 Resources — Remote Sphere Group" },
+    { name: "description", content: "Remote work and public-health resources curated by Remote Sphere Group." },
+    { property: "og:title", content: "COVID-19 Resources — Remote Sphere Group" },
+    { property: "og:description", content: "Find public-health and remote-work wellbeing resources." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: () => (
     <LegalLayout title="COVID-19 Resources">
       <P>We've gathered links to trusted public health resources to help our remote workforce stay informed.</P>

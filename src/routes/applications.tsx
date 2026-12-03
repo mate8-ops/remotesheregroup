@@ -5,9 +5,18 @@ import { supabase } from "@/integrations/supabase/client";
 import { applicationsStore, type Application, type ApplicationStatus } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import { FileText, Image as ImageIcon, ExternalLink } from "lucide-react";
+import { ApplicantConversation } from "@/components/ApplicationMessages";
 
 export const Route = createFileRoute("/applications")({
-  head: () => ({ meta: [{ title: "Your applications — Remote Sphere Group" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [
+    { title: "Your Applications — Remote Sphere Group" },
+    { name: "description", content: "Review the status of your work applications submitted through Remote Sphere Group." },
+    { property: "og:title", content: "Your Applications — Remote Sphere Group" },
+    { property: "og:description", content: "Review the status of your work applications." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   beforeLoad: async () => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/login", search: { redirect: "/applications" } });
@@ -102,6 +111,7 @@ function ApplicationCard({ app }: { app: Application }) {
           </ul>
         </div>
       )}
+      <ApplicantConversation applicationId={app.id} />
     </li>
   );
 }

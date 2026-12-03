@@ -14,7 +14,15 @@ import { COUNTRIES, STATES, countryCodeFromName } from "@/lib/countries";
 import { MapPin, Plus, Pencil, Trash2, Star, Check, X, Search, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/addresses")({
-  head: () => ({ meta: [{ title: "Delivery addresses — Remote Sphere Group" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [
+    { title: "Delivery Addresses — Remote Sphere Group" },
+    { name: "description", content: "Manage the delivery addresses saved to your Remote Sphere Group account." },
+    { property: "og:title", content: "Delivery Addresses — Remote Sphere Group" },
+    { property: "og:description", content: "Manage your saved delivery addresses for Remote Sphere Group orders." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   beforeLoad: async () => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/login", search: { redirect: "/addresses" } });

@@ -13,6 +13,10 @@ export const Route = createFileRoute("/apply")({
     meta: [
       { title: "Apply — Remote Sphere Group" },
       { name: "description", content: "Apply for a verified remote role with Remote Sphere Group." },
+      { property: "og:title", content: "Apply — Remote Sphere Group" },
+      { property: "og:description", content: "Submit an application for a remote work option listed by Remote Sphere Group." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ApplyPage,
