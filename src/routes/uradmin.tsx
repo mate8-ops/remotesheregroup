@@ -27,7 +27,7 @@ import {
   adminRestoreCard, adminPurgeCard,
   verifyAdminKey, adminCreateUser, adminChangeAccessKey, adminGetSettings, adminSetOwnerEmail,
   requestAdminOwnerReset, getAccessKeyIfAdmin, adminUpdateOwnerCredentials,
-  signInAdminWithAccessKey,
+  signInAdminWithAccessKey, adminSetNotificationEmail, adminGetSiteActivity,
 } from "@/lib/admin.functions";
 import { adminSendNotification } from "@/lib/notifications.functions";
 import { listAllPurchaseRequests, updatePurchaseRequestStatus, deletePurchaseRequest, updatePurchaseRequestTracking } from "@/lib/purchase-requests.functions";
@@ -597,6 +597,8 @@ function SettingsAdmin() {
         />
       </div>
 
+      <AdminAlertsSettings />
+
       <div className="bg-surface border border-border rounded-2xl p-6">
         <div className="flex items-center gap-2 mb-4">
           <KeyRound className="size-5 text-accent" />
@@ -647,6 +649,69 @@ function SettingsAdmin() {
         </form>
       </div>
     </section>
+  );
+}
+
+function AdminAlertsSettings() {
+  const getSettings = useServerFn(adminGetSettings);
+  const saveEmail = useServerFn(adminSetNotificationEmail);
+  const getActivity = useServerFn(adminGetSiteActivity);
+  const [current, setCurrent] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [activity, setActivity] = useState<{ viewsToday: number; exitsToday: number; views30: number; exits30: number } | null>(null);
+
+  useEffect(() => {
+    void getSettings({ data: { adminKey: getAdminKey() } }).then((r) => setCurrent(r?.notification_email ?? null)).catch(() => undefined);
+    void getActivity({ data: { adminKey: getAdminKey() } }).then(setActivity).catch(() => undefined);
+  }, [getSettings, getActivity]);
+
+  const onSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true); setMsg(null);
+    try {
+      await saveEmail({ data: { adminKey: getAdminKey(), email: email.trim() } });
+      setCurrent(email.trim().toLowerCase() || null);
+      setEmail("");
+      setMsg({ ok: true, text: "Notification email saved." });
+    } catch (err: any) {
+      setMsg({ ok: false, text: err?.message ?? "Could not save the notification email." });
+    } finally { setBusy(false); }
+  };
+
+  return (
+    <div className="bg-surface border border-border rounded-2xl p-6 space-y-4">
+      <div>
+        <div className="flex items-center gap-2 mb-1">
+          <Bell className="size-5 text-accent" />
+          <h3 className="font-bold">Activity alerts</h3>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Instant emails for new orders, purchase requests, custom orders, and job applications go to this address (plus admin accounts). Visits and exits are counted below, not emailed.
+        </p>
+      </div>
+      <p className="text-sm">Current alert email: <span className="font-mono">{current ?? "— not set —"}</span></p>
+      <form onSubmit={onSave} className="flex flex-wrap gap-3">
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="alerts@example.com" className="flex-1 min-w-[220px] px-4 py-2.5 rounded-xl bg-background border border-border" />
+        <button type="submit" disabled={busy || !email} className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold disabled:opacity-60">Save</button>
+        {current && <button type="button" disabled={busy} onClick={() => { setEmail(""); void saveEmail({ data: { adminKey: getAdminKey(), email: "" } }).then(() => { setCurrent(null); setMsg({ ok: true, text: "Notification email removed." }); }); }} className="px-5 py-2.5 rounded-xl border border-border font-bold">Remove</button>}
+      </form>
+      {msg && <p className={`text-sm ${msg.ok ? "text-accent" : "text-destructive"}`}>{msg.text}</p>}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {[
+          ["Page views today", activity?.viewsToday],
+          ["Exits today", activity?.exitsToday],
+          ["Page views (30 days)", activity?.views30],
+          ["Exits (30 days)", activity?.exits30],
+        ].map(([label, value]) => (
+          <div key={label as string} className="border border-border rounded-xl p-3">
+            <p className="text-xs text-muted-foreground">{label}</p>
+            <p className="text-xl font-bold">{value ?? "—"}</p>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 

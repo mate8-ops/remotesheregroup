@@ -37,7 +37,7 @@ export const Route = createFileRoute("/shop/$productId")({
     return (
       <div className="min-h-screen flex items-center justify-center bg-background text-foreground px-6">
         <div className="text-center">
-          <p className="mb-4 text-muted-foreground">{error.message}</p>
+          <p className="mb-4 text-muted-foreground">{error instanceof Error ? error.message : "Something went wrong."}</p>
           <button onClick={() => { router.invalidate(); reset(); }} className="bg-primary text-primary-foreground px-4 py-2 rounded-lg">Try again</button>
         </div>
       </div>

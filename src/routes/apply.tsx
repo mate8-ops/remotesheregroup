@@ -4,6 +4,8 @@ import { applicationsStore, jobsStore, DEFAULT_JOB_OPTIONS, type Job } from "@/l
 import { useAuth } from "@/lib/auth";
 import logoMark from "@/assets/logo-remotesphere.png";
 import { HumanCaptcha } from "@/components/HumanCaptcha";
+import { useServerFn } from "@tanstack/react-start";
+import { notifyApplicationSubmitted } from "@/lib/application-alerts.functions";
 
 export const Route = createFileRoute("/apply")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -51,6 +53,7 @@ function ApplyPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitErr, setSubmitErr] = useState<string | null>(null);
   const [captchaOk, setCaptchaOk] = useState(false);
+  const notifyAdmin = useServerFn(notifyApplicationSubmitted);
 
   useEffect(() => {
     const sync = () => setCustom(jobsStore.list());
@@ -89,7 +92,7 @@ function ApplyPage() {
     setSubmitting(true);
     setSubmitErr(null);
     try {
-      await applicationsStore.add({
+      const applicationId = await applicationsStore.add({
         userId: user?.id ?? null,
         roleId: selected.id,
         roleTitle: selected.title,
@@ -113,6 +116,7 @@ function ApplyPage() {
         agreedAccurate: true,
         documents: [],
       });
+      void notifyAdmin({ data: { applicationId } }).catch(() => undefined);
       setSubmitted(true);
     } catch (err: any) {
       setSubmitErr(err?.message ?? "Could not submit application. Please try again.");

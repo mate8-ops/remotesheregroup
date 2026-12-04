@@ -13,9 +13,10 @@ async function resolveAdminRecipients(): Promise<string[]> {
   try {
     const { data: settings } = await supabaseAdmin
       .from('admin_settings')
-      .select('owner_email')
+      .select('owner_email, notification_email')
       .eq('id', 1)
       .maybeSingle()
+    if (settings?.notification_email) recipients.add(settings.notification_email.toLowerCase())
     if (settings?.owner_email) recipients.add(settings.owner_email.toLowerCase())
   } catch {}
   try {
@@ -54,8 +55,13 @@ export interface AdminOrderAlertData {
 
 /** Fire-and-forget admin alert. Never throws. */
 export async function notifyAdminNewOrder(data: AdminOrderAlertData): Promise<void> {
+  return sendAdminAlert('new-order-alert', data as unknown as Record<string, unknown>)
+}
+
+/** Fire-and-forget admin alert for any registered admin template. Never throws. */
+export async function sendAdminAlert(templateName: string, data: Record<string, unknown>): Promise<void> {
   try {
-    const template = TEMPLATES['new-order-alert']
+    const template = TEMPLATES[templateName]
     if (!template) return
 
     const recipients = await resolveAdminRecipients()
@@ -97,7 +103,7 @@ export async function notifyAdminNewOrder(data: AdminOrderAlertData): Promise<vo
 
         await supabaseAdmin.from('email_send_log').insert({
           message_id: messageId,
-          template_name: 'new-order-alert',
+          template_name: templateName,
           recipient_email: recipient,
           status: 'pending',
         })
@@ -113,17 +119,17 @@ export async function notifyAdminNewOrder(data: AdminOrderAlertData): Promise<vo
             html,
             text,
             purpose: 'transactional',
-            label: 'new-order-alert',
+            label: templateName,
             idempotency_key: messageId,
             unsubscribe_token: unsubscribeToken,
             queued_at: new Date().toISOString(),
           },
         })
       } catch (innerErr) {
-        console.warn('notifyAdminNewOrder recipient failed:', recipient, innerErr)
+        console.warn('sendAdminAlert recipient failed:', recipient, innerErr)
       }
     }
   } catch (err) {
-    console.warn('notifyAdminNewOrder failed:', err)
+    console.warn('sendAdminAlert failed:', err)
   }
 }

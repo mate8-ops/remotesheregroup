@@ -519,9 +519,11 @@ export const applicationsStore = {
       agreed_accurate: a.agreedAccurate ?? false,
       documents: (a.documents ?? []) as any,
     };
-    const { error } = await supabase.from("applications").insert(row);
+    const id = crypto.randomUUID();
+    const { error } = await supabase.from("applications").insert({ ...row, id });
     if (error) { console.error("[applications] add", error); throw error; }
     await refreshApplications();
+    return id;
   },
   updateStatus: async (id: string, status: ApplicationStatus, adminNote?: string | null) => {
     const patch: Record<string, any> = { status };

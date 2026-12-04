@@ -2,6 +2,7 @@ import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-rout
 import { useEffect, useMemo, useState } from "react";
 import { productsStore, settingsStore, PRODUCT_CATEGORIES, useProductImage, type Product, type ProductCategory } from "@/lib/store";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
+import { supabase } from "@/integrations/supabase/client";
 import storefrontImage from "@/assets/storefront-custom-creations.jpg";
 
 export const Route = createFileRoute("/shop")({
@@ -62,6 +63,18 @@ function ShopPage() {
   }, []);
 
 
+
+  const [ratings, setRatings] = useState<Map<string, { avg: number; count: number }>>(new Map());
+  useEffect(() => {
+    void supabase.from("product_reviews").select("product_id,rating").eq("status", "published").then(({ data }) => {
+      const sums = new Map<string, { total: number; count: number }>();
+      (data ?? []).forEach((r) => {
+        const cur = sums.get(r.product_id) ?? { total: 0, count: 0 };
+        sums.set(r.product_id, { total: cur.total + r.rating, count: cur.count + 1 });
+      });
+      setRatings(new Map([...sums].map(([id, v]) => [id, { avg: v.total / v.count, count: v.count }])));
+    });
+  }, []);
 
   const visible = useMemo(
     () => (active === "All" ? products : products.filter((p) => p.category === active)),
@@ -196,6 +209,7 @@ function ShopPage() {
                     ) : (
                       <p className="text-accent font-bold text-xs sm:text-base mb-0 sm:mb-2">${p.price.toFixed(2)}</p>
                     )}
+                    <CardRating rating={ratings.get(p.id)} />
                     <p className="hidden sm:block text-xs text-muted-foreground line-clamp-1 min-h-[1.25em]">{p.description || "View details for this store item."}</p>
                     <p className="mt-auto pt-3 text-xs sm:text-sm font-semibold text-accent">View details →</p>
                   </div>
@@ -264,5 +278,16 @@ function ProductThumb({ id, alt }: { id: string; alt: string }) {
       loading="lazy"
       className="w-full aspect-square object-cover transition-transform duration-500 group-hover:scale-[1.03]"
     />
+  );
+}
+
+function CardRating({ rating }: { rating?: { avg: number; count: number } }) {
+  if (!rating) return <p className="text-[10px] sm:text-xs text-muted-foreground mb-1">No reviews yet</p>;
+  const rounded = Math.round(rating.avg);
+  return (
+    <p className="text-[10px] sm:text-xs mb-1 truncate" aria-label={`Rated ${rating.avg.toFixed(1)} out of 5 from ${rating.count} reviews`}>
+      <span className="text-accent" aria-hidden="true">{"★".repeat(rounded)}{"☆".repeat(5 - rounded)}</span>
+      <span className="ml-1 text-muted-foreground">({rating.count})</span>
+    </p>
   );
 }

@@ -33,6 +33,16 @@ const CUSTOM_PRODUCTS = [
     image: "https://chrhfexzzlhpnyeehgeg.supabase.co/storage/v1/object/public/product-images/custom-creations%2Freborn-doll-06.jpg",
   },
   {
+    name: "Reborn Doll — Emmaline",
+    description: "A lifelike vinyl reborn doll with delicate painted detail. Photo: Donna Lee Originals (public domain). Request a quote for a similar piece.",
+    image: "https://chrhfexzzlhpnyeehgeg.supabase.co/storage/v1/object/public/product-images/custom-creations%2Freborn-doll-emmaline.jpg",
+  },
+  {
+    name: "Reborn Doll — Corbin",
+    description: "A realistic sculpted reborn baby doll. Photo: Donna Lee Originals (public domain). Request a quote for a similar custom piece.",
+    image: "https://chrhfexzzlhpnyeehgeg.supabase.co/storage/v1/object/public/product-images/custom-creations%2Freborn-doll-corbin.jpg",
+  },
+  {
     name: "Custom Face Mask — Short Dark Hair",
     description: "A lifelike custom face-mask style shown on a display stand. Request a quote to confirm materials, fit, and design details.",
     image: "https://chrhfexzzlhpnyeehgeg.supabase.co/storage/v1/object/public/product-images/custom-creations%2Fface-mask-01.jpg",

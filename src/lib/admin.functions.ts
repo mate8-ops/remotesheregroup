@@ -442,10 +442,47 @@ export const adminGetSettings = createServerFn({ method: "POST" })
     await assertAdmin(data.adminKey);
     const { data: row } = await supabaseAdmin
       .from("admin_settings")
-      .select("owner_email, owner_user_id, updated_at")
+      .select("owner_email, owner_user_id, notification_email, updated_at")
       .eq("id", 1)
       .maybeSingle();
-    return row ?? { owner_email: null, owner_user_id: null, updated_at: null };
+    return row ?? { owner_email: null, owner_user_id: null, notification_email: null, updated_at: null };
+  });
+
+export const adminSetNotificationEmail = createServerFn({ method: "POST" })
+  .inputValidator((d: { adminKey: string; email: string }) =>
+    z.object({ adminKey: z.string().min(1).max(64), email: z.union([z.literal(""), z.string().trim().email().max(255)]) }).parse(d)
+  )
+  .handler(async ({ data }) => {
+    await assertAdmin(data.adminKey);
+    const email = data.email.trim().toLowerCase() || null;
+    const { error } = await supabaseAdmin
+      .from("admin_settings")
+      .update({ notification_email: email, updated_at: new Date().toISOString() })
+      .eq("id", 1);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminGetSiteActivity = createServerFn({ method: "POST" })
+  .inputValidator((d: { adminKey: string }) => keySchema.parse(d))
+  .handler(async ({ data }) => {
+    await assertAdmin(data.adminKey);
+    const since = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
+    const { data: rows, error } = await supabaseAdmin
+      .from("site_activity_daily")
+      .select("activity_date, activity_type, event_count")
+      .gte("activity_date", since);
+    if (error) throw new Error(error.message);
+    const today = new Date().toISOString().slice(0, 10);
+    const sum = (type: string, onlyToday = false) =>
+      (rows ?? []).filter((r) => r.activity_type === type && (!onlyToday || r.activity_date === today))
+        .reduce((n, r) => n + Number(r.event_count), 0);
+    return {
+      viewsToday: sum("page_view", true),
+      exitsToday: sum("site_exit", true),
+      views30: sum("page_view"),
+      exits30: sum("site_exit"),
+    };
   });
 
 export const adminChangeAccessKey = createServerFn({ method: "POST" })

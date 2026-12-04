@@ -1,15 +1,16 @@
 # Roadmap
-- [ ] Finish the shop-first homepage, responsive product grid, custom-order form, careers page, and shared footer.
-- [ ] Show at least twelve available products on the homepage so all custom listings are visible; confirm admin catalog visibility.
-- [ ] Shorten product-list descriptions and confirm the new catalog items appear for shoppers and admins.
-- [ ] Verify public shop browsing on current and mobile viewports; fix any loading or navigation error.
-- [ ] Ensure the toggle hides only the homepage work promotion; the Remote Jobs page and applications remain available.
-- [ ] Add admin product duplication and clear discount-sale labels.
-- [ ] Add reborn-doll and realistic face-mask quote-only listings with persistent images.
-- [ ] Add more realistic doll listings using image sources with clear reuse rights; verify each appears in the storefront and admin Products list.
-- [ ] Add product reviews with star ratings, customer submissions, and clearly attributed admin review controls.
-- [ ] Add an admin-controlled remote-work homepage switch, defaulting off.
-- [ ] Preserve application history and add an access-controlled applicant/admin conversation thread.
-- [ ] Add admin one-to-one emails from the verified no-reply sender, plus a configurable alert address for orders, custom requests, and applications.
-- [ ] Show aggregate page views and estimated exits in the admin dashboard; do not email per-visitor browsing activity.
-- [ ] Complete route metadata, verify the live preview, and apply the required package security update.
+- [x] Finish the shop-first homepage, responsive product grid, custom-order form, careers page, and shared footer.
+- [x] Show at least twelve available products on the homepage so all custom listings are visible; confirm admin catalog visibility.
+- [x] Shorten product-list descriptions and confirm the new catalog items appear for shoppers and admins.
+- [x] Verify public shop browsing on current and mobile viewports; fix any loading or navigation error.
+- [x] Ensure the toggle hides only the homepage work promotion; the Remote Jobs page and applications remain available.
+- [x] Add admin product duplication and clear discount-sale labels.
+- [x] Add reborn-doll and realistic face-mask quote-only listings with persistent images.
+- [x] Add more realistic doll listings using image sources with clear reuse rights; verify each appears in the storefront and admin Products list.
+- [x] Add product reviews with star ratings, customer submissions, and clearly attributed admin review controls.
+- [x] Show average star ratings and review counts on store product cards.
+- [x] Add an admin-controlled remote-work homepage switch, defaulting off.
+- [x] Preserve application history and add an access-controlled applicant/admin conversation thread.
+- [x] Add admin one-to-one emails from the verified no-reply sender, plus a configurable alert address for orders, custom requests, and applications.
+- [x] Show aggregate page views and estimated exits in the admin dashboard; do not email per-visitor browsing activity.
+- [x] Complete route metadata, verify the live preview, and apply the required package security update.
