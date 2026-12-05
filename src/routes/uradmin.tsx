@@ -44,6 +44,7 @@ import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { AdminProductReviews } from "@/components/ProductReviews";
 import { AdminApplicationMessages } from "@/components/ApplicationMessages";
 import { AdminEmailComposer } from "@/components/AdminEmailComposer";
+import { GithubProductImporter } from "@/components/GithubProductImporter";
 import { addCustomCollection } from "@/lib/custom-products.functions";
 import { Switch } from "@/components/ui/switch";
 import logoMark from "@/assets/logo-remotesphere.png";
@@ -1755,6 +1756,17 @@ function ProductsAdmin() {
     }
   };
 
+  const toggleProductVisibility = async (product: Product) => {
+    if (!isAdmin) return;
+    try {
+      const nextActive = product.isActive === false;
+      await productsStore.update(product.id, { isActive: nextActive });
+      toast.success(nextActive ? "Product is now visible in the shop" : "Product is now hidden from shoppers");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not update product visibility.");
+    }
+  };
+
   const duplicateProduct = async (product: Product) => {
     if (!isAdmin || duplicatingId) return;
     setDuplicatingId(product.id);
@@ -1810,7 +1822,7 @@ function ProductsAdmin() {
       />
 
       {isAdmin && (
-        <div className="mb-4">
+        <div className="mb-4 flex flex-wrap items-start gap-2">
           <button
             type="button"
             onClick={runMigrate}
@@ -1823,10 +1835,14 @@ function ProductsAdmin() {
             type="button"
             onClick={() => void runAddCustomCollection()}
             disabled={addingCollection}
-            className="ml-2 px-3 py-2 rounded-lg border border-border text-xs font-bold hover:bg-muted disabled:opacity-60"
+            className="px-3 py-2 rounded-lg border border-border text-xs font-bold hover:bg-muted disabled:opacity-60"
           >
             {addingCollection ? "Adding collection…" : "Add doll & mask collection"}
           </button>
+          <GithubProductImporter onImported={async () => {
+            await productsStore.refresh();
+            setItems(productsStore.list());
+          }} />
         </div>
       )}
       {isAdmin && <AdminProductReviews products={items} />}
@@ -1942,7 +1958,12 @@ function ProductsAdmin() {
                               <span className="absolute top-2 right-2 rounded-full bg-primary/80 px-2 py-0.5 text-[10px] font-bold text-primary-foreground">+{galleryCount - 1}</span>
                             )}
                           </div>
-                          <p className="font-bold text-sm leading-tight break-words">{p.name}</p>
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="font-bold text-sm leading-tight break-words">{p.name}</p>
+                            {p.isActive === false && (
+                              <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-[9px] font-bold uppercase text-muted-foreground">Hidden</span>
+                            )}
+                          </div>
                           {p.price <= 0 ? (
                             <p className="mt-1 text-sm font-bold text-accent">Price on request</p>
                           ) : p.discountPrice != null && p.discountPrice < p.price ? (
@@ -1968,6 +1989,15 @@ function ProductsAdmin() {
                               </>
                             ) : (
                               <span className="text-[10px] text-muted-foreground italic">Listed by another seller</span>
+                            )}
+                            {isAdmin && (
+                              <button
+                                type="button"
+                                onClick={() => void toggleProductVisibility(p)}
+                                className="text-xs font-bold text-accent hover:underline"
+                              >
+                                {p.isActive === false ? "Show" : "Hide"}
+                              </button>
                             )}
                             {isAdmin && (
                               <button

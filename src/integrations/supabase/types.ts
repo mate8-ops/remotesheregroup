@@ -520,6 +520,7 @@ export type Database = {
           id: string
           image: string | null
           images: string[]
+          is_active: boolean
           name: string
           price_cents: number
           stock: number | null
@@ -538,6 +539,7 @@ export type Database = {
           id?: string
           image?: string | null
           images?: string[]
+          is_active?: boolean
           name: string
           price_cents?: number
           stock?: number | null
@@ -555,6 +557,7 @@ export type Database = {
           id?: string
           image?: string | null
           images?: string[]
+          is_active?: boolean
           name?: string
           price_cents?: number
           stock?: number | null

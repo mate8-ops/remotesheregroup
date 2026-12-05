@@ -210,7 +210,7 @@ function ShopPage() {
                       <p className="text-accent font-bold text-xs sm:text-base mb-0 sm:mb-2">${p.price.toFixed(2)}</p>
                     )}
                     <CardRating rating={ratings.get(p.id)} />
-                    <p className="hidden sm:block text-xs text-muted-foreground line-clamp-1 min-h-[1.25em]">{p.description || "View details for this store item."}</p>
+                    <p className="block text-[10px] sm:text-xs text-muted-foreground truncate min-h-[1.25em]" title={p.description || "View details for this store item."}>{p.description || "View details for this store item."}</p>
                     <p className="mt-auto pt-3 text-xs sm:text-sm font-semibold text-accent">View details →</p>
                   </div>
                 </Link>

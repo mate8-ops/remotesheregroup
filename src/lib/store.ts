@@ -32,6 +32,8 @@ export type Product = {
   videos?: string[];
   stock?: number | null;
   url?: string;
+  /** Hidden products remain visible to admins but are not shown to shoppers. */
+  isActive?: boolean;
   createdBy?: string | null;
 };
 
@@ -157,7 +159,7 @@ let productsNextRetryAt = 0;
 // per row and makes the list query time out. Thumbnails are lazy-fetched
 // per visible card via `useProductImage()` below.
 const PRODUCT_LIST_COLUMNS =
-  "id,name,price_cents,discount_price_cents,description,category,stock,url,created_by,created_at";
+  "id,name,price_cents,discount_price_cents,description,category,stock,url,is_active,created_by,created_at";
 
 async function doLoadProducts() {
   try {
@@ -299,6 +301,7 @@ function rowToProduct(r: any): Product {
     videos: r.videos ?? [],
     stock: r.stock,
     url: r.url ?? undefined,
+    isActive: r.is_active ?? true,
     createdBy: r.created_by ?? null,
   };
 
@@ -327,6 +330,7 @@ function productToRow(p: Partial<Omit<Product, "id">>) {
   if (p.videos !== undefined) row.videos = safeMediaList(p.videos);
   if (p.stock !== undefined) row.stock = p.stock;
   if (p.url !== undefined) row.url = p.url ?? null;
+  if (p.isActive !== undefined) row.is_active = p.isActive;
   return row;
 }
 
