@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Download, Github, LoaderCircle, PackageOpen } from "lucide-react";
+import { Check, Download, LoaderCircle, PackageOpen, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import {
   fetchGithubProducts,
   importGithubProducts,
+  listGithubJsonFiles,
   listGithubRepositories,
 } from "@/lib/github-products.functions";
 import type { GithubProductDraft } from "@/lib/github-products";
@@ -24,16 +25,17 @@ type ReviewProduct = {
 
 export function GithubProductImporter({ onImported }: { onImported: () => void | Promise<void> }) {
   const listRepositories = useServerFn(listGithubRepositories);
+  const listJsonFiles = useServerFn(listGithubJsonFiles);
   const fetchProducts = useServerFn(fetchGithubProducts);
   const importProducts = useServerFn(importGithubProducts);
-  const [open, setOpen] = useState(false);
   const [repositories, setRepositories] = useState<Repository[]>([]);
   const [accountLogin, setAccountLogin] = useState("");
   const [repositoryName, setRepositoryName] = useState("");
+  const [jsonFiles, setJsonFiles] = useState<string[]>([]);
   const [path, setPath] = useState("products.json");
   const [products, setProducts] = useState<ReviewProduct[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [busy, setBusy] = useState<"repositories" | "fetch" | "import" | null>(null);
+  const [busy, setBusy] = useState<"repositories" | "files" | "fetch" | "import" | null>(null);
   const [importProgress, setImportProgress] = useState({ done: 0, total: 0 });
   const [error, setError] = useState<string | null>(null);
 
@@ -61,11 +63,46 @@ export function GithubProductImporter({ onImported }: { onImported: () => void |
     }
   };
 
-  const toggleOpen = () => {
-    const next = !open;
-    setOpen(next);
-    if (next && !repositories.length && busy !== "repositories") void loadRepositories();
-  };
+  useEffect(() => {
+    void loadRepositories();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!repository) {
+      setJsonFiles([]);
+      return;
+    }
+    let cancelled = false;
+    setBusy("files");
+    setError(null);
+    setProducts([]);
+    setSelected(new Set());
+    listJsonFiles({
+      data: {
+        owner: repository.owner,
+        repo: repository.name,
+        ref: repository.defaultBranch,
+      },
+    })
+      .then((result) => {
+        if (cancelled) return;
+        setJsonFiles(result.files);
+        setPath(result.files[0] ?? "products.json");
+      })
+      .catch((cause) => {
+        if (cancelled) return;
+        setJsonFiles([]);
+        setError(cause instanceof Error ? cause.message : "Could not scan JSON files in this repository.");
+      })
+      .finally(() => {
+        if (!cancelled) setBusy((current) => (current === "files" ? null : current));
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [repository?.fullName]);
 
   const reviewProducts = async () => {
     if (!repository || !path.trim() || busy) return;
@@ -127,7 +164,6 @@ export function GithubProductImporter({ onImported }: { onImported: () => void |
       toast.success(`Published ${imported} products (${mediaCopied} media files copied)${skippedNames.length ? `; skipped ${skippedNames.length} duplicates` : ""}.`);
       setProducts([]);
       setSelected(new Set());
-      setOpen(false);
     } catch (cause) {
       await onImported();
       const reason = cause instanceof Error ? cause.message : "Could not import the selected products.";
@@ -138,81 +174,108 @@ export function GithubProductImporter({ onImported }: { onImported: () => void |
   };
 
   return (
-    <div className="w-full">
-      <button
-        type="button"
-        onClick={toggleOpen}
-        className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-border text-xs font-bold hover:bg-muted"
-        aria-expanded={open}
-      >
-        <Github className="size-4" aria-hidden="true" />
-        {open ? "Close GitHub importer" : "Fetch products from GitHub"}
-      </button>
-
-      {open && (
-        <div className="mt-3 rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-5">
-          <div>
-            <h3 className="font-bold">Review GitHub products</h3>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Choose a JSON file containing an array of products. Selected imports appear in the shop immediately.
-            </p>
-            {accountLogin && (
-              <p className="mt-2 text-xs font-semibold text-accent">Connected GitHub account: @{accountLogin}</p>
-            )}
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-            <label className="space-y-1.5 text-xs font-semibold">
-              <span>Repository</span>
-              <select
-                value={repositoryName}
-                onChange={(event) => setRepositoryName(event.target.value)}
-                disabled={busy !== null || !repositories.length}
-                className="w-full px-3 py-2.5 rounded-lg bg-background border border-border"
-                aria-label="GitHub repository"
-              >
-                {!repositories.length && <option value="">No repositories loaded</option>}
-                {repositories.map((item) => (
-                  <option key={item.fullName} value={item.fullName}>
-                    {item.fullName}{item.private ? " (private)" : ""}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="space-y-1.5 text-xs font-semibold">
-              <span>JSON file path</span>
-              <input
-                value={path}
-                onChange={(event) => setPath(event.target.value)}
-                placeholder="products.json"
-                maxLength={500}
-                className="w-full px-3 py-2.5 rounded-lg bg-background border border-border"
-              />
-            </label>
-            <button
-              type="button"
-              onClick={() => void reviewProducts()}
-              disabled={!repository || !path.trim() || busy !== null}
-              className="self-end inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold disabled:opacity-50"
-            >
-              {busy === "fetch" ? <LoaderCircle className="size-4 animate-spin" /> : <PackageOpen className="size-4" />}
-              {busy === "fetch" ? "Fetching…" : "Fetch for review"}
-            </button>
-          </div>
-
-          <p className="text-xs text-muted-foreground">
-            Supported fields: name, description, price (or priceCents), discountPrice, category, stock, image, images, videos, and url. Relative image paths are loaded from the same repository branch.
+    <section className="rounded-2xl border border-border bg-surface p-4 sm:p-6 space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-bold">Select repository &amp; product file</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Pick a repository and a JSON product catalog file to review items before publishing them to the shop.
           </p>
-
-          {error && (
-            <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
-              {error}
-              {!repositories.length && (
-                <button type="button" onClick={() => void loadRepositories()} className="ml-2 font-bold underline">Retry</button>
-              )}
-            </div>
+          {accountLogin && (
+            <p className="mt-2 text-xs font-semibold text-accent">Connected GitHub account: @{accountLogin}</p>
           )}
-          {busy === "repositories" && <p className="text-sm text-muted-foreground">Loading your repositories…</p>}
+        </div>
+        <button
+          type="button"
+          onClick={() => void loadRepositories()}
+          disabled={busy !== null}
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs font-bold hover:bg-muted disabled:opacity-50"
+        >
+          <RefreshCw className={`size-3.5 ${busy === "repositories" ? "animate-spin" : ""}`} aria-hidden="true" />
+          Refresh repositories
+        </button>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+        <label className="space-y-1.5 text-xs font-semibold">
+          <span>Repository</span>
+          <select
+            value={repositoryName}
+            onChange={(event) => setRepositoryName(event.target.value)}
+            disabled={busy !== null || !repositories.length}
+            className="w-full px-3 py-2.5 rounded-lg bg-background border border-border"
+            aria-label="GitHub repository"
+          >
+            {!repositories.length && <option value="">No repositories loaded</option>}
+            {repositories.map((item) => (
+              <option key={item.fullName} value={item.fullName}>
+                {item.fullName}{item.private ? " (private)" : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div className="space-y-1.5 text-xs font-semibold">
+          <label htmlFor="github-json-path" className="block">JSON file path</label>
+          {jsonFiles.length > 0 && (
+            <select
+              value={jsonFiles.includes(path) ? path : ""}
+              onChange={(event) => {
+                if (event.target.value) setPath(event.target.value);
+              }}
+              disabled={busy !== null}
+              aria-label="Detected JSON files"
+              className="w-full px-3 py-2.5 rounded-lg bg-background border border-border mb-2"
+            >
+              {jsonFiles.map((file) => (
+                <option key={file} value={file}>{file}</option>
+              ))}
+              {!jsonFiles.includes(path) && <option value="">Custom path</option>}
+            </select>
+          )}
+          <input
+            id="github-json-path"
+            value={path}
+            onChange={(event) => setPath(event.target.value)}
+            placeholder="src/atelier/github-catalog.json"
+            maxLength={500}
+            className="w-full px-3 py-2.5 rounded-lg bg-background border border-border"
+          />
+        </div>
+
+        <button
+          type="button"
+          onClick={() => void reviewProducts()}
+          disabled={!repository || !path.trim() || busy !== null}
+          className="self-end inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold disabled:opacity-50"
+        >
+          {busy === "fetch" ? <LoaderCircle className="size-4 animate-spin" /> : <PackageOpen className="size-4" />}
+          {busy === "fetch" ? "Fetching…" : "Fetch for review"}
+        </button>
+      </div>
+
+      {busy === "files" && (
+        <p className="text-xs text-muted-foreground">Scanning repository for product JSON files…</p>
+      )}
+      {repository && busy !== "files" && busy !== "repositories" && jsonFiles.length === 0 && !error && (
+        <p className="text-xs text-muted-foreground">
+          No product JSON files were detected in {repository.fullName}. Select another repository or type an exact JSON file path above.
+        </p>
+      )}
+
+      <p className="text-xs text-muted-foreground">
+        Supported fields: name (or title), description, price (or priceCents), discountPrice (or compareAtPrice), category, stock, image, images, videos, and url. Relative image paths are copied into store storage when imported.
+      </p>
+
+      {error && (
+        <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive break-words">
+          {error}
+          {!repositories.length && (
+            <button type="button" onClick={() => void loadRepositories()} className="ml-2 font-bold underline">Retry</button>
+          )}
+        </div>
+      )}
+      {busy === "repositories" && <p className="text-sm text-muted-foreground">Loading your repositories…</p>}
 
           {products.length > 0 && (
             <div className="space-y-4">
@@ -281,9 +344,7 @@ export function GithubProductImporter({ onImported }: { onImported: () => void |
               </div>
             </div>
           )}
-        </div>
-      )}
-    </div>
+    </section>
   );
 }
 

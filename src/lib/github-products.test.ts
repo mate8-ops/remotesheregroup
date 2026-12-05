@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { parseGithubProducts, parseGithubRawMediaUrl, prepareGithubProductImport } from "@/lib/github-products";
+import {
+  filterGithubCatalogJsonPaths,
+  parseGithubProducts,
+  parseGithubRawMediaUrl,
+  prepareGithubProductImport,
+} from "@/lib/github-products";
 
 describe("GitHub product imports", () => {
   it("normalizes prices, stock, and repository media for review", () => {
@@ -76,5 +81,21 @@ describe("GitHub product imports", () => {
   it("rejects files containing more than 500 products", () => {
     const products = Array.from({ length: 501 }, (_, index) => ({ name: `Product ${index}` }));
     expect(() => parseGithubProducts(products)).toThrow();
+  });
+
+  it("detects catalog JSON files and excludes config or migration JSON files", () => {
+    expect(filterGithubCatalogJsonPaths([
+      "package.json",
+      "tsconfig.json",
+      "components.json",
+      "firebase-applet-config.json",
+      ".lovable/project.json",
+      "drizzle/migrations/meta/0000_snapshot.json",
+      "data/other.json",
+      "src/atelier/github-catalog.json",
+    ])).toEqual([
+      "src/atelier/github-catalog.json",
+      "data/other.json",
+    ]);
   });
 });

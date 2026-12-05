@@ -39,6 +39,7 @@ import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe
 import { Route as RefundRequestTransactionIdRouteImport } from './routes/refund-request.$transactionId'
 import { Route as ShopProductIdRouteImport } from './routes/shop.$productId'
 import { Route as UradminResetKeyRouteImport } from './routes/uradmin.reset-key'
+import { Route as UradminGithubImportRouteImport } from './routes/uradmin_.github-import'
 import { Route as ApiPublicSiteActivityRouteImport } from './routes/api/public/site-activity'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
@@ -199,6 +200,11 @@ const UradminResetKeyRoute = UradminResetKeyRouteImport.update({
   path: '/reset-key',
   getParentRoute: () => UradminRoute,
 } as any)
+const UradminGithubImportRoute = UradminGithubImportRouteImport.update({
+  id: '/uradmin_/github-import',
+  path: '/uradmin/github-import',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSiteActivityRoute = ApiPublicSiteActivityRouteImport.update({
   id: '/api/public/site-activity',
   path: '/api/public/site-activity',
@@ -275,6 +281,7 @@ export interface FileRoutesByFullPath {
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
   '/shop/$productId': typeof ShopProductIdRoute
   '/uradmin/reset-key': typeof UradminResetKeyRoute
+  '/uradmin/github-import': typeof UradminGithubImportRoute
   '/api/public/site-activity': typeof ApiPublicSiteActivityRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -315,6 +322,7 @@ export interface FileRoutesByTo {
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
   '/shop/$productId': typeof ShopProductIdRoute
   '/uradmin/reset-key': typeof UradminResetKeyRoute
+  '/uradmin/github-import': typeof UradminGithubImportRoute
   '/api/public/site-activity': typeof ApiPublicSiteActivityRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -356,6 +364,7 @@ export interface FileRoutesById {
   '/refund-request/$transactionId': typeof RefundRequestTransactionIdRoute
   '/shop/$productId': typeof ShopProductIdRoute
   '/uradmin/reset-key': typeof UradminResetKeyRoute
+  '/uradmin_/github-import': typeof UradminGithubImportRoute
   '/api/public/site-activity': typeof ApiPublicSiteActivityRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -398,6 +407,7 @@ export interface FileRouteTypes {
     | '/refund-request/$transactionId'
     | '/shop/$productId'
     | '/uradmin/reset-key'
+    | '/uradmin/github-import'
     | '/api/public/site-activity'
     | '/lovable/email/suppression'
     | '/api/public/payments/webhook'
@@ -438,6 +448,7 @@ export interface FileRouteTypes {
     | '/refund-request/$transactionId'
     | '/shop/$productId'
     | '/uradmin/reset-key'
+    | '/uradmin/github-import'
     | '/api/public/site-activity'
     | '/lovable/email/suppression'
     | '/api/public/payments/webhook'
@@ -478,6 +489,7 @@ export interface FileRouteTypes {
     | '/refund-request/$transactionId'
     | '/shop/$productId'
     | '/uradmin/reset-key'
+    | '/uradmin_/github-import'
     | '/api/public/site-activity'
     | '/lovable/email/suppression'
     | '/api/public/payments/webhook'
@@ -517,6 +529,7 @@ export interface RootRouteChildren {
   CheckoutReturnRoute: typeof CheckoutReturnRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   RefundRequestTransactionIdRoute: typeof RefundRequestTransactionIdRoute
+  UradminGithubImportRoute: typeof UradminGithubImportRoute
   ApiPublicSiteActivityRoute: typeof ApiPublicSiteActivityRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
@@ -739,6 +752,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UradminResetKeyRouteImport
       parentRoute: typeof UradminRoute
     }
+    '/uradmin_/github-import': {
+      id: '/uradmin_/github-import'
+      path: '/uradmin/github-import'
+      fullPath: '/uradmin/github-import'
+      preLoaderRoute: typeof UradminGithubImportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/site-activity': {
       id: '/api/public/site-activity'
       path: '/api/public/site-activity'
@@ -848,6 +868,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutReturnRoute: CheckoutReturnRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   RefundRequestTransactionIdRoute: RefundRequestTransactionIdRoute,
+  UradminGithubImportRoute: UradminGithubImportRoute,
   ApiPublicSiteActivityRoute: ApiPublicSiteActivityRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,

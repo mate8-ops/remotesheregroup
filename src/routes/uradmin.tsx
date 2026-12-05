@@ -38,13 +38,12 @@ import { useIsSeller, useUserRoles } from "@/lib/useUserRoles";
 import { useAuth } from "@/lib/auth";
 
 import { toast } from "sonner";
-import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard, Trash2, RotateCcw, KeyRound, UserPlus, Eye, EyeOff, Store, Mail } from "lucide-react";
+import { Settings as SettingsIcon, Users as UsersIcon, ShoppingBag, Briefcase, MessageSquare, FileText, Receipt, Menu as MenuIcon, Bell, RefreshCw, CreditCard, Trash2, RotateCcw, KeyRound, UserPlus, Eye, EyeOff, Store, Mail, Github } from "lucide-react";
 import { MediaFilePicker } from "@/components/MediaFilePicker";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { AdminProductReviews } from "@/components/ProductReviews";
 import { AdminApplicationMessages } from "@/components/ApplicationMessages";
 import { AdminEmailComposer } from "@/components/AdminEmailComposer";
-import { GithubProductImporter } from "@/components/GithubProductImporter";
 import { addCustomCollection } from "@/lib/custom-products.functions";
 import { Switch } from "@/components/ui/switch";
 import logoMark from "@/assets/logo-remotesphere.png";
@@ -425,6 +424,15 @@ function AdminPage() {
                   </li>
                 );
               })}
+              <li>
+                <Link
+                  to="/uradmin/github-import"
+                  onClick={() => setNavOpen(false)}
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-left transition hover:bg-muted text-foreground"
+                >
+                  <Github className="size-4" /> GitHub import
+                </Link>
+              </li>
             </ul>
             </div>
           </nav>
@@ -1839,10 +1847,13 @@ function ProductsAdmin() {
           >
             {addingCollection ? "Adding collection…" : "Add doll & mask collection"}
           </button>
-          <GithubProductImporter onImported={async () => {
-            await productsStore.refresh();
-            setItems(productsStore.list());
-          }} />
+          <Link
+            to="/uradmin/github-import"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-border text-xs font-bold hover:bg-muted"
+          >
+            <Github className="size-4" aria-hidden="true" />
+            GitHub import
+          </Link>
         </div>
       )}
       {isAdmin && <AdminProductReviews products={items} />}

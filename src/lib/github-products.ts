@@ -110,6 +110,26 @@ export function parseGithubRawMediaUrl(value: string): { owner: string; repo: st
   }
 }
 
+const IGNORED_JSON_DIRS = /(^|\/)(\.lovable|\.github|\.vscode|node_modules|drizzle|dist|build)\//i;
+const IGNORED_JSON_FILES = /^(package(-lock)?|tsconfig(\.[^/]+)?|jsconfig|components|metadata|vercel|netlify|biome|deno|firebase-[^/]+|\.eslintrc|\.prettierrc)\.json$/i;
+const PRIORITY_JSON_PATTERN = /(product|catalog|catalogue|doll|item|inventory|store|shop|merch)/i;
+
+/** Filters repository paths to likely product JSON files, prioritizing catalog-like names. */
+export function filterGithubCatalogJsonPaths(paths: string[]): string[] {
+  const candidates = paths.filter((path) => {
+    if (!path.toLowerCase().endsWith(".json")) return false;
+    if (IGNORED_JSON_DIRS.test(path)) return false;
+    const fileName = path.split("/").pop() ?? path;
+    if (IGNORED_JSON_FILES.test(fileName)) return false;
+    return true;
+  });
+  return [...new Set(candidates)].sort((a, b) => {
+    const aPriority = PRIORITY_JSON_PATTERN.test(a) ? 0 : 1;
+    const bPriority = PRIORITY_JSON_PATTERN.test(b) ? 0 : 1;
+    return aPriority !== bPriority ? aPriority - bPriority : a.localeCompare(b);
+  }).slice(0, 100);
+}
+
 /**
  * Accepts either a JSON array or { "products": [...] } and converts it to the
  * single review/import shape used by the admin UI and server function.

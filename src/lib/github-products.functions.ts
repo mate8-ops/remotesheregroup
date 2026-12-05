@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
+  filterGithubCatalogJsonPaths,
   githubProductDraftSchema,
   parseGithubProducts,
   parseGithubRawMediaUrl,
@@ -37,6 +38,19 @@ const blobSchema = z.object({
   encoding: z.literal("base64"),
   content: z.string(),
   size: z.number().nonnegative(),
+});
+
+const gitTreeSchema = z.object({
+  tree: z.array(z.object({
+    path: z.string(),
+    type: z.string(),
+  })),
+});
+
+const repositoryRefInput = z.object({
+  owner: z.string().regex(/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,38})$/),
+  repo: z.string().regex(/^[a-zA-Z0-9._-]{1,100}$/),
+  ref: z.string().trim().min(1).max(200),
 });
 
 const repositoryInput = z.object({
@@ -172,15 +186,37 @@ export const listGithubRepositories = createServerFn({ method: "GET" })
     };
   });
 
+export const listGithubJsonFiles = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: z.infer<typeof repositoryRefInput>) => repositoryRefInput.parse(input))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const treeResult = await githubRequest(
+      `repos/${encodeURIComponent(data.owner)}/${encodeURIComponent(data.repo)}/git/trees/${encodeURIComponent(data.ref)}?recursive=1`,
+    );
+    const parsed = gitTreeSchema.parse(treeResult);
+    const blobPaths = parsed.tree.filter((entry) => entry.type === "blob").map((entry) => entry.path);
+    return { files: filterGithubCatalogJsonPaths(blobPaths) };
+  });
+
 export const fetchGithubProducts = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: z.infer<typeof repositoryInput>) => repositoryInput.parse(input))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const encodedPath = data.path.split("/").map(encodeURIComponent).join("/");
-    const result = await githubRequest(
-      `repos/${encodeURIComponent(data.owner)}/${encodeURIComponent(data.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(data.ref)}`,
-    );
+    let result: unknown;
+    try {
+      result = await githubRequest(
+        `repos/${encodeURIComponent(data.owner)}/${encodeURIComponent(data.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(data.ref)}`,
+      );
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      if (message.includes("[404]")) {
+        throw new Error(`File "${data.path}" was not found in ${data.owner}/${data.repo} (${data.ref}). Choose a JSON file detected in this repository or enter its exact path. [${message}]`);
+      }
+      throw error;
+    }
     const file = fileSchema.parse(result);
     if (file.size > 1_000_000) throw new Error("The product JSON file must be smaller than 1 MB.");
 
