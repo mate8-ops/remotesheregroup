@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { previewGithubMedia } from "@/lib/github-products.functions";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Download, LoaderCircle, PackageOpen, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
@@ -349,17 +350,41 @@ export function GithubProductImporter({ onImported }: { onImported: () => void |
 }
 
 function ReviewImage({ src, name }: { src: string; name: string }) {
+  const preview = useServerFn(previewGithubMedia);
+  const isGithub = /^https:\/\/raw\.githubusercontent\.com\//.test(src);
+  const [resolved, setResolved] = useState<string | null>(isGithub ? null : src);
   const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!isGithub) return;
+    let active = true;
+    preview({ data: { url: src } })
+      .then((result) => {
+        if (!active) return;
+        if (result.dataUrl) setResolved(result.dataUrl);
+        else setFailed(true);
+      })
+      .catch(() => active && setFailed(true));
+    return () => {
+      active = false;
+    };
+  }, [src, isGithub, preview]);
   if (failed) {
     return (
       <div className="mt-3 flex aspect-square w-full items-center justify-center rounded-lg bg-muted p-4 text-center text-xs text-muted-foreground">
-        Preview unavailable. The image will be copied into store storage on import.
+        Image not found in this repository.
+      </div>
+    );
+  }
+  if (!resolved) {
+    return (
+      <div className="mt-3 flex aspect-square w-full animate-pulse items-center justify-center rounded-lg bg-muted text-xs text-muted-foreground">
+        Loading image…
       </div>
     );
   }
   return (
     <img
-      src={src}
+      src={resolved}
       alt={name}
       loading="lazy"
       onError={() => setFailed(true)}

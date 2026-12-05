@@ -110,17 +110,9 @@ const MEDIA_CONTENT_TYPES: Record<string, string> = {
   webp: "image/webp",
 };
 
-async function copyGithubMediaToStorage(
-  value: string,
-  supabaseAdmin: any,
-  cache: Map<string, Promise<string>>,
-): Promise<string> {
-  const source = parseGithubRawMediaUrl(value);
-  if (!source) return value;
-  const cached = cache.get(value);
-  if (cached) return cached;
+type GithubMediaSource = NonNullable<ReturnType<typeof parseGithubRawMediaUrl>>;
 
-  const operation = (async () => {
+async function downloadGithubMedia(source: GithubMediaSource) {
     const encodedPath = source.path.split("/").map(encodeURIComponent).join("/");
     const repositoryPath = `repos/${encodeURIComponent(source.owner)}/${encodeURIComponent(source.repo)}`;
     const fileResult = await githubRequest(
@@ -137,6 +129,21 @@ async function copyGithubMediaToStorage(
     const bytes = new Uint8Array(Buffer.from(encodedContent.replace(/\s/g, ""), "base64"));
     const extension = source.path.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
     const contentType = MEDIA_CONTENT_TYPES[extension] || "application/octet-stream";
+    return { bytes, extension, contentType, size: file.size };
+}
+
+async function copyGithubMediaToStorage(
+  value: string,
+  supabaseAdmin: any,
+  cache: Map<string, Promise<string>>,
+): Promise<string> {
+  const source = parseGithubRawMediaUrl(value);
+  if (!source) return value;
+  const cached = cache.get(value);
+  if (cached) return cached;
+
+  const operation = (async () => {
+    const { bytes, extension, contentType } = await downloadGithubMedia(source);
     const storagePath = `github/${new Date().getFullYear()}/${crypto.randomUUID()}.${extension}`;
     const { error: uploadError } = await supabaseAdmin.storage.from("product-images").upload(storagePath, bytes, {
       contentType,
@@ -163,6 +170,25 @@ async function copyMediaList(
   }
   return copied;
 }
+
+const previewInput = z.object({ url: z.string().url().max(2000) });
+
+export const previewGithubMedia = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { url: string }) => previewInput.parse(input))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const source = parseGithubRawMediaUrl(data.url);
+    if (!source) return { dataUrl: data.url };
+    try {
+      const { bytes, contentType, size } = await downloadGithubMedia(source);
+      if (size > 4 * 1024 * 1024 || !contentType.startsWith("image/")) return { dataUrl: null };
+      return { dataUrl: `data:${contentType};base64,${Buffer.from(bytes).toString("base64")}` };
+    } catch (error) {
+      console.error("GitHub media preview failed", error);
+      return { dataUrl: null };
+    }
+  });
 
 export const listGithubRepositories = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -231,14 +257,39 @@ export const fetchGithubProducts = createServerFn({ method: "POST" })
     }
 
     const directory = data.path.split("/").slice(0, -1);
+    let blobPaths: string[] = [];
+    try {
+      const treeResult = await githubRequest(
+        `repos/${encodeURIComponent(data.owner)}/${encodeURIComponent(data.repo)}/git/trees/${encodeURIComponent(data.ref)}?recursive=1`,
+      );
+      blobPaths = gitTreeSchema.parse(treeResult).tree.filter((e) => e.type === "blob").map((e) => e.path);
+    } catch (error) {
+      console.error("Could not read repository tree for media lookup", error);
+    }
+    const blobSet = new Set(blobPaths);
+    const findMediaPath = (clean: string, rootRelative: boolean): string => {
+      const candidates = rootRelative
+        ? [clean, `public/${clean}`, `src/${clean}`, `src/assets/${clean}`, [...directory, clean].join("/")]
+        : [[...directory, clean].join("/"), clean, `public/${clean}`, `src/${clean}`, `src/assets/${clean}`];
+      for (const candidate of candidates) if (blobSet.has(candidate)) return candidate;
+      if (blobPaths.length) {
+        const suffix = `/${clean}`;
+        const bySuffix = blobPaths.find((path) => path.endsWith(suffix));
+        if (bySuffix) return bySuffix;
+        const fileName = clean.split("/").pop()!;
+        const byName = blobPaths.find((path) => path.split("/").pop() === fileName);
+        if (byName) return byName;
+      }
+      return candidates[0];
+    };
     const resolveMedia = (value: string): string => {
       if (/^https?:\/\//i.test(value)) return value;
       const rootRelative = value.startsWith("/");
-      const clean = value.replace(/^\.\//, "").replace(/^\//, "");
+      const clean = value.replace(/^\.\//, "").replace(/^\//, "").split(/[?#]/)[0];
       if (!clean || clean.split("/").some((part) => part === "..")) {
         throw new Error("Relative media paths must stay inside the repository.");
       }
-      const mediaPath = (rootRelative ? [clean] : [...directory, clean]).map(encodeURIComponent).join("/");
+      const mediaPath = findMediaPath(clean, rootRelative).split("/").map(encodeURIComponent).join("/");
       return `https://raw.githubusercontent.com/${encodeURIComponent(data.owner)}/${encodeURIComponent(data.repo)}/${encodeURIComponent(data.ref)}/${mediaPath}`;
     };
 
