@@ -9,10 +9,11 @@
 - [x] Add more realistic doll listings using image sources with clear reuse rights; verify each appears in the storefront and admin Products list.
 - [x] Add product reviews with star ratings, customer submissions, and clearly attributed admin review controls.
 - [x] Show average star ratings and review counts on store product cards.
-- [ ] Keep every shop-card description to one consistent line on phone and desktop.
-- [ ] Add an admin GitHub product importer with repository/file selection, review cards, individual selection, and Select all.
-- [ ] Publish selected GitHub imports immediately, skip duplicates, and verify admin visibility controls.
-- [ ] Let admins review the connected GitHub account, select repositories, and connect, disconnect, or switch accounts.
+- [x] Keep every shop-card description to one consistent line on phone and desktop.
+- [x] Add an admin GitHub product importer with repository/file selection, review cards, individual selection, and Select all.
+- [x] Publish selected GitHub imports immediately, skip duplicates, copy private media to store storage, and verify the live import flow.
+- [x] Show the connected GitHub account and available repositories in admin.
+- [ ] Add in-app GitHub connect/disconnect/switch controls — blocked because Lovable connector credentials can only be changed through its secure connector controls, not the generated app's runtime.
 - [x] Add an admin-controlled remote-work homepage switch, defaulting off.
 - [x] Preserve application history and add an access-controlled applicant/admin conversation thread.
 - [x] Add admin one-to-one emails from the verified no-reply sender, plus a configurable alert address for orders, custom requests, and applications.
