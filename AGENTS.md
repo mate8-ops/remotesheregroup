@@ -1,4 +1,5 @@
 # Project decisions
+- Resolve the saved homepage switch at the root entry before mounting storefront content; redirect enabled visitors to Careers so all existing Home and logo links share one destination rule without duplicating settings reads.
 - Keep custom orders and careers on dedicated TanStack Start routes while reusing shared shop chrome, so each remains directly addressable and has its own metadata.
 - Store customer feedback in a separate RLS-protected reviews table and label admin-authored notes clearly so they cannot be mistaken for customer testimonials.
 - Keep application conversations in an application-linked, RLS-protected table so only the applicant and admins can read or send messages.
