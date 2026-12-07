@@ -3,7 +3,7 @@
 - [x] Show at least twelve available products on the homepage so all custom listings are visible; confirm admin catalog visibility.
 - [x] Shorten product-list descriptions and confirm the new catalog items appear for shoppers and admins.
 - [x] Verify public shop browsing on current and mobile viewports; fix any loading or navigation error.
-- [x] Make the enabled homepage switch open remote work for website entry, Home, and logo links; retain the storefront when disabled and keep jobs/applications available.
+- [x] Restore the original remote-work landing page at / when enabled; verified website entry, Home, and logo in both states without changing saved settings.
 - [x] Add admin product duplication and clear discount-sale labels.
 - [x] Add reborn-doll and realistic face-mask quote-only listings with persistent images.
 - [x] Add more realistic doll listings using image sources with clear reuse rights; verify each appears in the storefront and admin Products list.

@@ -1,4 +1,4 @@
-export function homeDestination(remoteWorkEnabled: boolean | null): "/" | "/careers" | null {
+export function homeDestination(remoteWorkEnabled: boolean | null): "storefront" | "remote-work" | null {
   if (remoteWorkEnabled === null) return null;
-  return remoteWorkEnabled ? "/careers" : "/";
+  return remoteWorkEnabled ? "remote-work" : "storefront";
 }

@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowRight, Image as ImageIcon, RefreshCw } from "lucide-react";
 import { ShopHeader, ShopFooter } from "@/components/ShopChrome";
@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import storefrontImage from "@/assets/storefront-custom-creations.jpg";
 import dollImage from "@/assets/custom-reborn-doll.jpg";
 import maskImage from "@/assets/custom-face-mask.jpg";
+import { RemoteWorkHome } from "@/components/RemoteWorkHome";
 import { homeDestination } from "@/lib/home-destination";
 
 export const Route = createFileRoute("/")({
@@ -42,7 +43,7 @@ function Home() {
   if (destination === null) {
     return <div className="grid min-h-screen place-items-center bg-background text-muted-foreground" role="status" aria-label="Loading homepage"><RefreshCw className="size-6 animate-spin motion-reduce:animate-none" aria-hidden="true" /></div>;
   }
-  if (destination === "/careers") return <Navigate to={destination} replace />;
+  if (destination === "remote-work") return <RemoteWorkHome />;
   return <StorefrontHome />;
 }
 

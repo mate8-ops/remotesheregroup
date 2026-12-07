@@ -595,7 +595,7 @@ function SettingsAdmin() {
       <div className="bg-surface border border-border rounded-2xl p-6 flex items-center justify-between gap-6">
         <div>
           <p className="font-bold">Remote-work front page</p>
-          <p className="text-sm text-muted-foreground">When enabled, website entry, Home, and the logo open the remote-work page. When disabled, they open the storefront. Remote Jobs and applications remain available either way.</p>
+          <p className="text-sm text-muted-foreground">When enabled, website entry, Home, and the logo show the original remote-work homepage, not the Careers page. When disabled, they open the storefront. Remote Jobs and applications remain available either way.</p>
           {remoteWorkError && <p role="alert" className="mt-2 text-sm text-destructive">{remoteWorkError}</p>}
         </div>
         <Switch
